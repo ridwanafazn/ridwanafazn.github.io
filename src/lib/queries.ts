@@ -88,15 +88,16 @@ export async function reorderPortfolios(ids: string[]) {
 
 // ─── Assets ──────────────────────────────────────────────────────────────────
 
-export async function listAssets(opts: { folder?: string; limit?: number } = {}) {
+/** `limit: null` = semua asset. Default 100. */
+export async function listAssets(opts: { folder?: string; limit?: number | null } = {}) {
   const conditions = [isNull(assets.deletedAt)];
   if (opts.folder) conditions.push(eq(assets.folder, opts.folder));
-  return db
+  const query = db
     .select()
     .from(assets)
     .where(and(...conditions))
-    .orderBy(desc(assets.createdAt))
-    .limit(opts.limit ?? 100);
+    .orderBy(desc(assets.createdAt));
+  return opts.limit === null ? query : query.limit(opts.limit ?? 100);
 }
 
 export async function getAssetUrlMap() {

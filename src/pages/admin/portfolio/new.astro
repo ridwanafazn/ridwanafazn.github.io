@@ -8,7 +8,7 @@ import { listAssets } from '../../../lib/queries';
 
 let assets: Awaited<ReturnType<typeof listAssets>> = [];
 try {
-  assets = await listAssets({});
+  assets = await listAssets({ limit: null });
 } catch {
   assets = [];
 }

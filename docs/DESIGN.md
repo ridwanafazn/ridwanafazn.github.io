@@ -1,6 +1,6 @@
 # DESIGN — UI/UX Public + Admin
 
-> **Terakhir diverifikasi: 2026-11-16.** Sumber kebenaran visual = `src/styles/global.css` + kelas Tailwind di komponen. Dokumen ini menjelaskan **apa yang benar-benar ada**, bukan rencana lama.
+> **Terakhir diverifikasi: 2026-11-26 (M1 foundation).** Sumber kebenaran visual = `src/styles/global.css` + kelas Tailwind di komponen. Dokumen ini menjelaskan **apa yang benar-benar ada**, bukan rencana lama.
 >
 > Riwayat: dokumen versi Shadcn/glassmorphism (2024) sudah **tidak berlaku**. Revamp editorial (2026-11-11, lihat `.kilo/plans/`) menghasilkan tampilan yang sekarang.
 
@@ -38,7 +38,7 @@ Homepage memakai **HeroAbstract** (`src/components/HeroAbstract.astro`), bukan h
   - SFX **default OFF** setiap load. Tombol `SFX OFF/ON` di kanan-atas portrait (desktop) adalah gesture untuk membuka audio; saat ON ia memutar preview, lalu hover berikutnya memutar whoosh. Tanpa klik, reveal tetap visual-only. Mobile/no-JS/`prefers-reduced-motion` tidak menampilkan quote atau tombol SFX.
   - **Gutter mobile:** `Layout` memberi class `page-home` pada `<html>` saat `bareHero`; `global.css` memakai gradient `#080907` 0–`calc(100svh/100dvh + var(--hero-bottom-gap))` → `--color-background` setelahnya untuk menutup gutter scrollbar ±4px di kanan hero, termasuk kotak cream di sudut kanan-bawah dan strip di samping margin hero. `--hero-bottom-gap` didefinisikan di `:root` (3rem / 3.5rem / 5rem) agar gradient, margin, dan box-shadow selalu sinkron. `.hero-grid` memakai `background-position: -1px 0` agar garis grid tidak jatuh di tepi kiri dan terlihat seperti celah putih. Margin bawah hero diisi `box-shadow` ink di ≤980px supaya browser bar tidak memperlihatkan celah cream. Jangan terapkan gradient ini ke halaman lain—halaman non-home harus tetap cream di gutter.
 - Subtext memakai **Public Sans**; Instrument Serif tidak dipakai (preload/font-face dihapus).
-- Foto: `public/images/ridwan-cutout.webp` (123 KB) + `ridwan-cutout.png` fallback. Easter egg: `public/images/rengoku.webp` (900×1200, ~67 KB, cutout **full-body** transparan yang sudah diskalakan/disejajarkan dengan foto) + `public/images/reveal-blob.png` (soft mask 400×440) + `public/audio/fire-whoosh.mp3` (~67 KB, Mixkit “Fire woosh”).
+- Foto: varian `ridwan-cutout-720.webp` (54 KB) / `ridwan-cutout-900.webp` (74 KB) / `ridwan-cutout.webp` (123 KB) + `ridwan-cutout.png` fallback; `Layout` memakai preload `imagesrcset`/`imagesizes`. App GIS memakai `srcset` Cloudinary `w_480/800/1200` + `fetchpriority="low"`. Easter egg: `public/images/rengoku.webp` (900×1200, ~67 KB, cutout **full-body** transparan yang sudah diskalakan/disejajarkan dengan foto) dimuat **on-demand** saat spotlight desktop aktif; `public/images/reveal-blob.png` (soft mask 400×440) hanya di-declare di media desktop; `public/audio/fire-whoosh.mp3` (~67 KB, Mixkit “Fire woosh”).
 - **Tidak ada top navbar di hero.** Navbar lama (kotak rounded, bukan pill) muncul setelah **70% tinggi `#hero`** discroll. Gate: `data-nav-gate` di `Navbar`, CSS di `global.css`, `syncNav()`; `Layout` menerima `gateNav` + `bareHero`.
 - Section di bawah hero **tidak berubah** dan tetap memakai container Cold Steel (`max-w-7xl`, `pt-0` hanya untuk homepage lewat `bareHero`).
 - Ini **pengecualian yang disengaja** terhadap aturan “tanpa gradient/glow/band gelap” dan hero 7/5. Jangan menyalin gaya ini ke halaman lain.
@@ -102,10 +102,10 @@ Homepage memakai **HeroAbstract** (`src/components/HeroAbstract.astro`), bukan h
 
 | Route | Komponen | JS yang dimuat | Catatan |
 |---|---|---|---|
-| `/` | **HeroAbstract**, spec strip (Sejak/Stack/Kontak), ProjectLedger (3), Tech Stack, **GitHubActivity** | hero entrance/marquee/app float + nav gate 70%; spec strip/GitHub tetap | hero full-bleed; cutout portrait + app GIS Sentry; globe tidak lagi dimuat di homepage. `FloatingNav`, Current Focus, dan HowIBuild dihapus. Tech Stack memakai ikon brand + label 12px (5 kategori; **Language** baris penuh `md:col-span-2` dengan item 5 kolom, 4 kategori lain 2×2). Heatmap kontribusi 12 bulan: 5 langkah abu + orange hanya level tertinggi; mobile scroll horizontal mulai dari minggu terbaru |
-| `/about` | Timeline, pendidikan, sertifikasi, volunteering | reveal | tanpa kartu bersarang |
-| `/projects` | **ProjectLedger** 13 baris (indeks + thumbnail + role + stack: 2 item + `+N`) | reveal + hover preview | tanpa carousel; 13 proyek dalam satu layar; detail stack lengkap ada di halaman project |
-| `/projects/[id]` | Case study: meta plate (Peran/Stack/Tautan), **lead image** (cover → gambar galeri pertama), narasi `##`, Hasil, **galeri slider** (snap per kartu, tinggi kartu seragam + lebar mengikuti rasio asli tanpa crop, berhenti di ujung), lightbox (hanya jika ada gambar), next-project | reveal + slider + lightbox | project tanpa gambar tidak merender lightbox/dialog kosong; OG jatuh ke `/og.png` |
+| `/` | **HeroAbstract**, spec strip (Based in/Fokus/Kontak), ProjectLedger, Tech Stack, **GitHubActivity** | hero entrance/marquee/app float + nav gate 70% + **ClickSpark** SFX (Preact, desktop); spec strip/GitHub tetap | hero full-bleed; cutout portrait + app GIS Sentry; globe tidak dimuat. Spec strip memakai **Fokus: FE · BE · AI · Mobile**; value Based in/Fokus disamakan dengan email (**13px mobile / 15px desktop**). Tech Stack: ikon brand 18px + label 13px (5 kategori; **Language** baris penuh `md:col-span-2` dengan 6 item di `md:grid-cols-3 lg:grid-cols-6`, 4 kategori lain 2×2); tanpa label jumlah kategori; hover ikon ke signal. Heatmap 12 bulan: 5 langkah abu + orange hanya level tertinggi; month labels; **tanpa summary total dan tanpa legend Sedikit/Banyak**; mobile scroll horizontal mulai minggu terbaru + mask fade, hint “Geser” tetap |
+| `/about` | **Record ledger**: pengalaman berindeks; pendidikan/sertifikasi/volunteering grid hairline 2 kolom; header meta plate dari stats profil | reveal (satu per section) | tanpa kartu, gradient, icon chip; section full-width bertumpuk, bukan grid 8/4 |
+| `/projects` | **ProjectLedger** (indeks + thumbnail 72×44 + role line-clamp 2 + stack 2 item + `+N`; placeholder `—` untuk tanpa cover) | reveal grup + **ImageTrail** desktop (Preact) | tanpa carousel; stack hanya ≥lg; detail stack lengkap di halaman project |
+| `/projects/[id]` | Case study: header (judul + deskripsi di kiri — deskripsi mengisi penuh kolom 7/12, pengecualian dari `max-w-[60ch]` narasi — Peran/Stack di kanan, lalu **baris tautan selebar halaman** di bawah keduanya; di ponsel urutannya judul/deskripsi → tautan → Peran/Stack), tautan = **satu tombol** (`signal-strong`, tautan pertama sesuai urutan di admin) + **daftar ringkas** sisanya di sampingnya (di bawahnya pada <1024px) yang membungkus, atau 4 kolom di ≥1024px bila lebih dari 6 (target ≥44px mobile, ≥32px desktop), **banner horizontal 16:9** (cover → gambar galeri **landscape** pertama, yang lalu tidak diulang di slider; tanpa gambar = tanpa banner), narasi `##`, **galeri slider** (snap per kartu, tinggi kartu seragam + lebar mengikuti rasio asli tanpa crop, berhenti di ujung), Hasil, lightbox (hanya jika ada gambar), next-project | reveal + slider + lightbox | project tanpa gambar tidak merender lightbox/dialog kosong; OG jatuh ke `/og.png` |
 | `/preview/*` | sama dengan detail + banner draft | login wajib | guard middleware |
 | `/sitemap.xml` | route SSR | — | cache 60s |
 | 404 | halaman khusus (`src/pages/404.astro`) | — | `noindex`, tautan ke beranda + arsip |
@@ -187,10 +187,34 @@ Sisa: tidak ada dari daftar ini; item baru harus mengikuti aturan yang sama.
 
 Efek yang ada sekarang: hero `fadeSlideUp`, spotlight reveal foto hero, `.reveal` (kiri/kanan/belakang + stagger), `spec-cell` stagger, hover preview ledger, rotasi globe (desktop), slider galeri snap, lightbox, dan nav progress scroll-driven.
 
-**Aturan baru:** maksimal **dua gesture signature per halaman**. Sisanya statis. Semua animasi harus:
+**Aturan baru:** maksimal **dua gesture signature per halaman** — satu *primary* (efek yang memberi karakter) + satu *micro* (detail pada kontrol yang sudah ada). Sisanya statis. Semua animasi harus:
 - dihormati `prefers-reduced-motion` — globe **berhenti total** (bukan diperlambat) saat reduce aktif; render juga dijeda saat tab tidak terlihat,
 - tidak menyembunyikan konten default,
 - berjalan di compositor (transform/opacity), bukan layout.
+
+### 5.1 Playfulness budget (M1)
+
+Arah “Cold Steel with a Pulse”: mayoritas halaman tetap editorial; playfulness muncul sebagai kontras, bukan lapisan di semua section.
+
+| Momen | Halaman | Efek | Runtime |
+|---|---|---|---|
+| **Fire** | `/` | ClickSpark pada tombol SFX (percikan api, tema Rengoku) | Preact compat, desktop only |
+| **Steel** | `/` + `/projects` | ImageTrail pada hover ledger (2–3 screenshot proyek) | Preact compat, desktop only |
+
+- React Bits yang membawa **GSAP/ScrollTrigger/motion** (ImageTrail asli, ScrollReveal, FadeContent, SplitText, CountUp) **tidak dipakai**; ImageTrail di-port ke RAF.
+- Runtime React Bits memakai **Preact compat** (`react` → `preact/compat`), bukan React penuh: hasil ukur ClickSpark 10,7 KB gzip vs React 62,3 KB gzip.
+- Island wajib `client:media="(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)"` + fallback no-JS; mobile/reduced-motion tidak mengunduh runtime.
+- Jangan menambah gesture baru di luar tabel ini tanpa memperbarui dokumen.
+
+**Status revisi 2026-11-27:** **Fire** (ClickSpark di SFX) dan **Steel** (ImageTrail) tetap jalan. **Acak proyek dihapus** atas permintaan. Semua island hanya desktop + `prefers-reduced-motion: no-preference`; mobile 0 KB runtime.
+
+### 5.2 Foundation M1
+
+- H1 non-hero memakai utility `.page-title` (`clamp(2.75rem, 7vw, 4.25rem)`).
+- `html { scroll-padding-top: 6rem }` agar anchor tidak tertutup navbar fixed.
+- Tombol SFX minimal 24 px; `aria-label` selalu memuat teks terlihat (`SFX OFF/ON`).
+- Menu mobile tidak memakai numbering `01/02/03`; label nav = “Projects”.
+- `@media print` memaksa `.reveal`, `.spec-cell`, `.hero-enter` terlihat — print/PDF tidak boleh kosong.
 
 ---
 
@@ -243,3 +267,11 @@ Sudah dikerjakan di Fase B:
 | 2026-11-22 | **Hero spotlight**: foto asli tampil penuh; blob mask lembut (bukan lingkaran, `reveal-blob.png`) mengikuti kursor dan membuka easter egg Rengoku **full-body** (paha/kaki ikut) yang sudah disejajarkan 1:1 dengan foto. Quote Inggris+Jepang (A/B/C) di **kolom kiri bawah** lewat shuffle bag + dwell 160ms; marker lime di kiri baris Jepang; hint dihapus. SFX Mixkit (`fire-whoosh.mp3`) default OFF, toggle di portrait, cooldown 1.2s. Tanpa JS/touch = hanya foto asli | ✅ deploy `ca3e50c4` |
 | 2026-11-22 | **Mobile gutter**: `html.page-home` gradient ink `#080907` 0–`calc(100svh/100dvh + var(--hero-bottom-gap))` lalu cream menutup gutter scrollbar ±4px di kanan hero, sudut kanan-bawah, dan strip samping margin hero; `--hero-bottom-gap` di `:root` (3/3.5/5rem); `.hero-grid` digeser `-1px`; margin bawah hero diisi `box-shadow` ink di ≤980px; class hanya saat `bareHero` | ✅ deploy `edaa1fae` |
 | 2026-11-25 | **Mobile marquee off + copy breathing room**: di ≤640px marquee/running text bawah disembunyikan, copy jadi penutup hero dengan `padding: 12px 0 max(40px, env(safe-area-inset-bottom))`, jarak tagline 20px. 641px+ (tablet/desktop) marquee tetap tampil | ✅ deploy `33faa70d` |
+| 2026-11-26 | **UI Refresh M1 — foundation**: skala H1 `.page-title`, navbar tanpa numbering + label “Projects” + `aria-current`, `scroll-padding-top`, SFX target ≥24 px + label sesuai, print fallback reveal, `PageHeader` shared component. Runtime playful diputuskan **Preact compat** (ClickSpark 10,7 KB vs React 62,3 KB gzip). | ✅ belum deploy |
+| 2026-11-26 | **UI Refresh M2 — `/about` “The Record”**: rewrite total; experience ledger berindeks, pendidikan/sertifikasi/volunteering grid hairline 2 kolom, header meta plate (Sejak/Peran/Proyek/Sertifikasi). Hapus Timeline, kartu `rounded-lg`, gradient, dot `rounded-full`, icon chip. `Timeline.astro` dihapus; `SectionHeader` + `Tag` ditambahkan. Mobile height 3351 → 2816 px. | ✅ belum deploy |
+| 2026-11-26 | **UI Refresh M3 — `/projects` Archive that plays**: role column `13rem` + `line-clamp-2`, thumbnail 72×44 + placeholder, stack hanya ≥lg, reveal per grup, ImageTrail Preact (`ProjectTrail.tsx`, RAF tanpa GSAP) desktop-only, tombol “Acak proyek” (`ProjectShuffle.astro`). `@astrojs/preact` + `preact@10.28` + `compat:true`. Mobile tidak mengunduh Preact. | ✅ belum deploy |
+| 2026-11-26 | **UI Refresh M4 — `/` Poster with a pulse**: ClickSpark Preact (`SfxSpark.tsx`) pada tombol SFX; spec strip jadi **Fokus: Backend · AI · Mobile**; Tech Stack ikon 18px/label 13px + hover signal; GitHub heatmap month labels, legend Sedikit/Banyak, mask fade mobile. | ✅ belum deploy |
+| 2026-11-26 | **UI Refresh M5 — QA + performance**: QA 390/768/1440 (0 overflow, 0 error, 0 broken image), print/reduced-motion, 404/admin/sitemap. Lighthouse a11y/BP/SEO 100 di `/`, `/about`, `/projects`, `/projects/[id]`; performance **0.99**, **LCP 2.2 s**, CLS 0, TBT 0, total 228 KiB. Hero portrait responsif 720/900; app shot `srcset` + low priority; Rengoku lazy + mask desktop-only. | ✅ siap deploy |
+| 2026-11-27 | **Revisi konten/UI**: homepage spec strip → **“Based in / Bandung, Indonesia”** (meta `/about` tetap **Aktif Sejak**); Fokus → **FE · BE · AI · Mobile**. Language hanya JS/TS/Golang/Python/Java/Rust (6 item, grid 3/6); Backend hanya Express/NestJS/Go Gin/FastAPI/Actix Web/Laravel. Count “0X ENTRI” di `/about` dihapus; H1 kembali **The Engineer Behind the Code**. **Acak proyek dihapus** (`ProjectShuffle.astro` dihapus). | ✅ live |
+| 2026-11-27 | **Polish spec strip/GitHub**: value Based in/Fokus disamakan **13px mobile / 15px desktop** seperti email; label **“5 KATEGORI”** di Tech Stack dihapus; summary **“539 kontribusi…”** + legend **“Sedikit/Banyak”** di GitHub dihapus (hint “Geser” mobile tetap). | ✅ live `d3f644ef` |
+| 2026-12-06 | **Header case study**: tautan = satu tombol + daftar ringkas selebar halaman (4 kolom bila lebih dari 6), deskripsi mengisi kolom 7/12, Peran/Stack di kanan; banner selalu horizontal 16:9 (cover → gambar galeri landscape pertama, tidak diulang di slider). Menggantikan daftar tautan vertikal di meta plate. | ✅ deploy `132824e1` |

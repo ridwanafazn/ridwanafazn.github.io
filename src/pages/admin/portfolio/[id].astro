@@ -12,7 +12,8 @@ let assets: Awaited<ReturnType<typeof listAssets>> = [];
 let error: string | null = null;
 
 try {
-  [row, assets] = await Promise.all([getPortfolio(id), listAssets({})]);
+  // Semua asset: cover/galeri lama harus tetap muncul di picker.
+  [row, assets] = await Promise.all([getPortfolio(id), listAssets({ limit: null })]);
   if (!row) error = 'Project tidak ditemukan.';
 } catch (err) {
   error = err instanceof Error ? err.message : String(err);
@@ -53,7 +54,7 @@ const linksText = (row?.links ?? []).map((l) => `${l.label} | ${l.url} | ${l.ico
 
   {
     row && (
-      <form id="portfolio-form" class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <form id="portfolio-form" data-gallery={JSON.stringify(row.gallery ?? [])} class="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div class="space-y-5 lg:col-span-2">
           <div class="border border-outline bg-surface p-5 sm:p-6">
             <h3 class="mb-4 text-sm font-bold uppercase tracking-wider text-on-surface-variant">Info utama</h3>
@@ -150,15 +151,19 @@ const linksText = (row?.links ?? []).map((l) => `${l.label} | ${l.url} | ${l.ico
   const form = document.getElementById('portfolio-form') as HTMLFormElement | null;
   const id = new URL(location.href).pathname.split('/').filter(Boolean).pop();
   if (form && id) {
-    let galleryIds: string[] = Array.from(
-      form.querySelectorAll<HTMLInputElement>('[data-gallery-input]:checked'),
-    ).map((i) => i.value);
+    // Sumber kebenaran = galeri tersimpan, bukan DOM: picker tampil urut upload
+    // dan tidak membawa caption/alt.
+    const stored: { assetId: string; caption?: string; alt?: string }[] = JSON.parse(
+      form.dataset.gallery ?? '[]',
+    );
+    let gallery = stored;
+    let galleryTouched = false;
     form.querySelectorAll<HTMLInputElement>('[data-gallery-input]').forEach((input) => {
       input.addEventListener('change', () => {
+        galleryTouched = true;
+        gallery = gallery.filter((g) => g.assetId !== input.value);
         if (input.checked) {
-          if (!galleryIds.includes(input.value)) galleryIds.push(input.value);
-        } else {
-          galleryIds = galleryIds.filter((x) => x !== input.value);
+          gallery.push(stored.find((g) => g.assetId === input.value) ?? { assetId: input.value });
         }
       });
     });
@@ -172,6 +177,8 @@ const linksText = (row?.links ?? []).map((l) => `${l.label} | ${l.url} | ${l.ico
 
     const buildPayload = () => {
       const fd = new FormData(form);
+      // null = tidak ada radio terpilih (cover tersimpan tidak ada di picker).
+      const cover = fd.get('coverImageId') as string | null;
       return {
         title: fd.get('title'),
         slug: fd.get('slug'),
@@ -187,8 +194,9 @@ const linksText = (row?.links ?? []).map((l) => `${l.label} | ${l.url} | ${l.ico
           .map((s) => s.trim())
           .filter(Boolean),
         links: parseLinks(String(fd.get('links') ?? '')),
-        coverImageId: (fd.get('coverImageId') as string) || null,
-        gallery: galleryIds.map((assetId) => ({ assetId })),
+        // `undefined` tidak ikut JSON, jadi PATCH membiarkan kolomnya.
+        coverImageId: cover === null ? undefined : cover || null,
+        gallery: galleryTouched ? gallery : undefined,
         isTopProject: fd.get('isTopProject') === 'on',
         order: Number(fd.get('order') ?? 0),
       };
