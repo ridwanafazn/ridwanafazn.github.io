@@ -510,6 +510,11 @@ export type PortfolioCreateInput = z.infer<typeof portfolioCreateSchema>;
 | POST | `/admin/api/portfolio/[id]/archive` | Published → archived | Required |
 | DELETE | `/admin/api/portfolio/[id]` | Soft delete (draft only) | Required |
 
+**Form edit → PATCH (media):**
+- `gallery` hanya dikirim bila user mengubah centang galeri. Nilainya berasal dari galeri tersimpan (`data-gallery` di form): urutan, `caption`, dan `alt` dipertahankan; gambar yang baru dicentang ditambahkan di akhir sesuai urutan klik; mencentang ulang gambar tersimpan mengembalikan `caption`/`alt`-nya.
+- `coverImageId` tidak dikirim bila tidak ada radio terpilih (cover tersimpan tidak ada di picker, mis. asset soft-deleted).
+- Picker di form edit dan new memuat semua asset aktif (`listAssets({ limit: null })`).
+
 ### 3.3 Asset Routes
 
 | Method | Path | Description | Auth |

@@ -76,6 +76,7 @@ const thumb = (pid: string) => getTransformUrl(pid, { w: 360, h: 240, c: 'fill' 
               <input
                 type="checkbox"
                 data-gallery-input
+                autocomplete="off"
                 value={a.id}
                 checked={galleryIds.includes(a.id)}
                 class="peer sr-only"

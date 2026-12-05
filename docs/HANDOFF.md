@@ -1,5 +1,5 @@
 # HANDOFF — Current State Snapshot
-> **Terakhir diperbarui:** 2026-11-27
+> **Terakhir diperbarui:** 2026-12-05
 > **Tujuan:** agar sesi/agent baru bisa lanjut tanpa menggali ulang.
 > **Jangan taruh secret di file ini.** Semua kredensial ada di `.env.local` (gitignored) / Cloudflare secrets.
 
@@ -194,6 +194,7 @@ src/
 37. **Rate limit login** = binding `LOGIN_RATE_LIMIT` (10/60 dtk per IP, `wrangler.jsonc`). Middleware fail-open; Better Auth memakai `cf-connecting-ip` lewat `advanced.ipAddress`. Jangan hapus binding saat mengubah Worker.
 38. **`import.meta.env.DEV` salah di dev Cloudflare** (`false` karena `NODE_ENV=production`). Untuk percabangan dev pakai `import.meta.env.MODE === 'development'`. Kalau memakai `DEV`, bypass `?v=` mati dan CSP dev memakai aturan produksi.
 39. **`astro:env` server `access: 'public'` di-inline saat build.** Nilai dari `.env.local` ikut masuk ke bundle produksi, jadi jangan dipakai untuk konfigurasi yang berbeda per environment (URL, trusted origins). Gunakan `access: 'secret'` agar dibaca dari Worker env saat runtime. Ini penyebab bug “Invalid origin” 2026-11-16.
+40. **Simpan project di admin dulu merusak galeri (diperbaiki di kode 2026-12-05, BELUM di-deploy).** Form edit menyusun `gallery` dari urutan checkbox picker (urut upload), membuang `caption`/`alt`, dan menghilangkan galeri/cover di luar 100 asset terbaru. **Sampai deploy berikutnya, admin produksi masih memakai perilaku lama.** Aturan sekarang ada di `docs/AGENTS.md` gotcha 32.
 
 ### Hero Abstract + navbar gate — SELESAI + DEPLOY (2026-11-21)
 
