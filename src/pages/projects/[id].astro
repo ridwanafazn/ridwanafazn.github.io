@@ -51,12 +51,17 @@ const narrative = project
   : [];
 
 const gallery = project?.gallery ?? [];
-const leadImage = project ? project.coverImage ?? gallery[0]?.url : undefined;
-const leadSrcset = project?.coverImage ? undefined : gallery[0]?.srcset;
-const gridOffset = project && !project.coverImage && gallery.length > 0 ? 1 : 0;
+// Banner selalu horizontal: cover, atau gambar galeri pertama yang lebih lebar dari tingginya.
+const leadIndex = project?.coverImage
+  ? -1
+  : gallery.findIndex((image) => (image.width ?? 0) > (image.height ?? 0));
+const leadImage = project?.coverImage ?? gallery[leadIndex]?.url;
+const leadSrcset = gallery[leadIndex]?.srcset;
 const sliderImages = gallery
-  .slice(gridOffset)
-  .map((image, position) => ({ image, index: gridOffset + position }));
+  .map((image, index) => ({ image, index }))
+  .filter(({ index }) => index !== leadIndex);
+// Tautan pertama (urutan di admin) jadi tombol; sisanya daftar ringkas.
+const [primaryLink, ...otherLinks] = project?.links ?? [];
 const galleryJson = JSON.stringify(
   gallery.map((image, index) => ({
     src: image.url,
@@ -102,18 +107,57 @@ const nextProject =
         Arsip proyek
       </a>
 
-      <article class="mt-8">
-        <header class="reveal from-behind grid gap-8 border-b border-outline-strong pb-8 md:grid-cols-12 md:gap-10 md:pb-10">
+      <article class="mt-5">
+        <header class="reveal from-behind grid gap-6 border-b border-outline-strong pb-6 md:grid-cols-12 md:gap-x-10">
           <div class="md:col-span-7">
             <h1 class="text-[clamp(2.5rem,6.5vw,4.25rem)] leading-[1.02] tracking-tight text-on-background">
               {project.title}
             </h1>
-            <p class="mt-5 max-w-[56ch] text-[15px] leading-relaxed text-on-surface-variant">
+            <p class="mt-5 text-pretty text-[15px] leading-relaxed text-on-surface-variant">
               {project.description}
             </p>
           </div>
 
-          <dl class="grid gap-5 md:col-span-5 md:border-l md:border-outline md:pl-10">
+          {/* Baris selebar halaman di desktop; di ponsel tetap tepat di bawah deskripsi. */}
+          {primaryLink && (
+            <div class="flex flex-col items-start gap-2 md:col-span-12 lg:flex-row lg:items-center lg:gap-6">
+              <a
+                href={primaryLink.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded bg-signal-strong px-5 py-2 text-[14px] font-semibold text-white transition-colors hover:bg-signal-hover"
+              >
+                {primaryLink.label}
+                <Icon name="external-link" class="h-4 w-4 shrink-0" />
+              </a>
+
+              {otherLinks.length > 0 && (
+                <ul
+                  class:list={[
+                    'flex min-w-0 flex-wrap gap-x-5 md:gap-y-1',
+                    // Daftar panjang dibuat kolom rata agar tidak menyisakan satu tautan di baris kedua.
+                    otherLinks.length > 6 && 'lg:grid lg:flex-1 lg:grid-cols-4',
+                  ]}
+                  aria-label="Tautan lain"
+                >
+                  {otherLinks.map((link) => (
+                    <li>
+                      <a
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex min-h-11 items-center text-[14px] text-on-background underline decoration-outline-strong underline-offset-4 transition-colors hover:text-signal-strong hover:decoration-signal md:min-h-8"
+                      >
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+
+          <dl class="grid content-start gap-5 md:col-span-5 md:col-start-8 md:row-start-1 md:border-l md:border-outline md:pl-10">
             <div>
               <dt class="font-mono text-[12px] uppercase tracking-[0.12em] text-on-surface-variant">Peran</dt>
               <dd class="mt-1 text-[15px] text-on-background">{project.role}</dd>
@@ -124,29 +168,11 @@ const nextProject =
                 {project.techStack.join(' · ')}
               </dd>
             </div>
-            {project.links && project.links.length > 0 && (
-              <div>
-                <dt class="font-mono text-[12px] uppercase tracking-[0.12em] text-on-surface-variant">Tautan</dt>
-                <dd class="mt-1 flex flex-col gap-1">
-                  {project.links.map((link) => (
-                    <a
-                      href={link.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="group inline-flex w-fit items-center gap-1.5 text-[15px] text-on-background underline decoration-outline-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
-                    >
-                      {link.label}
-                      <Icon name="external-link" class="h-3.5 w-3.5" />
-                    </a>
-                  ))}
-                </dd>
-              </div>
-            )}
           </dl>
         </header>
 
         {leadImage && (
-          <figure class="reveal mt-8">
+          <figure class="reveal mt-5">
             <img
               src={leadImage}
               srcset={leadSrcset}

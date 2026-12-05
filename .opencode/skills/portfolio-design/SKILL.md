@@ -51,7 +51,7 @@ display   Bricolage Grotesque 500   body  Public Sans  data  JetBrains Mono
 - **Hero homepage**: HeroAbstract — `Software Engineer` h1 besar dua baris, `Keep it simple, make it scale.` subtext kecil Public Sans, cutout portrait di tengah, app GIS Sentry di kanan. Tanpa CTA/stiker dan tanpa label app. Marquee memakai diamond persegi + `AI APPLICATION ENGINEER`. Navbar lama (kotak rounded) digate muncul setelah 70% tinggi hero. Hero 7/5 + globe lama tidak dipakai di homepage. Di ≤980px hero `100svh`: portrait mengisi row `1fr`, app di grid cell yang sama di kanan-bawah, copy + marquee di dasar; jangan kembalikan app ke baris penuh.
 - **Strip data**: hairline grid `gap-px bg-outline`, sel `bg-background`.
 - **Daftar proyek**: `ProjectLedger` (baris berindeks). Jangan kembali ke carousel/card grid.
-- **Case study**: h1 + meta plate (Peran/Stack/Tautan) → narasi → Hasil → Galeri → Proyek berikutnya.
+- **Case study**: h1 + deskripsi (selebar kolom 7/12, bukan 60ch) di samping Peran/Stack → baris tautan selebar halaman (satu tombol untuk tautan pertama, sisanya daftar ringkas; jangan daftar vertikal panjang) → banner horizontal 16:9 → narasi → Galeri → Hasil → Proyek berikutnya.
 - **Narasi**: `longDescription` dipecah oleh `## Heading`; prosa `max-w-[60ch]` (Public Sans sempit — 68ch menghasilkan ~89 karakter per baris).
 - **GitHub**: heatmap 12 bulan setelah Tech Stack. Skala 5 langkah (`outline` → `on-background`), orange `signal` hanya level tertinggi. Mobile scroll horizontal mulai minggu terbaru. Jangan tampilkan angka besar atau feed `PushEvent`.
 
