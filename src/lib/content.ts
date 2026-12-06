@@ -17,6 +17,11 @@ function cdn(publicId: string, w = 1600) {
   return `https://res.cloudinary.com/${PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload/c_limit,w_${w},q_auto,f_auto/${publicId}`;
 }
 
+function thumb(publicId: string) {
+  // Thumbnail ledger 112×70 (2× DPR = 224×140): crop pintar, jauh lebih ringan dari w_480.
+  return `https://res.cloudinary.com/${PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload/c_fill,w_240,h_150,g_auto,q_auto,f_auto/${publicId}`;
+}
+
 function ogImage(publicId: string) {
   // 1200x630 untuk kartu share (OG/Twitter), crop pintar.
   return `https://res.cloudinary.com/${PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload/c_fill,w_1200,h_630,g_auto,q_auto,f_auto/${publicId}`;
@@ -93,6 +98,7 @@ function toProject(
     isTopProject: row.isTopProject,
     coverImage: coverPublicId ? cdn(coverPublicId, 1600) : undefined,
     previewImage: sharePublicId ? cdn(sharePublicId, 480) : undefined,
+    thumbImage: sharePublicId ? thumb(sharePublicId) : undefined,
     ogImage: sharePublicId ? ogImage(sharePublicId) : undefined,
     gallery,
     links: row.links ?? [],

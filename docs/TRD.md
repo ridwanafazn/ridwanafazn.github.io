@@ -6,7 +6,7 @@
 > **Stack**: Astro 7.4.5, Drizzle ORM 0.45.4, Neon Postgres 1.2.0, Better Auth 1.7.20, Cloudinary, Cloudflare Workers 14.4.7, Preact 10.28 (`@astrojs/preact` compat untuk island React Bits)
 
 > **Reality check (2026-11-15):**
-> - Public punya **satu island Preact compat** (`ProjectTrail.tsx`, desktop-only) untuk ImageTrail; admin tetap **Astro components**. Tidak ada React penuh/GSAP.
+> - Public punya **satu island Preact compat** (`ProjectTrail.tsx`, desktop-only) untuk ImageTrail; admin tetap **Astro components**. Tidak ada React penuh. Motion halaman publik memakai **GSAP** (ScrollTrigger + SplitText) lewat dynamic import di `src/scripts/motion.ts` (sejak 2026-12-06).
 > - Rate limit, CSP, HSTS, RBAC, Sentry, Resend, `@astrojs/sitemap` **belum diimplementasikan** (lihat §7).
 > - KV hanya binding `SESSION`; tidak ada namespace `RATE_LIMIT`.
 > - `AUTH_COOKIE_*` di `wrangler.jsonc` tidak dibaca `src/lib/auth.ts`.

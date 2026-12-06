@@ -44,6 +44,46 @@ Homepage memakai **HeroAbstract** (`src/components/HeroAbstract.astro`), bukan h
 - Ini **pengecualian yang disengaja** terhadap aturan “tanpa gradient/glow/band gelap” dan hero 7/5. Jangan menyalin gaya ini ke halaman lain.
 - Globe lama **tidak dipakai lagi di homepage**; `HeroGlobe` masih ada di repo tetapi tidak di-render.
 
+## 0.3 Landing terang + motion GSAP (Fase 1) — 2026-12-06
+
+Hero tetap poster gelap (tidak diubah). Bagian di bawahnya tetap **kertas terang**, tetapi memakai bahasa visual hero. **Isi tidak berubah**: teks, urutan section, dan data admin sama.
+
+- **Sambungan hero → kertas:** spec strip diawali garis `signal` 6px (`[data-spec-rule]`) yang ditarik `scaleX` mengikuti scroll (`scrub: true`).
+- **Spec strip:** nilai memakai Bricolage `clamp(1.1rem, 6vw, 1.4rem)` di ponsel → `clamp(1.4rem, 1.9vw, 1.8rem)` ≥640px; label mono 12px; tanda crosshair `+` (`.land-cross`) di persimpangan garis. Tablet: 2 kolom + kontak satu baris penuh; ≥1024px: `1fr 1fr 1.4fr` supaya email tidak patah.
+- **Judul section** (`.land-head` / `.land-title`): Bricolage 600 `clamp(3rem, 8.4vw, 6rem)`, tracking −0.04em, garis bawah tinta 1px, **stabilo lime** `#c8ff3d` di belakang teks (`.land-hl`, background 0.3em). Tautan kanan `.land-link` (mono 12px, `signal-strong`, target 44px).
+- **Featured Projects:** tetap **ProjectLedger** (baris kecil seperti semula). Plat besar + distorsi OGL sempat dicoba lalu **dibatalkan** atas permintaan.
+- **Tech Stack:** per kategori satu baris (`.stack-row`): nama kategori Bricolage di kiri (4/12), item ikon 22px + label 16px di kanan (8/12); crosshair di tepi bawah tiap baris; ikon → `signal` saat hover.
+- **GitHub:** judul memakai `.land-title`; heatmap tidak berubah.
+- **Footer:** kotak pill (`bg-surface rounded-md border`) dihapus; garis atas tinta di dalam container.
+
+**Motion** (`src/scripts/landing-motion.ts`, dimuat dari `index.astro`):
+- **GSAP 3.15 + ScrollTrigger + SplitText** (semua plugin gratis). Dimuat lewat dynamic import setelah `load` + idle, jadi tidak bersaing dengan LCP foto hero. ±50 KB gzip, hanya di `/`.
+- Judul: huruf naik dari mask per kata (`type: 'words,chars'`, `mask: 'words'`, kata `white-space: nowrap` supaya tidak patah di tengah), lalu stabilo disapu (`backgroundSize 0% → 100%`). Spec: nilai tersingkap `clipPath`. Tech Stack: crosshair berputar masuk + item menyusul per baris. GitHub: heatmap tersapu `clip-path` dari minggu terbaru (satu tween, bukan per sel). Marquee hero: `playbackRate` naik mengikuti kecepatan scroll.
+- **Scroll native** — tanpa Lenis/smooth scroll (dicoba, dibatalkan karena terasa telat merespons).
+- Tanpa JS, `prefers-reduced-motion`, atau modul gagal dimuat → tidak ada keadaan awal tersembunyi; semua konten tetap terlihat. Skrip hanya menambah keadaan awal saat animasinya benar-benar jalan.
+
+## 0.4 /projects + /about memakai bahasa landing (Fase 2) — 2026-12-06
+
+Isi tetap sama (teks, urutan, data). Yang berubah hanya tata letak dan motion.
+
+- **`PageHeader`:** H1 memakai `.land-title` + stabilo lime, deskripsi di bawahnya. Intro layar pertama memakai **CSS murni** (`.land-intro`: clip-path + naik, stabilo disapu; `.land-intro-fade`), bukan GSAP: H1 langsung dilukis sehingga LCP tidak menunggu unduhan JS, dan tetap jalan tanpa JS. Reduced motion & print: diam.
+- **`SectionHeader`:** `.land-head` + `.land-title.land-title-sub` (`clamp(2.25rem, 5vw, 3.75rem)`) + stabilo; meta tetap mono di kanan.
+- **`ProjectLedger variant="archive"`** (khusus `/projects`; homepage tetap `compact`): baris lebih tinggi (`py-4 md:py-5`), thumbnail 96×60 → 112×70 di ≥1024px (gambar `thumbImage` Cloudinary `c_fill,w_240,h_150`, bukan `w_480`), judul `2xl → 2rem`. Saat hover (pointer presisi) atau `focus-visible`, baris berubah jadi tinta: judul kertas, sub `#c9cbc2`, nomor lime. Baris masuk bergantian lewat animasi CSS (`.ledger-enter`, delay `--i`), jadi **`/projects` tidak memuat GSAP sama sekali**.
+- **`/about` meta header:** gaya spec strip, yaitu 2×2, garis tinta atas-bawah, label mono 12px, nilai Bricolage `clamp(1.15rem, 2vw, 1.5rem)`, crosshair di persimpangan; masuk lewat `.land-intro-fade` (CSS).
+- **`/about` Pengalaman:** garis tinta vertikal 2px di kiri (`[data-exp-line]`) tergambar `scaleY` mengikuti scroll (`scrub: true`). Tiap peran punya penanda kotak 10px (jadi `signal` saat hover). Jabatan memakai Bricolage `clamp(1.4rem, 2.6vw, 2rem)`, periode tetap mono.
+- **Pendidikan / Sertifikasi / Volunteering:** garis bawah tinta + crosshair di sudut kiri bawah, judul kartu Bricolage `clamp(1.25rem, 2vw, 1.6rem)`. Item masuk bergantian (`[data-item]`).
+- **Motion bersama:** `src/scripts/motion.ts` (`runMotion`, `inView`, `animateTitles`, `animateValues`, `animateBatch`, `animateCrosses`) dipakai landing dan `/about`. GSAP selalu dimuat setelah `load` + idle. Elemen yang **sudah terlihat** saat GSAP siap dilewati (`inView`), jadi tidak ada kedip tampil → hilang → muncul; garis pengalaman hanya digambar kalau daftarnya masih di bawah layar.
+- **Tidak dibuat:** header kolom ledger yang sticky, karena bertabrakan dengan navbar floating.
+
+## 0.5 Hero lebih besar + performa — 2026-12-06
+
+- **Headline hero** `Software Engineer` diperbesar: desktop `clamp(4.4rem, 7.2vw, 8rem)` (±104px di 1440, dulu 86px), ≤1180px `clamp(3.4rem, 6vw, 5.2rem)`, ≤980px `clamp(3.6rem, 9.6vw, 5.6rem)`, ≤640px `clamp(3.4rem, 16vw, 4.8rem)`. Kolom copy desktop `min(40vw, 600px)`. Di 1440 baris terpanjang berakhir ±27px sebelum bidang oranye portrait.
+- **Noise hero:** SVG `feTurbulence` kini tile 160px berulang (`background-size: 160px`). Sebelumnya filter dihitung untuk seluruh hero: Lighthouse mobile mencatat satu long task ±2,2 detik (TBT 1,58 detik, skor 61).
+- **Marquee hero:** tanpa `backdrop-filter` (latar `rgba(8,9,7,0.8)`); animasi CSS + ticker kecepatan scroll **dijeda saat hero tidak terlihat** (IntersectionObserver), jadi tidak ada kerja per frame setelah hero lewat.
+- **CSS di-inline** (`build.inlineStylesheets: 'always'`): tanpa request CSS render-blocking; FCP homepage mobile ±2,4–3,1 → ±1,9–2,2 dtk.
+- **Heatmap GitHub:** satu tween `clip-path`, bukan ±370 tween per sel (long task setup ±280 ms di ponsel).
+- **Font:** preload hanya Bricolage + Public Sans; JetBrains Mono dimuat biasa lewat `@font-face` (tidak berebut bandwidth dengan foto hero/H1). File `instrument-serif-italic.woff2` yang tidak dipakai dihapus.
+
 ## 1. Design tokens (aktual)
 
 ```css
@@ -151,6 +191,7 @@ Angka atau perubahan yang bisa diverifikasi.
 ```
 
 - Tanpa `##` → tetap tampil sebagai satu bagian "Ringkasan" (fallback aman).
+- `longDescription` kosong → tidak ada bagian narasi; `description` sudah tampil di header, jadi jangan dipakai lagi sebagai fallback.
 - `## Hasil` terpisah dari blok **Hasil** yang diambil dari `highlights`; jangan menduplikasi.
 - Paragraf dipisah baris kosong; tidak ada Markdown lain (bold/list) yang dirender.
 
@@ -201,7 +242,7 @@ Arah “Cold Steel with a Pulse”: mayoritas halaman tetap editorial; playfulne
 | **Fire** | `/` | ClickSpark pada tombol SFX (percikan api, tema Rengoku) | Preact compat, desktop only |
 | **Steel** | `/` + `/projects` | ImageTrail pada hover ledger (2–3 screenshot proyek) | Preact compat, desktop only |
 
-- React Bits yang membawa **GSAP/ScrollTrigger/motion** (ImageTrail asli, ScrollReveal, FadeContent, SplitText, CountUp) **tidak dipakai**; ImageTrail di-port ke RAF.
+- React Bits yang membawa **GSAP/ScrollTrigger/motion** (ImageTrail asli, ScrollReveal, FadeContent, SplitText, CountUp) tidak dipakai sebagai komponen; ImageTrail di-port ke RAF. **Sejak 2026-12-06** GSAP + ScrollTrigger + SplitText dipakai langsung (tanpa React) untuk motion landing — lihat §0.3. Lenis, OGL, Three.js, dan Framer Motion tidak dipakai.
 - Runtime React Bits memakai **Preact compat** (`react` → `preact/compat`), bukan React penuh: hasil ukur ClickSpark 10,7 KB gzip vs React 62,3 KB gzip.
 - Island wajib `client:media="(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)"` + fallback no-JS; mobile/reduced-motion tidak mengunduh runtime.
 - Jangan menambah gesture baru di luar tabel ini tanpa memperbarui dokumen.
@@ -275,3 +316,8 @@ Sudah dikerjakan di Fase B:
 | 2026-11-27 | **Revisi konten/UI**: homepage spec strip → **“Based in / Bandung, Indonesia”** (meta `/about` tetap **Aktif Sejak**); Fokus → **FE · BE · AI · Mobile**. Language hanya JS/TS/Golang/Python/Java/Rust (6 item, grid 3/6); Backend hanya Express/NestJS/Go Gin/FastAPI/Actix Web/Laravel. Count “0X ENTRI” di `/about` dihapus; H1 kembali **The Engineer Behind the Code**. **Acak proyek dihapus** (`ProjectShuffle.astro` dihapus). | ✅ live |
 | 2026-11-27 | **Polish spec strip/GitHub**: value Based in/Fokus disamakan **13px mobile / 15px desktop** seperti email; label **“5 KATEGORI”** di Tech Stack dihapus; summary **“539 kontribusi…”** + legend **“Sedikit/Banyak”** di GitHub dihapus (hint “Geser” mobile tetap). | ✅ live `d3f644ef` |
 | 2026-12-06 | **Header case study**: tautan = satu tombol + daftar ringkas selebar halaman (4 kolom bila lebih dari 6), deskripsi mengisi kolom 7/12, Peran/Stack di kanan; banner selalu horizontal 16:9 (cover → gambar galeri landscape pertama, tidak diulang di slider). Menggantikan daftar tautan vertikal di meta plate. | ✅ deploy `132824e1` |
+| 2026-12-06 | **Landing Fase 1 — terang + GSAP**: isi tetap; spec strip skala besar + garis signal 6px + crosshair, judul section display + stabilo lime, Tech Stack per baris, footer tanpa pill. GSAP/ScrollTrigger/SplitText via dynamic import setelah load (membatalkan larangan GSAP di §5.1). Plat project besar + OGL dan smooth scroll Lenis dicoba lalu dibatalkan (ledger tetap; scroll native). | ✅ deploy (lihat HANDOFF) |
+| 2026-12-06 | **Fase 2 — /projects + /about**: isi tetap; `PageHeader`/`SectionHeader` memakai judul landing + stabilo, `ProjectLedger variant="archive"` (baris lebih tinggi, hover jadi tinta), meta /about gaya spec strip, garis tinta pengalaman tergambar mengikuti scroll, kartu dengan crosshair. Motion dipindah ke `src/scripts/motion.ts` (bersama). Header kolom sticky tidak dibuat (bentrok navbar floating). | ✅ deploy (lihat HANDOFF) |
+| 2026-12-06 | **Hero lebih besar + performa**: headline hero ±20% lebih besar; noise hero jadi tile 160px (hapus long task ±2 dtk di ponsel); marquee tanpa backdrop blur dan dijeda di luar layar; intro /about & /projects pakai CSS (LCP tidak menunggu GSAP, /projects tanpa GSAP); thumbnail ledger `c_fill 240×150`; preload font mono dilepas. | ✅ deploy (lihat HANDOFF) |
+| 2026-12-06 | **Sinkron konten dengan CV**: spec strip *Based in* jadi **Subang, Indonesia** + catatan mono `.land-spec-note` “Siap relokasi & WFO di seluruh Indonesia” (signal-strong); Tech Stack 7 kategori (tambah **Data** dan **AI**; Spring Boot masuk Backend; AWS, CAG/KAG dihapus); ikon brand baru PostgreSQL, MySQL, Redis, Apache Kafka, MongoDB, Livewire (Simple Icons 16.39). Proyek unggulan zLedger, SELA, Aletheia. | ✅ deploy (lihat HANDOFF) |
+| 2026-12-06 | **Footer + catatan relokasi**: footer tanpa ikon terminal `>_`; copyright dan tiap tautan sosial dibungkus kotak bersudut `border-outline-strong` (hover → tinta); “Built with Astro” hanya tampil ≥768px; di ponsel tautan kompak (32px, teks 11px, `flex-nowrap`) sehingga LinkedIn/GitHub/Instagram satu baris (dicek sampai 320px). Catatan spec strip jadi “open to relocation” huruf kecil 11px. Tech Stack tanpa TypeScript, Astro, Livewire, Tailwind CSS. | ✅ deploy (lihat HANDOFF) |

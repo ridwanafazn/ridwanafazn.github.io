@@ -11,22 +11,22 @@ const allProjects = await getAllProjects();
 
 <Layout
   title="Project Vault · Ridwan Pages"
-  description={`Arsip ${allProjects.length} proyek: sistem backend, aplikasi fullstack, dan platform produksi.`}
+  description={`Arsip ${allProjects.length} proyek: backend, fullstack, mobile, dan AI.`}
   image="/og.png"
 >
   <PageHeader
     title="Portofolio Proyek"
-    description="Kumpulan sistem, aplikasi, dan arsitektur yang sudah dibangun — mulai dari backend low-latency, fullstack monolitik, sampai sistem terdistribusi skala produksi."
+    description="Sistem dan aplikasi yang sudah saya bangun: LMS dan sistem tiket yang dipakai pengguna nyata, ledger double-entry, RAG, sampai GIS. Status tiap proyek (produksi, beta, atau demo) dijelaskan di halamannya."
   />
 
-  <div class="flex items-baseline justify-between border-b border-outline-strong pb-3">
+  <div class="flex items-baseline justify-between border-b border-on-background pb-3 land-intro-fade" style="--intro-delay: 0.42s">
     <span class="font-mono text-[12px] uppercase tracking-[0.12em] text-on-surface-variant">Arsip</span>
     <span class="font-mono text-[12px] tabular-nums text-on-surface-variant">
       {allProjects.length} proyek
     </span>
   </div>
 
-  <ProjectLedger projects={allProjects} />
+  <ProjectLedger projects={allProjects} variant="archive" />
   {allProjects.length === 0 && (
     <p class="border-b border-outline py-10 text-[14px] text-on-surface-variant">
       Belum ada proyek yang dipublikasikan. Kembali lagi nanti.

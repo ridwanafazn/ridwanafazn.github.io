@@ -37,6 +37,7 @@
 |---|---|
 | **HANDOFF** | [`docs/HANDOFF.md`](docs/HANDOFF.md) |
 | Instruksi lengkap | [`docs/AGENTS.md`](docs/AGENTS.md) |
+| PRODUCT (product truth untuk skill impeccable) | [`PRODUCT.md`](PRODUCT.md) |
 | PRD | [`docs/PRD.md`](docs/PRD.md) |
 | TRD | [`docs/TRD.md`](docs/TRD.md) |
 | ERD | [`docs/ERD.md`](docs/ERD.md) |
