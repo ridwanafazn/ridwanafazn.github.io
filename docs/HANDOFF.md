@@ -22,7 +22,7 @@ Portfolio pribadi (`portofx-v2`) sudah **migrasi total dari Sanity ke Neon Postg
 | **Live (canonical)** | https://ridwanafazn.my.id |
 | **Fallback** | https://portofx-v2.ridwanafzn.workers.dev |
 | **Worker name** | `portofx-v2` |
-| **Versi produksi** | `132824e1-edc6-4324-a502-5e04af968bb4` (2026-12-06, header halaman proyek, commit `c4724dd`; versi sebelumnya untuk rollback: `af9834c6-32c8-4da9-b37d-2a7089a91e73`) — 100% traffic; **sumber kebenaran** `wrangler deployments status`. Deploy manual `pnpm build` → `wrangler deploy`; CI masih build/typecheck sampai secret `CLOUDFLARE_API_TOKEN` di-set. |
+| **Versi produksi** | `15338db6-e0dc-47f5-af84-0e2756e9a94b` (2026-12-06, landing motion + /about & /projects + hero lebih besar + performa, branch `feat/landing-motion` commit `ea4ed02`; versi sebelumnya untuk rollback: `132824e1-edc6-4324-a502-5e04af968bb4`) — 100% traffic; **sumber kebenaran** `wrangler deployments status`. Deploy manual `pnpm build` → `wrangler deploy`; CI masih build/typecheck sampai secret `CLOUDFLARE_API_TOKEN` di-set. |
 | **Akun Cloudflare** | `491877dfe9bd12e5bce536e6da18da15` (ridwanafzn@gmail.com) |
 | **KV SESSION** | `0caf957ffab8428687ada2d8bef1e809` |
 | **Custom domain** | `ridwanafazn.my.id` + `www` (Workers Custom Domain, sertifikat aktif) |
@@ -196,6 +196,13 @@ src/
 39. **`astro:env` server `access: 'public'` di-inline saat build.** Nilai dari `.env.local` ikut masuk ke bundle produksi, jadi jangan dipakai untuk konfigurasi yang berbeda per environment (URL, trusted origins). Gunakan `access: 'secret'` agar dibaca dari Worker env saat runtime. Ini penyebab bug “Invalid origin” 2026-11-16.
 40. **Simpan project di admin dulu merusak galeri (diperbaiki dan di-deploy 2026-12-05).** Form edit menyusun `gallery` dari urutan checkbox picker (urut upload), membuang `caption`/`alt`, dan menghilangkan galeri/cover di luar 100 asset terbaru. Live diverifikasi: simpan tanpa menyentuh galeri tidak mengirim `gallery` (diuji dengan request yang dicegat di browser, tanpa menulis data). Aturan sekarang ada di `docs/AGENTS.md` gotcha 32.
 
+### Landing motion + /about & /projects + performa — SELESAI + DEPLOY (2026-12-06)
+
+- Branch `feat/landing-motion` (di-push, **belum di-merge ke `main`**). Detail desain: `docs/DESIGN.md` §0.3–0.5.
+- Isi tidak berubah. Landing terang dengan bahasa visual hero + GSAP (ScrollTrigger, SplitText) setelah idle; scroll native. `/projects` arsip ledger (baris tinta saat hover, tanpa GSAP); `/about` meta gaya spec strip + garis pengalaman. Headline hero ±20% lebih besar.
+- Performa (Lighthouse mobile, live): homepage skor 61 → 89–96, TBT 1.580 → 0–20 ms, Speed Index 6,5 → 2,1–2,6 dtk; `/projects` 95 → 98; `/about` 95. Penyebab utama dulu: noise `feTurbulence` seukuran hero (sekarang tile 160px). CSS di-inline, marquee dijeda di luar layar, thumbnail ledger 240×150.
+- **Deploy:** `15338db6-e0dc-47f5-af84-0e2756e9a94b` (commit `ea4ed02`). Live 200: `/`, `/about`, `/projects`, `/projects/sela`, `/sitemap.xml`.
+
 ### Header halaman proyek — SELESAI + DEPLOY (2026-12-06)
 
 - `/projects/[id]`: deskripsi mengisi kolom 7/12 di samping Peran/Stack; tautan pindah dari meta plate ke **baris selebar halaman** — tautan pertama (urutan di admin) jadi tombol `signal-strong`, sisanya daftar ringkas (4 kolom di ≥1024px bila lebih dari 6). Di ponsel urutannya judul/deskripsi → tautan → Peran/Stack.
@@ -203,7 +210,7 @@ src/
 - Diukur di dev: di 1219×755 banner naik dari 645 px ke 528 px; di 390×844 sembilan tautan SELA muat di layar pertama dengan target 44 px; tanpa horizontal overflow.
 - Cover per 2026-12-06: 6 dari 12 halaman proyek yang dicek punya cover (SELA, GIS Sentry, Aletheia, Jymz, Nourishify, Vessel); Bakerman, Neuroplastisism, Open House, Smile Fest, Zledger memakai screenshot galeri; Khatsphere tanpa gambar. Angka “0/13” di bagian lain sudah usang.
 - Belum: `/preview/portfolio/[slug]` masih layout lama; Lighthouse belum diulang.
-- **Deskripsi ganda diperbaiki (belum di-deploy):** Khatsphere, Nourishify, dan Smile Fest menampilkan `description` dua kali karena `longDescription` kosong jatuh ke `description`. Sekarang tanpa `longDescription` tidak ada bagian narasi, dan header tanpa banner tidak lagi menggambar garis ganda. Dicek di dev pada 12 halaman proyek; versi live di bawah masih yang lama.
+- **Deskripsi ganda diperbaiki (deploy `15338db6`, 2026-12-06):** Khatsphere, Nourishify, dan Smile Fest menampilkan `description` dua kali karena `longDescription` kosong jatuh ke `description`. Sekarang tanpa `longDescription` tidak ada bagian narasi, dan header tanpa banner tidak lagi menggambar garis ganda. Dicek di dev pada 12 halaman proyek.
 - **Deploy:** `132824e1-edc6-4324-a502-5e04af968bb4` (100% traffic, commit `c4724dd`). Live diverifikasi: 12 halaman proyek di sitemap 200 (6 banner cover, 5 dari galeri, Khatsphere tanpa banner), slug tidak ada 404, canonical ke apex, lightbox Bakerman membuka gambar yang benar tanpa error console.
 
 ### Hero Abstract + navbar gate — SELESAI + DEPLOY (2026-11-21)
