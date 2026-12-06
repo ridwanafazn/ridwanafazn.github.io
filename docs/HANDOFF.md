@@ -22,7 +22,7 @@ Portfolio pribadi (`portofx-v2`) sudah **migrasi total dari Sanity ke Neon Postg
 | **Live (canonical)** | https://ridwanafazn.my.id |
 | **Fallback** | https://portofx-v2.ridwanafzn.workers.dev |
 | **Worker name** | `portofx-v2` |
-| **Versi produksi** | `8dd55c4c-f144-41dd-94a5-985114430203` (2026-12-06, sinkron konten CV + footer berkotak + footer ponsel kompak; rollback `b948a029-c799-424e-b873-12d610285afb`, lalu `429e22ba-c539-41ac-a087-32688c04575f`, branch `feat/landing-motion`; versi sebelumnya untuk rollback: `15338db6-e0dc-47f5-af84-0e2756e9a94b`) — 100% traffic; **sumber kebenaran** `wrangler deployments status`. Deploy manual `pnpm build` → `wrangler deploy`; CI masih build/typecheck sampai secret `CLOUDFLARE_API_TOKEN` di-set. |
+| **Versi produksi** | `0d72a706-fc54-4deb-b103-211a3d032d42` (2026-12-06, Admin UX Fase 1–3; rollback `8dd55c4c-f144-41dd-94a5-985114430203`); sebelumnya `8dd55c4c-f144-41dd-94a5-985114430203` (2026-12-06, sinkron konten CV + footer berkotak + footer ponsel kompak; rollback `b948a029-c799-424e-b873-12d610285afb`, lalu `429e22ba-c539-41ac-a087-32688c04575f`, branch `feat/landing-motion`; versi sebelumnya untuk rollback: `15338db6-e0dc-47f5-af84-0e2756e9a94b`) — 100% traffic; **sumber kebenaran** `wrangler deployments status`. Deploy manual `pnpm build` → `wrangler deploy`; CI masih build/typecheck sampai secret `CLOUDFLARE_API_TOKEN` di-set. |
 | **Akun Cloudflare** | `491877dfe9bd12e5bce536e6da18da15` (ridwanafzn@gmail.com) |
 | **KV SESSION** | `0caf957ffab8428687ada2d8bef1e809` |
 | **Custom domain** | `ridwanafazn.my.id` + `www` (Workers Custom Domain, sertifikat aktif) |
@@ -212,7 +212,7 @@ src/
 - **Revisi lanjutan (2026-12-06):** catatan relokasi jadi “open to relocation” (huruf kecil, 11px); `skills` tanpa TypeScript, Astro, Livewire, Tailwind CSS (DB); footer tanpa ikon `>_`, copyright + tautan sosial dalam kotak bergaris (ponsel: tanpa “Built with Astro”, tautan sosial satu baris kompak). Deploy: `b948a029-c799-424e-b873-12d610285afb`, lalu footer ponsel kompak `8dd55c4c-f144-41dd-94a5-985114430203`.
 - **Deploy:** `429e22ba-c539-41ac-a087-32688c04575f` (rollback: `15338db6-e0dc-47f5-af84-0e2756e9a94b`). Live 200 dan berisi konten baru: `/`, `/about`, `/projects` (urutan zLedger, SELA, Aletheia), `/projects/khatsphere`, `/projects/zledger`.
 
-### Admin UX Fase 1 — KODE SELESAI, **BELUM DEPLOY** (2026-12-06)
+### Admin UX Fase 1 — SELESAI + DEPLOY `0d72a706` (2026-12-06)
 
 Rancangan: galeri sulit dicari/diurutkan, upload terpisah halaman, Assets terpotong 100. Isi Fase 1:
 - **Media Picker v2** (`MediaPicker.tsx`, `MediaLibrary.tsx`): galeri terpilih saja dengan nomor urut, caption/alt, seret ⠿ + tombol ◀ ▶, ★ jadikan cover, ✕ lepas; slot cover + preview banner 16:9 (aturan situs: cover → foto landscape pertama); dialog pustaka dengan cari nama file, filter Semua/Belum dipakai/Terpilih, "dipakai di …", upload inline (pilih/tarik/Ctrl+V) yang otomatis terpilih, Esc + kembalikan fokus. Menggantikan `AssetPicker.astro`.
@@ -223,7 +223,7 @@ Rancangan: galeri sulit dicari/diurutkan, upload terpisah halaman, Assets terpot
 - **Belum diuji di browser:** halaman admin asli (butuh login) — SSR `/admin/assets` (cari/halaman/hapus), edit/new project dengan data nyata, simpan, dan upload ke Cloudinary. **Dev server memakai DB Neon produksi**: uji tanpa menekan Simpan/Hapus/Upload kecuali memang ingin mengubah data.
 - **Belum dikerjakan di Fase 1:** form Links/Tech stack/`##`, hapus objek Cloudinary, preview identik → dikerjakan di Fase 2 (di bawah). Fase 3 dikerjakan setelah Fase 2.
 
-### Admin UX Fase 2 — KODE SELESAI, **BELUM DEPLOY** (2026-12-06)
+### Admin UX Fase 2 — SELESAI + DEPLOY `0d72a706` (2026-12-06)
 
 Dikerjakan di atas Fase 1 (juga belum di-commit/deploy). Isi:
 - **Error per field:** server mengembalikan `{ error, issues, fields }` berbahasa Indonesia (`src/lib/validation/errors.ts`); form menandai field merah + pesan + fokus ke yang pertama; Ctrl+S/tombol menjalankan `reportValidity()` dulu. Slug ganda → 409 di field Slug.
@@ -237,7 +237,7 @@ Dikerjakan di atas Fase 1 (juga belum di-commit/deploy). Isi:
 - **Belum diuji (butuh login atau menulis data produksi):** halaman admin asli (edit/new/assets dengan data nyata), simpan, **`destroyImage` dan hapus massal terhadap Cloudinary/DB asli**, preview di balik login. `pnpm build` dijalankan setelah Fase 3 (lihat di bawah) dan mencakup Fase 1–3.
 - Fase 3 (dashboard "perlu perhatian", cari + urut di daftar project, Urungkan hapus, `Ctrl+K`) dikerjakan setelahnya (di bawah).
 
-### Admin UX Fase 3 — KODE SELESAI, **BELUM DEPLOY** (2026-12-06)
+### Admin UX Fase 3 — SELESAI + DEPLOY `0d72a706` (2026-12-06)
 
 Dikerjakan di atas Fase 1–2 (semuanya belum di-commit/deploy). Isi:
 - **Dashboard "Perlu perhatian"** (`getAttentionReport` → `buildAttention` di `src/lib/attention.ts`, murni tanpa DB): satu baris per project dengan penanda apa yang kurang. Merah: *Gambar hilang* (cover/galeri menunjuk asset terhapus atau id bukan UUID; semua status kecuali arsip) dan *Tanpa cover*. Abu: *Tanpa galeri / narasi / link* (hanya project **published**; draft yang sedang digarap tidak ditegur). Di kepala kartu: "N draft belum dipublish" → `/admin/portfolio?status=draft` dan "N gambar belum dipakai" → `/admin/assets?filter=unused`. Lima baris pertama tampil, sisanya di `<details>`. Gagal memuat = bagian ini hilang, dashboard tetap jalan.
@@ -248,7 +248,7 @@ Dikerjakan di atas Fase 1–2 (semuanya belum di-commit/deploy). Isi:
 - **Diverifikasi:** `pnpm typecheck` hijau; semua .astro yang diubah lolos kompilasi `@astrojs/compiler`. `buildAttention` diuji dengan 9 skenario sintetis dan **data produksi (baca-saja)**: 10 project bisa dilengkapi (tanpa galeri/narasi/link), 0 gambar hilang, 10 gambar yatim. Template asli daftar project dan dashboard diuji lewat salinan sementara (data dan `fetch` palsu, sudah dihapus): cari (huruf besar/kecil, multi-kata, nol hasil, Esc), hapus + Urungkan (DELETE lalu POST restore, baris hilang di tabel dan kartu, hitungan, tombol ▲▼ di ujung), ▲▼ dengan klik nyata di 375px (fokus tetap, tiga ketukan = satu simpan), seret (urutan benar, kartu ikut), terkunci saat mencari, gagal simpan → toast + reload; palet: Ctrl+K/Esc nyata/backdrop, cari, panah + wrap, Enter, Ctrl+S tidak bocor, dihalangi modal lain, jalur 401 (pesan jelas, halaman/aksi tetap jalan), tampilan 375px.
 - **Diuji di halaman asli setelah login (2026-12-06, tanpa menulis data):** `/admin` (kartu "Perlu perhatian" = 10 project + "10 gambar belum dipakai", cocok dengan query), `/admin/portfolio` (cari: "fullstack" 9 dari 18, teknologi, nol hasil, `?q=` ikut URL), palet Ctrl+K dengan tombol asli (18 project nyata dimuat, "gis" → GIS Sentry, Esc menutup), halaman edit project memuat normal, Ctrl+K **tidak** terbuka saat pustaka gambar terbuka lalu terbuka setelah Esc. `GET /admin/api/portfolio?lite=1` = 200, 18 baris `{id,title,slug,role,status}` (2,5 KB vs 36 KB versi penuh). `POST .../restore` pada project yang tidak terhapus dan pada id fiktif = 404 (rute terdaftar, tidak mengubah baris).
 - **Belum diuji (menulis data produksi):** hapus + Urungkan nyata (DELETE lalu restore ke DB), ▲▼/seret yang menyimpan urutan, dan simpan di edit project. 
-- **Build (2026-12-06):** dev server dihentikan (`astro dev stop`, gotcha 13), `pnpm build` **hijau** (±12 dtk, 0 peringatan) untuk Fase 1–3; `dist/` memuat rute `restore`, palet, dan kartu "Perlu perhatian" (dicek lewat grep). Dev server dinyalakan lagi (`preview_start dev`; start pertama ±40 dtk karena Vite mengoptimalkan ulang dependensi) dan sehat: `/`, `/about`, `/projects` 200, `/admin` 302 tanpa sesi, sesi login panel Browser tetap valid. **Belum di-deploy** (`pnpm deploy` / `wrangler deploy` memakai `dist/` ini).
+- **Build (2026-12-06):** dev server dihentikan (`astro dev stop`, gotcha 13), `pnpm build` **hijau** (±12 dtk, 0 peringatan) untuk Fase 1–3; `dist/` memuat rute `restore`, palet, dan kartu "Perlu perhatian" (dicek lewat grep). Dev server dinyalakan lagi (`preview_start dev`; start pertama ±40 dtk karena Vite mengoptimalkan ulang dependensi) dan sehat: `/`, `/about`, `/projects` 200, `/admin` 302 tanpa sesi, sesi login panel Browser tetap valid. ****Di-deploy** sebagai `0d72a706-fc54-4deb-b103-211a3d032d42` (rollback `8dd55c4c-f144-41dd-94a5-985114430203`); smoke test live: `/`, `/about`, `/projects` 200, `/admin` 302.
 
 
 ### Landing motion + /about & /projects + performa — SELESAI + DEPLOY (2026-12-06)
@@ -264,7 +264,7 @@ Dikerjakan di atas Fase 1–2 (semuanya belum di-commit/deploy). Isi:
 - **Banner selalu horizontal 16:9:** cover → gambar galeri landscape pertama (tidak diulang di slider) → tanpa banner.
 - Diukur di dev: di 1219×755 banner naik dari 645 px ke 528 px; di 390×844 sembilan tautan SELA muat di layar pertama dengan target 44 px; tanpa horizontal overflow.
 - Cover per 2026-12-06: 6 dari 12 halaman proyek yang dicek punya cover (SELA, GIS Sentry, Aletheia, Jymz, Nourishify, Vessel); Bakerman, Neuroplastisism, Open House, Smile Fest, Zledger memakai screenshot galeri; Khatsphere tanpa gambar. Angka “0/13” di bagian lain sudah usang. **Digantikan 2026-12-06:** query baca-saja ke DB menunjukkan 18 project, semuanya punya `cover_image_id` yang valid (termasuk Khatsphere); catatan 6-dari-12 di atas adalah hasil pengecekan halaman saat itu.
-- `/preview/portfolio/[slug]` kini memakai komponen yang sama (Fase 2, belum deploy); Lighthouse belum diulang.
+- `/preview/portfolio/[slug]` kini memakai komponen yang sama (Fase 2, deploy `0d72a706`); Lighthouse belum diulang.
 - **Deskripsi ganda diperbaiki (deploy `15338db6`, 2026-12-06):** Khatsphere, Nourishify, dan Smile Fest menampilkan `description` dua kali karena `longDescription` kosong jatuh ke `description`. Sekarang tanpa `longDescription` tidak ada bagian narasi, dan header tanpa banner tidak lagi menggambar garis ganda. Dicek di dev pada 12 halaman proyek.
 - **Deploy:** `132824e1-edc6-4324-a502-5e04af968bb4` (100% traffic, commit `c4724dd`). Live diverifikasi: 12 halaman proyek di sitemap 200 (6 banner cover, 5 dari galeri, Khatsphere tanpa banner), slug tidak ada 404, canonical ke apex, lightbox Bakerman membuka gambar yang benar tanpa error console.
 
