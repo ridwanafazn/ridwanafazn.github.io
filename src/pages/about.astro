@@ -21,7 +21,9 @@ const formatPeriod = (period: string) => period.replace(/\s+-\s+/g, ' — ');
 const headerStats = (profileData.stats ?? []).slice(0, 4).map((stat) => ({
   label: /professional/i.test(stat.label)
     ? 'Aktif Sejak'
-    : /role/i.test(stat.label)
+    : /intern/i.test(stat.label)
+      ? 'Magang Industri'
+      : /role/i.test(stat.label)
       ? 'Peran'
       : /project/i.test(stat.label)
         ? 'Proyek'
@@ -40,7 +42,7 @@ const headerStats = (profileData.stats ?? []).slice(0, 4).map((stat) => ({
   <PageHeader
     class="relative z-10"
     title="The Engineer Behind the Code"
-    description="Fondasi akademis, sertifikasi, dan pengalaman lapangan yang membentuk cara saya membangun sistem."
+    description="Fondasi akademis, sertifikasi, dan pengalaman lapangan yang membentuk cara saya membangun sistem. Berbasis di Subang, siap relokasi dan WFO di mana pun di Indonesia."
   >
     {headerStats.length > 0 && (
       <dl slot="meta" class="about-meta land-intro-fade" style="--intro-delay: 0.42s">

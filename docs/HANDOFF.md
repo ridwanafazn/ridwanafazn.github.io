@@ -196,6 +196,13 @@ src/
 39. **`astro:env` server `access: 'public'` di-inline saat build.** Nilai dari `.env.local` ikut masuk ke bundle produksi, jadi jangan dipakai untuk konfigurasi yang berbeda per environment (URL, trusted origins). Gunakan `access: 'secret'` agar dibaca dari Worker env saat runtime. Ini penyebab bug “Invalid origin” 2026-11-16.
 40. **Simpan project di admin dulu merusak galeri (diperbaiki dan di-deploy 2026-12-05).** Form edit menyusun `gallery` dari urutan checkbox picker (urut upload), membuang `caption`/`alt`, dan menghilangkan galeri/cover di luar 100 asset terbaru. Live diverifikasi: simpan tanpa menyentuh galeri tidak mengirim `gallery` (diuji dengan request yang dicegat di browser, tanpa menulis data). Aturan sekarang ada di `docs/AGENTS.md` gotcha 32.
 
+### Sinkron konten dengan CV (rekrutmen) — SELESAI + DEPLOY (2026-12-06)
+
+- Acuan: CV `Ridwan Ahmad Fauzan CV 12 2026.pdf` milik pemilik. Isi situs yang bertentangan dengan CV diperbaiki; **tidak ada sertifikasi Google ACE** (yang ada: Bangkit 2024 Cloud Computing, lulus distinction).
+- **Kode:** spec strip homepage *Based in* = Subang, Indonesia + catatan “Siap relokasi & WFO di seluruh Indonesia”; JSON-LD `address` Subang; meta `/` dan `/projects` diperbarui; `/about` menambah label stat `Magang Industri` + kalimat relokasi; 6 ikon brand baru.
+- **Database produksi (langsung, bukan migrasi):** `profile.experience` (6 entri sesuai CV, Instructor SMK teratas; Smile Fest Apr–Jun 2026), `certifications` (BNSP, Google Cloud Computing Foundations, Cisco, Oracle), `stats` (Aktif sejak 2025, 3 magang, 13 proyek, 4 sertifikasi), `education`, `skills.categories` (7 kategori), `portfolios.order` (zLedger pertama) + `is_top_project` (zLedger, SELA, Aletheia), deskripsi/stack/tautan repo Khatsphere, The Bil Math, Nourishify. Cadangan keadaan sebelumnya disimpan lokal di luar repo (JSON) oleh sesi ini.
+- **Deploy:** (diisi setelah deploy)
+
 ### Landing motion + /about & /projects + performa — SELESAI + DEPLOY (2026-12-06)
 
 - Branch `feat/landing-motion` (di-push, **belum di-merge ke `main`**). Detail desain: `docs/DESIGN.md` §0.3–0.5.

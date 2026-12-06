@@ -32,6 +32,7 @@ const personSchema = {
   description: profileData.bio,
   url: (Astro.site ?? new URL('https://ridwanafazn.my.id')).href,
   email: 'mailto:ridwanafzn@gmail.com',
+  address: { '@type': 'PostalAddress', addressLocality: 'Subang', addressRegion: 'Jawa Barat', addressCountry: 'ID' },
   sameAs: [
     'https://www.linkedin.com/in/ridwanafazn/',
     'https://github.com/ridwanafazn',
@@ -42,7 +43,7 @@ const personSchema = {
 
 <Layout
   title="Ridwan Pages"
-  description={`${profileData.role} — ${profileData.tagline} Portofolio sistem produksi: LMS, ledger, dan platform event.`}
+  description={`${profileData.role} — ${profileData.tagline} Portofolio: LMS, ledger double-entry, sistem tiket event, dan RAG.`}
   image="/og.png"
   gateNav
   bareHero
@@ -60,7 +61,8 @@ const personSchema = {
       <div class="land-spec-cell">
         <span class="land-cross land-spec-cross" aria-hidden="true"></span>
         <dt>Based in</dt>
-        <dd data-spec-value>Bandung, Indonesia</dd>
+        <dd data-spec-value>Subang, Indonesia</dd>
+        <p class="land-spec-note">Siap relokasi &amp; WFO di seluruh Indonesia</p>
       </div>
       <div class="land-spec-cell">
         <span class="land-cross land-spec-cross" aria-hidden="true"></span>
@@ -187,6 +189,14 @@ const personSchema = {
     letter-spacing: -0.03em;
     color: var(--color-on-background);
     overflow-wrap: break-word;
+  }
+
+  .land-spec-note {
+    margin-top: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: var(--color-signal-strong);
   }
 
   .land-spec-mail {
