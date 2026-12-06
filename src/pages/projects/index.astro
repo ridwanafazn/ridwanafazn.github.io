@@ -19,14 +19,14 @@ const allProjects = await getAllProjects();
     description="Kumpulan sistem, aplikasi, dan arsitektur yang sudah dibangun — mulai dari backend low-latency, fullstack monolitik, sampai sistem terdistribusi skala produksi."
   />
 
-  <div class="flex items-baseline justify-between border-b border-outline-strong pb-3">
+  <div class="flex items-baseline justify-between border-b border-on-background pb-3 land-intro-fade" style="--intro-delay: 0.42s">
     <span class="font-mono text-[12px] uppercase tracking-[0.12em] text-on-surface-variant">Arsip</span>
     <span class="font-mono text-[12px] tabular-nums text-on-surface-variant">
       {allProjects.length} proyek
     </span>
   </div>
 
-  <ProjectLedger projects={allProjects} />
+  <ProjectLedger projects={allProjects} variant="archive" />
   {allProjects.length === 0 && (
     <p class="border-b border-outline py-10 text-[14px] text-on-surface-variant">
       Belum ada proyek yang dipublikasikan. Kembali lagi nanti.

@@ -24,19 +24,6 @@ const projectsLink = `${basePath}projects`;
 // Label ringkas khusus hero — bukan nama kategori DB (itu tetap dipakai di section Tech Stack).
 const focusSummary = ['FE', 'BE', 'AI', 'Mobile'].join(' · ');
 
-// Language memakai lebar penuh (2 kolom) karena daftarnya paling panjang.
-const isLanguage = (group: { category: string }) => /^language\b/i.test(group.category);
-const skillCells = skillsData.map((skillGroup, i) => {
-  const wide = isLanguage(skillGroup);
-  const narrowIndex = skillsData.slice(0, i).filter((group) => !isLanguage(group)).length;
-  return {
-    ...skillGroup,
-    wide,
-    side: wide ? 'wide' : narrowIndex % 2 === 0 ? 'left' : 'right',
-    delay: !wide && narrowIndex > 0 && narrowIndex < 4 ? `reveal-delay-${narrowIndex}` : '',
-  };
-});
-
 const personSchema = {
   '@context': 'https://schema.org',
   '@type': 'Person',
@@ -67,38 +54,33 @@ const personSchema = {
     tagline={profileData.tagline ?? 'Keep it simple, make it scale.'}
   />
 
-  <section aria-label="Ringkasan profil" class="mb-16 md:mb-20">
-    <dl class="grid grid-cols-1 gap-px bg-outline sm:grid-cols-3">
-      <div class="spec-cell min-w-0 bg-background p-5 md:p-6">
-        <dt class="font-mono text-[12px] uppercase tracking-[0.12em] text-on-surface-variant">Based in</dt>
-        <dd class="mt-2 font-mono text-[13px] text-on-background md:text-[15px]">Bandung, Indonesia</dd>
+  <section aria-label="Ringkasan profil" class="land-spec" data-spec>
+    <span class="land-spec-rule" data-spec-rule aria-hidden="true"></span>
+    <dl class="land-spec-grid">
+      <div class="land-spec-cell">
+        <span class="land-cross land-spec-cross" aria-hidden="true"></span>
+        <dt>Based in</dt>
+        <dd data-spec-value>Bandung, Indonesia</dd>
       </div>
-      <div class="spec-cell min-w-0 bg-background p-5 md:p-6">
-        <dt class="font-mono text-[12px] uppercase tracking-[0.12em] text-on-surface-variant">Fokus</dt>
-        <dd class="mt-2 font-mono text-[13px] uppercase tracking-normal text-on-background md:text-[15px]">{focusSummary}</dd>
+      <div class="land-spec-cell">
+        <span class="land-cross land-spec-cross" aria-hidden="true"></span>
+        <dt>Fokus</dt>
+        <dd data-spec-value>{focusSummary}</dd>
       </div>
-      <div class="spec-cell min-w-0 bg-background p-5 md:p-6">
-        <dt class="font-mono text-[12px] uppercase tracking-[0.12em] text-on-surface-variant">Kontak</dt>
-        <dd class="mt-2 text-[13px] md:text-[15px]">
-          <a
-            href="mailto:ridwanafzn@gmail.com"
-            class="break-all text-on-background underline decoration-outline-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
-          >
-            ridwanafzn@gmail.com
-          </a>
+      <div class="land-spec-cell">
+        <span class="land-cross land-spec-cross" aria-hidden="true"></span>
+        <dt>Kontak</dt>
+        <dd data-spec-value>
+          <a href="mailto:ridwanafzn@gmail.com" class="land-spec-mail">ridwanafzn@gmail.com</a>
         </dd>
       </div>
     </dl>
   </section>
 
-  <section id="projects" class="mb-16 md:mb-20 relative z-10 scroll-mt-32">
-    <div class="reveal mb-2 flex items-end justify-between gap-4 border-b border-outline-strong pb-4">
-      <h2 class="text-3xl text-on-background tracking-tight md:text-4xl">Featured Projects</h2>
-
-      <a
-        href={projectsLink}
-        class="group flex shrink-0 items-center gap-1.5 font-mono text-[12px] font-bold uppercase tracking-wider text-signal-strong transition-colors hover:text-signal"
-      >
+  <section id="projects" class="land-section scroll-mt-32">
+    <div class="land-head">
+      <h2 class="land-title" data-split><span class="land-hl" data-hl>Featured Projects</span></h2>
+      <a href={projectsLink} class="land-link group">
         Lihat Semua
         <Icon name="arrow-right" class="h-4 w-4 transition-transform group-hover:translate-x-1" />
       </a>
@@ -112,28 +94,26 @@ const personSchema = {
     )}
   </section>
 
-  <section id="skills" class="mb-16 md:mb-20 relative z-10 scroll-mt-32">
-    <div class="reveal mb-2 border-b border-outline-strong pb-4">
-      <h2 class="text-3xl text-on-background tracking-tight md:text-4xl">Tech Stack</h2>
+  <section id="skills" class="land-section scroll-mt-32">
+    <div class="land-head">
+      <h2 class="land-title" data-split><span class="land-hl" data-hl>Tech Stack</span></h2>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2">
+    <div class="stack-rows">
       {skillsData.length === 0 && (
-        <p class="border-b border-outline py-6 text-[14px] text-on-surface-variant md:col-span-2">
+        <p class="border-b border-outline py-6 text-[14px] text-on-surface-variant">
           Belum ada data keahlian.
         </p>
       )}
-      {skillCells.map((skillGroup) => (
-        <div class={`reveal border-b border-outline py-6 md:py-7 ${skillGroup.wide ? 'md:col-span-2' : skillGroup.side === 'left' ? 'from-left md:pr-8' : 'from-right md:border-l md:border-outline md:pl-8'} ${skillGroup.delay}`}>
-          <h3 class="mb-4 flex items-center gap-2 font-mono text-[12px] font-bold uppercase tracking-[0.12em] text-on-surface-variant">
-            <span class="h-1.5 w-1.5 bg-signal" aria-hidden="true"></span>
-            {skillGroup.category}
-          </h3>
-          <ul class={skillGroup.wide ? 'grid grid-cols-2 gap-x-6 gap-y-2.5 md:grid-cols-3 lg:grid-cols-6' : 'flex flex-wrap gap-x-5 gap-y-2.5'}>
+      {skillsData.map((skillGroup) => (
+        <div class="stack-row" data-stack-row>
+          <span class="land-cross stack-cross" aria-hidden="true"></span>
+          <h3 class="stack-cat">{skillGroup.category}</h3>
+          <ul class="stack-items">
             {skillGroup.items.map((item) => (
-              <li class="group/item flex items-center gap-2 font-mono text-[13px] text-on-surface-variant transition-colors hover:text-on-background">
-                <BrandIcon name={item} class="h-[18px] w-[18px] shrink-0 text-on-background transition-colors group-hover/item:text-signal" />
-                <span class="whitespace-nowrap">{item}</span>
+              <li class="stack-item" data-stack-item>
+                <BrandIcon name={item} class="stack-icon" />
+                <span>{item}</span>
               </li>
             ))}
           </ul>
@@ -144,3 +124,210 @@ const personSchema = {
 
   {githubData && <GitHubActivity data={githubData} />}
 </Layout>
+
+<script>
+  import '../scripts/landing-motion';
+</script>
+
+<style>
+  .land-spec {
+    position: relative;
+    margin-bottom: 6rem;
+  }
+
+  /* Sambungan hero → kertas: garis oranye 6px (token border signal). */
+  .land-spec-rule {
+    display: block;
+    height: 6px;
+    background: var(--color-signal);
+    transform-origin: 0 50%;
+  }
+
+  .land-spec-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    border-bottom: 1px solid var(--color-on-background);
+  }
+
+  .land-spec-cell {
+    position: relative;
+    min-width: 0;
+    padding: 1.5rem 0 1.75rem;
+    border-top: 1px solid var(--color-outline-strong);
+  }
+
+  .land-spec-cell:first-child {
+    border-top: 0;
+  }
+
+  .land-spec-cross {
+    left: -6px;
+    top: -6px;
+  }
+
+  .land-spec-cell:first-child .land-spec-cross {
+    display: none;
+  }
+
+  .land-spec-cell dt {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-on-surface-variant);
+  }
+
+  .land-spec-cell dd {
+    margin-top: 0.6rem;
+    font-family: var(--font-heading);
+    /* Ponsel sempit (≤ 360px) tetap memuat email dalam satu baris. */
+    font-size: clamp(1.1rem, 6vw, 1.4rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--color-on-background);
+    overflow-wrap: break-word;
+  }
+
+  .land-spec-mail {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--color-outline-strong);
+    text-underline-offset: 0.18em;
+    transition: color 160ms ease-out, text-decoration-color 160ms ease-out;
+  }
+
+  .land-spec-mail:hover {
+    color: var(--color-signal-strong);
+    text-decoration-color: var(--color-signal);
+  }
+
+  .land-section {
+    position: relative;
+    z-index: 10;
+    margin-bottom: 7rem;
+  }
+
+  .stack-rows {
+    margin-top: 1rem;
+  }
+
+  .stack-row {
+    position: relative;
+    display: grid;
+    gap: 1rem;
+    padding: 1.75rem 0;
+    border-bottom: 1px solid var(--color-outline-strong);
+  }
+
+  .stack-cross {
+    left: -6px;
+    bottom: -7px;
+  }
+
+  .stack-cat {
+    font-family: var(--font-heading);
+    font-size: clamp(1.4rem, 2.2vw, 1.9rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--color-on-background);
+  }
+
+  .stack-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem 1.75rem;
+  }
+
+  .stack-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--color-on-background);
+    white-space: nowrap;
+  }
+
+  .stack-item :global(.stack-icon) {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    color: var(--color-on-background);
+    transition: color 160ms ease-out, transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .stack-item:hover :global(.stack-icon) {
+      color: var(--color-signal);
+      transform: translateY(-2px);
+    }
+  }
+
+  @media (min-width: 640px) {
+    /* Tablet: dua kolom, kontak satu baris penuh supaya email tidak patah. */
+    .land-spec-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .land-spec-cell:nth-child(3) {
+      grid-column: 1 / -1;
+      padding-left: 0;
+      border-left: 0;
+      border-top: 1px solid var(--color-outline-strong);
+    }
+
+    .land-spec-cell {
+      padding: 1.75rem 1.5rem 2rem;
+      border-top: 0;
+      border-left: 1px solid var(--color-outline-strong);
+    }
+
+    .land-spec-cell:first-child {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .land-spec-cell .land-spec-cross {
+      top: auto;
+      bottom: -7px;
+    }
+
+    .land-spec-cell:first-child .land-spec-cross {
+      display: block;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .land-spec {
+      margin-bottom: 8rem;
+    }
+
+    .land-section {
+      margin-bottom: 9rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    /* Kolom kontak lebih lebar: alamat email tidak boleh patah di tengah. */
+    .land-spec-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr);
+    }
+
+    .land-spec-cell:nth-child(3) {
+      grid-column: auto;
+      padding-left: 1.5rem;
+      border-left: 1px solid var(--color-outline-strong);
+      border-top: 0;
+    }
+
+    .stack-row {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      align-items: baseline;
+      gap: 2rem;
+      padding: 2rem 0;
+    }
+  }
+</style>
