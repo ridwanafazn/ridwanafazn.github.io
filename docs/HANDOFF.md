@@ -22,7 +22,7 @@ Portfolio pribadi (`portofx-v2`) sudah **migrasi total dari Sanity ke Neon Postg
 | **Live (canonical)** | https://ridwanafazn.my.id |
 | **Fallback** | https://portofx-v2.ridwanafzn.workers.dev |
 | **Worker name** | `portofx-v2` |
-| **Versi produksi** | `15338db6-e0dc-47f5-af84-0e2756e9a94b` (2026-12-06, landing motion + /about & /projects + hero lebih besar + performa, branch `feat/landing-motion` commit `ea4ed02`; versi sebelumnya untuk rollback: `132824e1-edc6-4324-a502-5e04af968bb4`) — 100% traffic; **sumber kebenaran** `wrangler deployments status`. Deploy manual `pnpm build` → `wrangler deploy`; CI masih build/typecheck sampai secret `CLOUDFLARE_API_TOKEN` di-set. |
+| **Versi produksi** | `429e22ba-c539-41ac-a087-32688c04575f` (2026-12-06, sinkron konten dengan CV, branch `feat/landing-motion`; versi sebelumnya untuk rollback: `15338db6-e0dc-47f5-af84-0e2756e9a94b`) — 100% traffic; **sumber kebenaran** `wrangler deployments status`. Deploy manual `pnpm build` → `wrangler deploy`; CI masih build/typecheck sampai secret `CLOUDFLARE_API_TOKEN` di-set. |
 | **Akun Cloudflare** | `491877dfe9bd12e5bce536e6da18da15` (ridwanafzn@gmail.com) |
 | **KV SESSION** | `0caf957ffab8428687ada2d8bef1e809` |
 | **Custom domain** | `ridwanafazn.my.id` + `www` (Workers Custom Domain, sertifikat aktif) |
@@ -201,7 +201,7 @@ src/
 - Acuan: CV `Ridwan Ahmad Fauzan CV 12 2026.pdf` milik pemilik. Isi situs yang bertentangan dengan CV diperbaiki; **tidak ada sertifikasi Google ACE** (yang ada: Bangkit 2024 Cloud Computing, lulus distinction).
 - **Kode:** spec strip homepage *Based in* = Subang, Indonesia + catatan “Siap relokasi & WFO di seluruh Indonesia”; JSON-LD `address` Subang; meta `/` dan `/projects` diperbarui; `/about` menambah label stat `Magang Industri` + kalimat relokasi; 6 ikon brand baru.
 - **Database produksi (langsung, bukan migrasi):** `profile.experience` (6 entri sesuai CV, Instructor SMK teratas; Smile Fest Apr–Jun 2026), `certifications` (BNSP, Google Cloud Computing Foundations, Cisco, Oracle), `stats` (Aktif sejak 2025, 3 magang, 13 proyek, 4 sertifikasi), `education`, `skills.categories` (7 kategori), `portfolios.order` (zLedger pertama) + `is_top_project` (zLedger, SELA, Aletheia), deskripsi/stack/tautan repo Khatsphere, The Bil Math, Nourishify. Cadangan keadaan sebelumnya disimpan lokal di luar repo (JSON) oleh sesi ini.
-- **Deploy:** (diisi setelah deploy)
+- **Deploy:** `429e22ba-c539-41ac-a087-32688c04575f` (rollback: `15338db6-e0dc-47f5-af84-0e2756e9a94b`). Live 200 dan berisi konten baru: `/`, `/about`, `/projects` (urutan zLedger, SELA, Aletheia), `/projects/khatsphere`, `/projects/zledger`.
 
 ### Landing motion + /about & /projects + performa — SELESAI + DEPLOY (2026-12-06)
 
