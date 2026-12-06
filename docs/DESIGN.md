@@ -151,6 +151,7 @@ Angka atau perubahan yang bisa diverifikasi.
 ```
 
 - Tanpa `##` → tetap tampil sebagai satu bagian "Ringkasan" (fallback aman).
+- `longDescription` kosong → tidak ada bagian narasi; `description` sudah tampil di header, jadi jangan dipakai lagi sebagai fallback.
 - `## Hasil` terpisah dari blok **Hasil** yang diambil dari `highlights`; jangan menduplikasi.
 - Paragraf dipisah baris kosong; tidak ada Markdown lain (bold/list) yang dirender.
 

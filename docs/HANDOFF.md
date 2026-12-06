@@ -202,7 +202,8 @@ src/
 - **Banner selalu horizontal 16:9:** cover → gambar galeri landscape pertama (tidak diulang di slider) → tanpa banner.
 - Diukur di dev: di 1219×755 banner naik dari 645 px ke 528 px; di 390×844 sembilan tautan SELA muat di layar pertama dengan target 44 px; tanpa horizontal overflow.
 - Cover per 2026-12-06: 6 dari 12 halaman proyek yang dicek punya cover (SELA, GIS Sentry, Aletheia, Jymz, Nourishify, Vessel); Bakerman, Neuroplastisism, Open House, Smile Fest, Zledger memakai screenshot galeri; Khatsphere tanpa gambar. Angka “0/13” di bagian lain sudah usang.
-- Belum: deskripsi Khatsphere tampil dua kali (`longDescription` kosong jatuh ke `description`); `/preview/portfolio/[slug]` masih layout lama; Lighthouse belum diulang.
+- Belum: `/preview/portfolio/[slug]` masih layout lama; Lighthouse belum diulang.
+- **Deskripsi ganda diperbaiki (belum di-deploy):** Khatsphere, Nourishify, dan Smile Fest menampilkan `description` dua kali karena `longDescription` kosong jatuh ke `description`. Sekarang tanpa `longDescription` tidak ada bagian narasi, dan header tanpa banner tidak lagi menggambar garis ganda. Dicek di dev pada 12 halaman proyek; versi live di bawah masih yang lama.
 - **Deploy:** `132824e1-edc6-4324-a502-5e04af968bb4` (100% traffic, commit `c4724dd`). Live diverifikasi: 12 halaman proyek di sitemap 200 (6 banner cover, 5 dari galeri, Khatsphere tanpa banner), slug tidak ada 404, canonical ke apex, lightbox Bakerman membuka gambar yang benar tanpa error console.
 
 ### Hero Abstract + navbar gate — SELESAI + DEPLOY (2026-11-21)
