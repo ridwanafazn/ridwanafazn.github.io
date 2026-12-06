@@ -149,6 +149,26 @@ export async function getProjectById(id: string): Promise<Project | null> {
   return toProject(row[0], byId);
 }
 
+/**
+ * Untuk preview admin: project mana pun yang belum dihapus (draft, published,
+ * archived), dibentuk lewat `toProject` yang sama dengan halaman publik supaya
+ * preview identik (aset terhapus tersembunyi, URL dan banner sama).
+ */
+export async function getProjectForPreview(
+  slug: string,
+): Promise<{ project: Project; id: string; status: string } | null> {
+  const [rows, byId] = await Promise.all([
+    db
+      .select()
+      .from(portfolios)
+      .where(and(eq(portfolios.slug, slug), isNull(portfolios.deletedAt)))
+      .limit(1),
+    assetMap(),
+  ]);
+  const row = rows[0];
+  return row ? { project: toProject(row, byId), id: row.id, status: row.status } : null;
+}
+
 export async function getProfile(): Promise<Profile> {
   const row = (await db.select().from(profile).limit(1))[0];
   if (!row) throw new Error('[content] Profile belum ada di Neon.');

@@ -7,7 +7,7 @@
 
 ## 1. Ringkasan 1 paragraf
 
-Portfolio pribadi (`portofx-v2`) sudah **migrasi total dari Sanity ke Neon Postgres + Cloudinary**, punya **admin panel custom** (CRUD project + upload asset), **public pages SSR dengan edge cache 60 detik**, dan **live di Cloudflare Workers pada `https://ridwanafazn.my.id`** (`www` → 301 apex; GitHub Pages sudah dilepas). Sisa: **cover image project — 0 dari 13 project punya cover**; galeri sudah terisi 54 foto.
+Portfolio pribadi (`portofx-v2`) sudah **migrasi total dari Sanity ke Neon Postgres + Cloudinary**, punya **admin panel custom** (CRUD project + upload asset), **public pages SSR dengan edge cache 60 detik**, dan **live di Cloudflare Workers pada `https://ridwanafazn.my.id`** (`www` → 301 apex; GitHub Pages sudah dilepas). Per 2026-12-06 (diverifikasi lewat query baca-saja): **18 project, semuanya `published` dan semuanya sudah punya cover**, 111 asset (10 belum dipakai project mana pun).
 
 **UI Refresh M1–M5 (2026-11-26/27) — LIVE:** foundation, `/about` “The Record”, ledger + ImageTrail, ClickSpark + GitHub heatmap. QA 390/768/1440 lolos (0 overflow/error/broken image), print & reduced-motion lolos, 404/admin/sitemap benar. Lighthouse a11y/BP/SEO **100** di `/`, `/about`, `/projects`, `/projects/[id]`; performance **0.99**, **LCP 2.2 s**, CLS 0, TBT 0, total **228 KiB**. Hero portrait responsif 720/900, app shot `srcset` + low priority, Rengoku lazy + mask desktop-only. **Deploy production 2026-11-27, version `d3f644ef-bda9-4195-8ba3-574ede1a7fd2`.**
 
@@ -57,6 +57,9 @@ Portfolio pribadi (`portofx-v2`) sudah **migrasi total dari Sanity ke Neon Postg
 | DB nyasar | DB `portofx-v2` di project **Orchestrix** sudah **dihapus** |
 
 ### Isi database (diverifikasi 2026-11-15)
+
+> **Pembaruan 2026-12-06** (query baca-saja saat mengerjakan Fase 3): portfolios **18** (semua `published`), cover terpasang **18 dari 18**, assets **111** (10 tidak dipakai project mana pun), tidak ada cover/galeri yang menunjuk asset hilang. Baris tabel di bawah masih angka 2026-11-15 dan belum dihitung ulang.
+
 | Tabel | Jumlah |
 |---|---|
 | portfolios | **13** (semua `published`) |
@@ -142,12 +145,17 @@ src/
   components/SfxSpark.tsx             # island Preact: ClickSpark tombol SFX
   components/Icon.astro               # inline SVG (tanpa icon font)
   components/HeroGlobe.astro          # globe three.js (dynamic import, ≥1024px)
-  components/admin/AssetPicker.astro  # pilih cover + galeri
+  components/ProjectDetail.astro + ProjectLightbox.astro  # isi halaman project (publik + preview)
+  components/admin/{MediaPicker,MediaLibrary,LinksEditor,TagInput,NarrativeEditor}.tsx  # island Preact admin
+  lib/media.ts|media-types.ts|narrative.ts, scripts/admin-form.ts   # helper client admin
+  lib/asset-purge.ts|cloudinary-sign.ts, lib/validation/errors.ts    # server: hapus asset, tanda tangan, error per field
+  lib/attention.ts, components/admin/AttentionItem.astro             # Fase 3: sinyal "Perlu perhatian" (murni, tanpa DB)
+  scripts/portfolio-list.ts|command-palette.ts                       # Fase 3: interaksi daftar project, palet Ctrl+K
   pages/index.astro|about.astro|projects/index.astro|projects/[id].astro  # SSR
   pages/preview/portfolio/[slug].astro
   pages/sitemap.xml.ts
   pages/admin/*        # dashboard, portfolio (list/new/edit), profile, skills, activities, assets
-  pages/admin/api/*    # portfolio (+publish/archive/duplicate), assets (+sign-upload), profile, skills, activities
+  pages/admin/api/*    # portfolio (+publish/archive/duplicate/restore/reorder), assets (+sign-upload), profile, skills, activities
   pages/api/auth/[...all].ts
 ```
 
@@ -161,7 +169,7 @@ src/
 4. **`astro:env` types** digenerate saat build. Setelah menambah env var baru, `pnpm typecheck` bisa gagal sampai `pnpm build` dijalankan sekali.
 5. **Script Node** (`db/seed.ts`, dll.) membaca `.env.local` via `dotenv.config({ path: ['.env.local','.env'] })` — jangan ganti ke `import 'dotenv/config'` (hanya `.env`).
 6. **better-auth di workerd:** `optimizeDeps.exclude: ['better-auth', '@neondatabase/serverless', 'drizzle-orm']` di `astro.config.mjs` — jangan dihapus.
-7. **Cloudinary:** preset `ml_default` (Signed). Upload lewat `/auto/upload`; signed params dari `/admin/api/assets/sign-upload`. Hapus asset dari admin = **soft delete DB saja** (objek Cloudinary belum dihapus) → TODO.
+7. **Cloudinary:** preset `ml_default` (Signed). Upload lewat `/auto/upload`; signed params dari `/admin/api/assets/sign-upload`. Hapus asset yang tidak dipakai dari admin = **permanen** (soft delete DB + objek Cloudinary dihapus, kode Fase 2, belum diuji ke Cloudinary asli).
 8. **Cache publik 60s:** perubahan DB tidak langsung jika URL sama. Di dev gunakan `?v=timestamp` (response `x-cache: BYPASS`); di produksi `?v=` **diabaikan**, tunggu ≤60 dtk atau hard refresh.
 9. **Deploy:** `pnpm build` → `pnpm exec wrangler deploy`. `wrangler deploy` **tidak** build. Sitemap sekarang SSR, jadi build tidak lagi merender halaman yang query DB (CI tetap menyuplai `DATABASE_URL` untuk env schema).
 10. **Domain kanonik** `ridwanafazn.my.id` (cookie host-only). Login admin di domain ini; `www` di-redirect 301 di middleware sebelum auth. workers.dev tetap di trusted origins sebagai fallback.
@@ -204,6 +212,45 @@ src/
 - **Revisi lanjutan (2026-12-06):** catatan relokasi jadi “open to relocation” (huruf kecil, 11px); `skills` tanpa TypeScript, Astro, Livewire, Tailwind CSS (DB); footer tanpa ikon `>_`, copyright + tautan sosial dalam kotak bergaris (ponsel: tanpa “Built with Astro”, tautan sosial satu baris kompak). Deploy: `b948a029-c799-424e-b873-12d610285afb`, lalu footer ponsel kompak `8dd55c4c-f144-41dd-94a5-985114430203`.
 - **Deploy:** `429e22ba-c539-41ac-a087-32688c04575f` (rollback: `15338db6-e0dc-47f5-af84-0e2756e9a94b`). Live 200 dan berisi konten baru: `/`, `/about`, `/projects` (urutan zLedger, SELA, Aletheia), `/projects/khatsphere`, `/projects/zledger`.
 
+### Admin UX Fase 1 — KODE SELESAI, **BELUM DEPLOY** (2026-12-06)
+
+Rancangan: galeri sulit dicari/diurutkan, upload terpisah halaman, Assets terpotong 100. Isi Fase 1:
+- **Media Picker v2** (`MediaPicker.tsx`, `MediaLibrary.tsx`): galeri terpilih saja dengan nomor urut, caption/alt, seret ⠿ + tombol ◀ ▶, ★ jadikan cover, ✕ lepas; slot cover + preview banner 16:9 (aturan situs: cover → foto landscape pertama); dialog pustaka dengan cari nama file, filter Semua/Belum dipakai/Terpilih, "dipakai di …", upload inline (pilih/tarik/Ctrl+V) yang otomatis terpilih, Esc + kembalikan fokus. Menggantikan `AssetPicker.astro`.
+- **Form project:** "Belum disimpan" + Ctrl/Cmd+S + `beforeunload`; error API terbaca (`readApiError`); toast aman (`textContent`).
+- **Assets:** berhalaman 48, cari, filter Belum dipakai, nama/dimensi/pemakai, Hapus selalu terlihat, tempel Ctrl+V; hapus yang masih dipakai → 409 lalu konfirmasi `?force=1`. Batas 100 asset hilang (`searchAssets`). `POST /admin/api/assets` kini divalidasi Zod.
+- **Pintu admin:** triple-klik/ketuk jendela GIS Sentry di hero → `/admin` (DESIGN §0.2).
+- **Diverifikasi:** `pnpm typecheck` dan `pnpm build` hijau. Picker diuji di harness sementara (data tiruan, sudah dihapus): urutan, caption, cover, kontrak `FormData` (tanpa perubahan = tidak kirim `gallery`/`coverImageId`), cari/filter, Enter tidak men-submit, upload tiruan + file non-gambar ditolak, Esc/fokus. Triple-klik diuji di dev: 2 klik tetap di `/`, 3 klik → `/admin/login?redirect=%2Fadmin`.
+- **Belum diuji di browser:** halaman admin asli (butuh login) — SSR `/admin/assets` (cari/halaman/hapus), edit/new project dengan data nyata, simpan, dan upload ke Cloudinary. **Dev server memakai DB Neon produksi**: uji tanpa menekan Simpan/Hapus/Upload kecuali memang ingin mengubah data.
+- **Belum dikerjakan di Fase 1:** form Links/Tech stack/`##`, hapus objek Cloudinary, preview identik → dikerjakan di Fase 2 (di bawah). Fase 3 dikerjakan setelah Fase 2.
+
+### Admin UX Fase 2 — KODE SELESAI, **BELUM DEPLOY** (2026-12-06)
+
+Dikerjakan di atas Fase 1 (juga belum di-commit/deploy). Isi:
+- **Error per field:** server mengembalikan `{ error, issues, fields }` berbahasa Indonesia (`src/lib/validation/errors.ts`); form menandai field merah + pesan + fokus ke yang pertama; Ctrl+S/tombol menjalankan `reportValidity()` dulu. Slug ganda → 409 di field Slug.
+- **Editor Links** (`LinksEditor.tsx`): baris label + URL, seret/▲▼, link pertama = "Tombol utama", baris setengah terisi ditandai, URL otomatis `https://`. **Tidak ada pemilih ikon**: `icon` tidak dirender di situs mana pun; nilai lama dipertahankan.
+- **Tech stack** (`TagInput.tsx`) chip + saran dari project lain; **Narasi** (`NarrativeEditor.tsx`) tombol `##`, penghitung, Tulis/Pratinjau, `parseNarrative` bersama di `src/lib/narrative.ts`.
+- **Slug terkunci** di edit (tombol Ubah + peringatan); **Urutan dihapus dari form** (project baru → urutan terakhir via `nextPortfolioOrder`). Payload edit tidak lagi mengirim `order`.
+- **Assets:** hapus asset yang tidak dipakai kini **permanen** (soft delete + `destroyImage` Cloudinary); dipakai + `?force=1` hanya disembunyikan. **Hapus massal**: kotak centang, "Pilih yang belum dipakai", `POST /admin/api/assets/bulk-delete`.
+- **Preview identik:** `ProjectDetail.astro` + `ProjectLightbox.astro` diekstrak dari `/projects/[id]` dan dipakai juga oleh `/preview/portfolio/[slug]` (`getProjectForPreview`); penanda preview melayang di bawah. `getPortfolioBySlug`/`getAssetMetaMap` yang tak terpakai lagi dihapus.
+- **Diverifikasi:** `pnpm typecheck` hijau; semua .astro yang diubah lolos kompilasi `@astrojs/compiler`. Island diuji di harness sementara (sudah dihapus): kontrak `FormData` (tidak disentuh = tidak dikirim), chip (Enter/koma/tempel/dedupe/Backspace/saran, tag 45 huruf dipotong 30), links (urutan, ikon lama `weird-legacy-icon` utuh, setengah terisi, normalisasi URL, Enter tidak submit), narasi (sisip di akhir/tengah, pratinjau, batas 5000), error per field (muncul, hilang saat diedit, tidak menyapu `aria-invalid` island). Terjemahan error dicek dengan skema Zod asli (Indonesia, slug ganda dari error Postgres langsung maupun `cause`). Halaman publik `/projects/{gis-sentry,zledger,bakerman}` dibandingkan sebelum/sesudah ekstraksi: markup identik (selisih hanya urutan tag `<script>`). Preview diuji lewat harness yang memakai komposisi sama: artikel + lightbox identik dengan publik, lightbox membuka/Esc menutup, slug tidak ada → 404. Tanda tangan Cloudinary cocok dengan contoh dokumentasi.
+- **Bug yang ketangkap saat uji (sudah diperbaiki):** hidrasi Preact mengosongkan `<textarea>` narasi (simpan akan menghapus `longDescription`), tempel daftar multi-baris menyatu ("Go\nastro" → "Goastro"), pembersih error menghapus `aria-invalid` milik island. Lihat `docs/AGENTS.md` gotcha 36–37.
+- **Belum diuji (butuh login atau menulis data produksi):** halaman admin asli (edit/new/assets dengan data nyata), simpan, **`destroyImage` dan hapus massal terhadap Cloudinary/DB asli**, preview di balik login. `pnpm build` dijalankan setelah Fase 3 (lihat di bawah) dan mencakup Fase 1–3.
+- Fase 3 (dashboard "perlu perhatian", cari + urut di daftar project, Urungkan hapus, `Ctrl+K`) dikerjakan setelahnya (di bawah).
+
+### Admin UX Fase 3 — KODE SELESAI, **BELUM DEPLOY** (2026-12-06)
+
+Dikerjakan di atas Fase 1–2 (semuanya belum di-commit/deploy). Isi:
+- **Dashboard "Perlu perhatian"** (`getAttentionReport` → `buildAttention` di `src/lib/attention.ts`, murni tanpa DB): satu baris per project dengan penanda apa yang kurang. Merah: *Gambar hilang* (cover/galeri menunjuk asset terhapus atau id bukan UUID; semua status kecuali arsip) dan *Tanpa cover*. Abu: *Tanpa galeri / narasi / link* (hanya project **published**; draft yang sedang digarap tidak ditegur). Di kepala kartu: "N draft belum dipublish" → `/admin/portfolio?status=draft` dan "N gambar belum dipakai" → `/admin/assets?filter=unused`. Lima baris pertama tampil, sisanya di `<details>`. Gagal memuat = bagian ini hilang, dashboard tetap jalan.
+- **Daftar project:** kolom cari (judul, slug, role, teknologi; disaring di klien karena seluruh daftar, maks 100, sudah dimuat; `?q=` ikut URL) dengan hitungan "X dari N". **Ponsel: tombol ▲▼ di kartu** (layar sentuh tidak bisa menyeret). Tabel dan kartu selalu disinkronkan; simpan di-debounce 600 ms dan diserialkan, plus `keepalive` bila tab ditutup sebelum jeda habis. Urutan **terkunci** saat mencari atau saat filter status aktif. Desktop tetap hanya seret (belum ada ▲▼ untuk keyboard di tabel).
+- **Urungkan hapus:** hapus tidak lagi memakai `confirm()` dan tidak me-reload; baris hilang dari DOM dan toast "“X” dihapus · **Urungkan**" tampil 8 dtk (berhenti menghitung saat disorot/difokus). Urungkan → `POST /admin/api/portfolio/[id]/restore` (`restorePortfolio`, hanya baris yang memang terhapus) lalu reload. **Tidak ada halaman "Sampah"**: setelah toast hilang, project terhapus hanya bisa dipulihkan lewat DB.
+- **Ctrl/Cmd+K** (`src/scripts/command-palette.ts`, markup di `AdminLayout`): `<dialog>` modal + combobox/listbox berisi Aksi (project baru, upload, gambar belum dipakai, lihat situs, logout), Halaman (nav admin), dan Project (dimuat malas dari `GET /admin/api/portfolio?lite=1`, cache 30 dtk). Tombol "Cari" di header untuk layar sentuh. Tidak terbuka bila dialog modal lain (pustaka gambar) sedang terbuka; Ctrl+S di dalam palet tidak menyimpan form di belakangnya.
+- **Toast** `window.toast(pesan, tipe, { action, duration })`: opsi baru `action` (tombol) dan `duration`; panggilan lama tidak berubah.
+- **Diverifikasi:** `pnpm typecheck` hijau; semua .astro yang diubah lolos kompilasi `@astrojs/compiler`. `buildAttention` diuji dengan 9 skenario sintetis dan **data produksi (baca-saja)**: 10 project bisa dilengkapi (tanpa galeri/narasi/link), 0 gambar hilang, 10 gambar yatim. Template asli daftar project dan dashboard diuji lewat salinan sementara (data dan `fetch` palsu, sudah dihapus): cari (huruf besar/kecil, multi-kata, nol hasil, Esc), hapus + Urungkan (DELETE lalu POST restore, baris hilang di tabel dan kartu, hitungan, tombol ▲▼ di ujung), ▲▼ dengan klik nyata di 375px (fokus tetap, tiga ketukan = satu simpan), seret (urutan benar, kartu ikut), terkunci saat mencari, gagal simpan → toast + reload; palet: Ctrl+K/Esc nyata/backdrop, cari, panah + wrap, Enter, Ctrl+S tidak bocor, dihalangi modal lain, jalur 401 (pesan jelas, halaman/aksi tetap jalan), tampilan 375px.
+- **Diuji di halaman asli setelah login (2026-12-06, tanpa menulis data):** `/admin` (kartu "Perlu perhatian" = 10 project + "10 gambar belum dipakai", cocok dengan query), `/admin/portfolio` (cari: "fullstack" 9 dari 18, teknologi, nol hasil, `?q=` ikut URL), palet Ctrl+K dengan tombol asli (18 project nyata dimuat, "gis" → GIS Sentry, Esc menutup), halaman edit project memuat normal, Ctrl+K **tidak** terbuka saat pustaka gambar terbuka lalu terbuka setelah Esc. `GET /admin/api/portfolio?lite=1` = 200, 18 baris `{id,title,slug,role,status}` (2,5 KB vs 36 KB versi penuh). `POST .../restore` pada project yang tidak terhapus dan pada id fiktif = 404 (rute terdaftar, tidak mengubah baris).
+- **Belum diuji (menulis data produksi):** hapus + Urungkan nyata (DELETE lalu restore ke DB), ▲▼/seret yang menyimpan urutan, dan simpan di edit project. 
+- **Build (2026-12-06):** dev server dihentikan (`astro dev stop`, gotcha 13), `pnpm build` **hijau** (±12 dtk, 0 peringatan) untuk Fase 1–3; `dist/` memuat rute `restore`, palet, dan kartu "Perlu perhatian" (dicek lewat grep). Dev server dinyalakan lagi (`preview_start dev`; start pertama ±40 dtk karena Vite mengoptimalkan ulang dependensi) dan sehat: `/`, `/about`, `/projects` 200, `/admin` 302 tanpa sesi, sesi login panel Browser tetap valid. **Belum di-deploy** (`pnpm deploy` / `wrangler deploy` memakai `dist/` ini).
+
+
 ### Landing motion + /about & /projects + performa — SELESAI + DEPLOY (2026-12-06)
 
 - Branch `feat/landing-motion` (di-push, **belum di-merge ke `main`**). Detail desain: `docs/DESIGN.md` §0.3–0.5.
@@ -216,8 +263,8 @@ src/
 - `/projects/[id]`: deskripsi mengisi kolom 7/12 di samping Peran/Stack; tautan pindah dari meta plate ke **baris selebar halaman** — tautan pertama (urutan di admin) jadi tombol `signal-strong`, sisanya daftar ringkas (4 kolom di ≥1024px bila lebih dari 6). Di ponsel urutannya judul/deskripsi → tautan → Peran/Stack.
 - **Banner selalu horizontal 16:9:** cover → gambar galeri landscape pertama (tidak diulang di slider) → tanpa banner.
 - Diukur di dev: di 1219×755 banner naik dari 645 px ke 528 px; di 390×844 sembilan tautan SELA muat di layar pertama dengan target 44 px; tanpa horizontal overflow.
-- Cover per 2026-12-06: 6 dari 12 halaman proyek yang dicek punya cover (SELA, GIS Sentry, Aletheia, Jymz, Nourishify, Vessel); Bakerman, Neuroplastisism, Open House, Smile Fest, Zledger memakai screenshot galeri; Khatsphere tanpa gambar. Angka “0/13” di bagian lain sudah usang.
-- Belum: `/preview/portfolio/[slug]` masih layout lama; Lighthouse belum diulang.
+- Cover per 2026-12-06: 6 dari 12 halaman proyek yang dicek punya cover (SELA, GIS Sentry, Aletheia, Jymz, Nourishify, Vessel); Bakerman, Neuroplastisism, Open House, Smile Fest, Zledger memakai screenshot galeri; Khatsphere tanpa gambar. Angka “0/13” di bagian lain sudah usang. **Digantikan 2026-12-06:** query baca-saja ke DB menunjukkan 18 project, semuanya punya `cover_image_id` yang valid (termasuk Khatsphere); catatan 6-dari-12 di atas adalah hasil pengecekan halaman saat itu.
+- `/preview/portfolio/[slug]` kini memakai komponen yang sama (Fase 2, belum deploy); Lighthouse belum diulang.
 - **Deskripsi ganda diperbaiki (deploy `15338db6`, 2026-12-06):** Khatsphere, Nourishify, dan Smile Fest menampilkan `description` dua kali karena `longDescription` kosong jatuh ke `description`. Sekarang tanpa `longDescription` tidak ada bagian narasi, dan header tanpa banner tidak lagi menggambar garis ganda. Dicek di dev pada 12 halaman proyek.
 - **Deploy:** `132824e1-edc6-4324-a502-5e04af968bb4` (100% traffic, commit `c4724dd`). Live diverifikasi: 12 halaman proyek di sitemap 200 (6 banner cover, 5 dari galeri, Khatsphere tanpa banner), slug tidak ada 404, canonical ke apex, lightbox Bakerman membuka gambar yang benar tanpa error console.
 
@@ -396,7 +443,7 @@ Memakai aset yang sudah ada (54 gambar galeri), tanpa isian baru:
 5. ⚠️ Sisa: ganti password admin sementara.
 
 ### Konten
-1. **Cover image**: upload via `/admin/assets`, lalu edit project → pilih **cover**. Sekarang **0/13** punya cover, jadi kartu project di `/projects` tampil tanpa gambar. Galeri sudah terisi (54 foto).
+1. **Cover image**: ✅ terpasang di 18 dari 18 project (diverifikasi 2026-12-06). Project baru: upload via `/admin/assets` atau picker di form, lalu pilih **cover**; dashboard "Perlu perhatian" menandai project yang belum punya.
 2. Ganti `ADMIN_PASSWORD` produksi (seed ulang user/account atau update via Better Auth).
 3. URL CV diatur di `/admin/profile` → kolom `profile.cv_url`. Satu nilai dipakai tombol Resume desktop dan mobile.
 

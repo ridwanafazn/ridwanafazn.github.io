@@ -501,33 +501,50 @@ export type PortfolioCreateInput = z.infer<typeof portfolioCreateSchema>;
 
 | Method | Path | Description | Auth |
 |---|---|---|---|
-| GET | `/admin/api/portfolio` | List (paginated, filter, sort) | Required |
+| GET | `/admin/api/portfolio` | List (`?status=`, urut `order`; maks 100). `?lite=1` → hanya `{id,title,slug,role,status}` (palet Ctrl+K) | Required |
 | POST | `/admin/api/portfolio` | Create new draft | Required |
 | GET | `/admin/api/portfolio/[id]` | Get single (with flat fields + optional blocks) | Required |
 | PATCH | `/admin/api/portfolio/[id]` | Update draft | Required |
 | POST | `/admin/api/portfolio/[id]/duplicate` | Clone to new draft | Required |
 | POST | `/admin/api/portfolio/[id]/publish` | Promote draft → published | Required |
 | POST | `/admin/api/portfolio/[id]/archive` | Published → archived | Required |
-| DELETE | `/admin/api/portfolio/[id]` | Soft delete (draft only) | Required |
+| DELETE | `/admin/api/portfolio/[id]` | Soft delete (`deletedAt`, semua status) → 204 | Required |
+| POST | `/admin/api/portfolio/[id]/restore` | Batalkan hapus: kosongkan `deletedAt` hanya bila baris memang terhapus; selain itu 404. → baris project | Required |
+| POST | `/admin/api/portfolio/reorder` | Body `{ ids: uuid[] }`: `order` = index. Kirim **seluruh** daftar | Required |
 
-**Form edit → PATCH (media):**
-- `gallery` hanya dikirim bila user mengubah centang galeri. Nilainya berasal dari galeri tersimpan (`data-gallery` di form): urutan, `caption`, dan `alt` dipertahankan; gambar yang baru dicentang ditambahkan di akhir sesuai urutan klik; mencentang ulang gambar tersimpan mengembalikan `caption`/`alt`-nya.
-- `coverImageId` tidak dikirim bila tidak ada radio terpilih (cover tersimpan tidak ada di picker, mis. asset soft-deleted).
-- Picker di form edit dan new memuat semua asset aktif (`listAssets({ limit: null })`).
+**Form edit/new → PATCH/POST (media), island `MediaPicker` (2026-12-06):**
+- State awal picker = data tersimpan (`initialGallery`, `initialCoverId`) + metadata gambar yang dipakai (`getAssetsByIds`, termasuk yang sudah di-soft-delete, ditandai `deleted: true`). Pustaka penuh **tidak** dimuat di halaman; dialog mengambilnya berhalaman dari `GET /admin/api/assets`.
+- Picker merender dua `<input type="hidden">` (`coverImageId`, `gallery` sebagai JSON) yang **`disabled` sampai pengguna mengubah** cover/galeri. Skrip form memakai `FormData.has()`: tidak ada = field tidak dikirim, PATCH membiarkan kolomnya.
+- `gallery` yang dikirim membawa urutan akhir + `caption`/`alt` (dipangkas, kosong dihilangkan). `coverImageId: ''` = hapus cover (`null`).
+- Setiap perubahan memancarkan event `media:change` (bubbling) → `guardUnsaved` menandai "Belum disimpan".
+
+**Island Fase 2 (2026-12-06), kontrak sama dengan picker:**
+- `LinksEditor` (input hidden `links`, JSON `[{label,url,icon}]`) dan `TagInput` (`techStack`, JSON array) juga **`disabled` sampai diubah**; skrip form memakai `FormData.has()`, jadi simpan tanpa menyentuhnya tidak mengirim `links`/`techStack`. `NarrativeEditor` memakai `<textarea name="longDescription">` biasa. Island memancarkan `field:change` (`notifyFieldChange`) karena perubahan lewat tombol/seret tidak memicu `input`.
+- Pembungkus tiap isian memakai `data-field="<nama field API>"` (boleh beberapa nama, mis. `gallery coverImageId`); `showFieldErrors` menambahkan `<p data-field-error role="alert">` di akhirnya dan hanya mencabut atribut yang ia pasang sendiri (`data-field-invalid`), bukan `aria-invalid` milik island.
+- Payload edit **tidak pernah** mengirim `order`; `slug` hanya dikirim bila sudah dibuka kuncinya. `POST /admin/api/portfolio` tanpa `order` → `nextPortfolioOrder()` (max + 1).
+- Respons error `POST/PATCH /admin/api/portfolio`: `{ error: string, issues?: {path,message}[], fields?: Record<field,string> }`, dibuat `src/lib/validation/errors.ts` (`toApiFailure`). `ZodError` → 400; pelanggaran unik slug (Postgres `23505`, dicek di `err` dan `err.cause`) → 409 di `fields.slug`; body bukan JSON → 400.
+- `links[].label` kini `min(1)` (baris setengah terisi ditolak server, bukan diam-diam dibuang).
+
+**Fase 3 (2026-12-06):**
+- Daftar project (`src/scripts/portfolio-list.ts`): hapus → `DELETE`, baris dibuang dari DOM, toast bertombol "Urungkan" → `POST .../restore` lalu reload. ▲▼ ponsel dan seret desktop sama-sama berujung di `POST /admin/api/portfolio/reorder` (debounce 600 ms untuk ▲▼, diserialkan, `keepalive` saat `pagehide`).
+- Dashboard: `getAttentionReport()` (2 query: project + id asset) → `buildAttention()` di `src/lib/attention.ts` (murni). Hasil: `{ projects[{id,title,status,issues[]}], warnCount, drafts, unusedAssets }`.
+- `window.toast(pesan, tipe, { action?: { label, onClick }, duration? })` di `AdminLayout`.
 
 ### 3.3 Asset Routes
 
 | Method | Path | Description | Auth |
 |---|---|---|---|
-| GET | `/admin/api/assets` | List (paginated, folder filter) | Required |
+| GET | `/admin/api/assets?q=&filter=unused&limit=&offset=` | Pustaka berhalaman → `{ items: MediaAsset[], total }` (limit 1–96, default 48; `usedIn` = project pemakai) | Required |
+| POST | `/admin/api/assets` | Simpan hasil upload Cloudinary (divalidasi Zod `assetCreateSchema`, mengembalikan `MediaAsset`) | Required |
 | POST | `/admin/api/assets/sign-upload` | Generate Cloudinary signed upload params | Required |
-| DELETE | `/admin/api/assets/[id]` | Delete from Cloudinary + DB | Required |
+| DELETE | `/admin/api/assets/[id]` | Tidak dipakai: **hapus permanen** (soft delete DB, lalu `destroyImage` Cloudinary best-effort). Dipakai project → **409** `{ error, usedIn }` kecuali `?force=1` (hanya soft delete, file Cloudinary dibiarkan). Sukses: `200 { deleted, purged, purgeError? }`. | Required |
+| POST | `/admin/api/assets/bulk-delete` | Body `{ ids: uuid[] }` (maks 100). Hapus permanen yang tidak dipakai; yang dipakai dilewati. → `{ deleted, purged, skipped[{id,usedIn}], missing[], failed[{id,error}] }` | Required |
 
 ### 3.4 Preview Route
 
 | Method | Path | Description | Auth |
 |---|---|---|---|
-| GET | `/preview/portfolio/[slug]` | Render draft portfolio (public atau token) | Optional |
+| GET | `/preview/portfolio/[slug]` | Render project (draft/published/archived, belum dihapus) memakai `ProjectDetail` + `ProjectLightbox` yang sama dengan `/projects/[id]`; data dari `getProjectForPreview` (`toProject` yang sama). **Wajib login** (guard middleware). | Required |
 
 ---
 
@@ -615,9 +632,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
 });
 ```
 
-### 4.3 React Islands (Admin UI Only) — ❌ tidak dipakai
+### 4.3 Island — aktual
 
-Implementasi aktual **tidak memakai React island sama sekali** (0 file `.tsx`).
+Tidak ada React. Island memakai **Preact** (`@astrojs/preact`, `compat: true`): `ProjectTrail.tsx` dan `SfxSpark.tsx` (publik, desktop-only) serta, sejak 2026-12-06, **`admin/MediaPicker.tsx` + `admin/MediaLibrary.tsx`**, **`admin/LinksEditor.tsx`**, **`admin/TagInput.tsx`**, **`admin/NarrativeEditor.tsx`** (admin saja, `client:load`). Helper client-safe: `src/lib/media.ts` (URL thumbnail, upload, `readApiError`/`parseApiError`), `src/lib/media-types.ts`, `src/lib/narrative.ts` (`parseNarrative`, `insertHeading`; dipakai situs, preview, dan editor), `src/scripts/admin-form.ts` (guard simpan, `readApiFailure`, `showFieldErrors`, `notifyFieldChange`). Server-only: `src/lib/validation/errors.ts`, `src/lib/cloudinary-sign.ts` (tanda tangan murni), `src/lib/asset-purge.ts`.
 `@astrojs/react` sudah **dilepas** dari `astro.config.mjs` dan dependencies.
 
 ```
@@ -629,7 +646,8 @@ src/components/            # Astro components
   ├── Navbar.astro / Footer.astro / FloatingNav.astro
   ├── HeroGlobe.astro      # three.js, dynamic import (≥1024px)
   ├── PageHeader.astro / SectionHeader.astro / Tag.astro / HowIBuild.astro / Badge.astro
-  └── admin/AssetPicker.astro
+  ├── ProjectDetail.astro / ProjectLightbox.astro   # isi halaman project (publik + preview); lightbox di slot overlay
+  └── admin/{MediaPicker,MediaLibrary,LinksEditor,TagInput,NarrativeEditor}.tsx   # island Preact admin
 ```
 
 Struktur React di bawah ini **rencana lama, dibatalkan**:
@@ -639,8 +657,8 @@ src/components/ui/          # ❌ tidak ada
   ├── PortfolioTable.tsx    # ❌ tidak ada (tabel = Astro + endpoint CRUD)
   ├── PortfolioForm.tsx     # ❌ tidak ada (form = HTML + fetch JSON)
   ├── BlockEditor.tsx       # ❌ belum (Fase 3)
-  ├── AssetPicker.tsx       # ⚠️ ada, tetapi versi .astro
-  └── CloudinaryUpload.tsx  # ❌ tidak ada
+  ├── AssetPicker.tsx       # ❌ diganti admin/MediaPicker.tsx (Preact)
+  └── CloudinaryUpload.tsx  # ❌ tidak ada (upload = src/lib/media.ts)
 ```
 
 ### 4.4 Hydration Strategy — aktual
@@ -648,8 +666,8 @@ src/components/ui/          # ❌ tidak ada
 | Bagian | Strategi | Keterangan |
 |---|---|---|
 | Public pages | Tanpa framework, tanpa island | `<script>` Astro inline untuk reveal, menu mobile, slider galeri, lightbox, dan globe (dynamic import). Tanpa ClientRouter. |
-| Admin | Tanpa framework, tanpa island | HTML + `fetch` JSON ke `/admin/api/*` |
-| Hydration directive | **tidak dipakai sama sekali** | `client:*` tidak muncul di repo |
+| Admin | HTML + `fetch` JSON ke `/admin/api/*`; island Preact untuk Media Picker, Links, Tech stack, Narasi | `<MediaPicker client:load />`, `<LinksEditor client:load />`, `<TagInput client:load />`, `<NarrativeEditor client:load />` di edit/new project |
+| Hydration directive | `client:load` (admin picker), `client:media` (island publik desktop) | Preact runtime tidak dimuat di halaman publik mobile |
 
 ---
 

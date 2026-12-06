@@ -89,7 +89,7 @@ export const portfolioCreateSchema = z.object({
   techStack: z.array(z.string().max(30)).min(1).default([]),
   highlights: z.array(z.string().max(200)).default([]),
   links: z.array(z.object({
-    label: z.string().max(50),
+    label: z.string().min(1).max(50),
     url: z.string().url(),
     icon: z.string().max(50),
   })).default([]),

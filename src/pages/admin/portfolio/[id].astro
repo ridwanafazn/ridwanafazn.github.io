@@ -3,24 +3,33 @@
 export const prerender = false;
 
 import AdminLayout from '../../../layouts/AdminLayout.astro';
-import AssetPicker from '../../../components/admin/AssetPicker.astro';
-import { getPortfolio, listAssets } from '../../../lib/queries';
+import MediaPicker from '../../../components/admin/MediaPicker';
+import LinksEditor from '../../../components/admin/LinksEditor';
+import TagInput from '../../../components/admin/TagInput';
+import NarrativeEditor from '../../../components/admin/NarrativeEditor';
+import { CLOUDINARY_CLOUD_NAME } from 'astro:env/server';
+import { getAssetsByIds, getPortfolio, getTechSuggestions } from '../../../lib/queries';
+import type { MediaAsset } from '../../../lib/media-types';
 
 const id = Astro.params.id!;
 let row: Awaited<ReturnType<typeof getPortfolio>> = null;
-let assets: Awaited<ReturnType<typeof listAssets>> = [];
+let mediaAssets: MediaAsset[] = [];
+let techSuggestions: string[] = [];
 let error: string | null = null;
 
 try {
-  // Semua asset: cover/galeri lama harus tetap muncul di picker.
-  [row, assets] = await Promise.all([getPortfolio(id), listAssets({ limit: null })]);
+  row = await getPortfolio(id);
   if (!row) error = 'Project tidak ditemukan.';
+  // Picker hanya butuh metadata gambar yang sedang dipakai; pustaka lengkap
+  // dimuat berhalaman saat dialog dibuka.
+  const usedIds = row ? [row.coverImageId, ...(row.gallery ?? []).map((g) => g.assetId)] : [];
+  [mediaAssets, techSuggestions] = await Promise.all([
+    getAssetsByIds(usedIds.filter((v): v is string => Boolean(v))),
+    getTechSuggestions(),
+  ]);
 } catch (err) {
   error = err instanceof Error ? err.message : String(err);
 }
-
-const galleryIds = (row?.gallery ?? []).map((g) => g.assetId);
-const linksText = (row?.links ?? []).map((l) => `${l.label} | ${l.url} | ${l.icon}`).join('\n');
 ---
 
 <AdminLayout title={row ? row.title : 'Edit Project'}>
@@ -54,57 +63,76 @@ const linksText = (row?.links ?? []).map((l) => `${l.label} | ${l.url} | ${l.ico
 
   {
     row && (
-      <form id="portfolio-form" data-gallery={JSON.stringify(row.gallery ?? [])} class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <form id="portfolio-form" data-status={row.status} class="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div class="space-y-5 lg:col-span-2">
           <div class="border border-outline bg-surface p-5 sm:p-6">
             <h3 class="mb-4 text-sm font-bold uppercase tracking-wider text-on-surface-variant">Info utama</h3>
             <div class="space-y-4">
-              <label class="flex flex-col gap-1.5">
+              <label data-field="title" class="flex flex-col gap-1.5">
                 <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Title *</span>
-                <input name="title" required maxlength="200" value={row.title} class="border border-outline bg-background px-3 py-2.5 text-sm outline-none focus:border-accent" />
+                <input name="title" required maxlength="200" value={row.title} class="border border-outline bg-background px-3 py-2.5 text-sm outline-none focus:border-accent aria-[invalid=true]:border-error" />
               </label>
               <div class="grid gap-4 sm:grid-cols-2">
-                <label class="flex flex-col gap-1.5">
-                  <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Slug *</span>
-                  <input name="slug" required maxlength="180" pattern="[a-z0-9-]+" value={row.slug} class="border border-outline bg-background px-3 py-2.5 font-mono text-sm outline-none focus:border-accent" />
-                </label>
-                <label class="flex flex-col gap-1.5">
+                <div data-field="slug" class="flex flex-col gap-1.5">
+                  <label for="slug-input" class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Slug *</label>
+                  <div class="flex gap-2">
+                    {/* Terkunci: slug = alamat publik /projects/<slug>. Dibuka lewat tombol Ubah. */}
+                    <input id="slug-input" name="slug" required maxlength="180" pattern="[a-z0-9-]+" value={row.slug} readonly class="min-w-0 flex-1 border border-outline bg-background px-3 py-2.5 font-mono text-sm outline-none read-only:bg-surface-hover read-only:text-on-surface-variant focus:border-accent aria-[invalid=true]:border-error" />
+                    <button type="button" id="slug-unlock" class="shrink-0 border border-outline px-3 text-[11px] font-bold uppercase tracking-wider text-on-surface-variant transition-colors duration-150 hover:border-accent hover:text-accent">
+                      Ubah
+                    </button>
+                  </div>
+                  <p id="slug-warning" hidden class="border border-warning/30 bg-warning/10 p-2 text-[11px] leading-snug text-warning">
+                    Slug adalah alamat halaman: <span class="font-mono">/projects/{row.slug}</span> akan berhenti bekerja
+                    (tautan lama, hasil pencarian, dan kartu share) setelah disimpan.
+                  </p>
+                </div>
+                <label data-field="role" class="flex flex-col gap-1.5">
                   <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Role *</span>
-                  <input name="role" required maxlength="100" value={row.role} class="border border-outline bg-background px-3 py-2.5 text-sm outline-none focus:border-accent" />
+                  <input name="role" required maxlength="100" value={row.role} class="border border-outline bg-background px-3 py-2.5 text-sm outline-none focus:border-accent aria-[invalid=true]:border-error" />
                 </label>
               </div>
-              <label class="flex flex-col gap-1.5">
+              <label data-field="description" class="flex flex-col gap-1.5">
                 <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Description *</span>
-                <textarea name="description" required maxlength="500" rows="3" class="border border-outline bg-background px-3 py-2.5 text-sm outline-none focus:border-accent">{row.description}</textarea>
+                <textarea name="description" required maxlength="500" rows="3" class="border border-outline bg-background px-3 py-2.5 text-sm outline-none focus:border-accent aria-[invalid=true]:border-error">{row.description}</textarea>
               </label>
-              <label class="flex flex-col gap-1.5">
-                <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Long Description</span>
-                <textarea name="longDescription" maxlength="5000" rows="6" class="border border-outline bg-background px-3 py-2.5 text-sm outline-none focus:border-accent">{row.longDescription ?? ''}</textarea>
-              </label>
+              <div data-field="longDescription">
+                <span class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Narasi (Long Description)</span>
+                <NarrativeEditor client:load initialValue={row.longDescription ?? ''} />
+              </div>
             </div>
           </div>
 
           <div class="border border-outline bg-surface p-5 sm:p-6">
             <h3 class="mb-4 text-sm font-bold uppercase tracking-wider text-on-surface-variant">Media</h3>
-            <AssetPicker assets={assets} coverImageId={row.coverImageId} galleryIds={galleryIds} />
+            <div data-field="gallery coverImageId">
+              <MediaPicker
+                client:load
+                cloudName={CLOUDINARY_CLOUD_NAME}
+                projectId={row.id}
+                initialCoverId={row.coverImageId}
+                initialGallery={row.gallery ?? []}
+                initialAssets={mediaAssets}
+              />
+            </div>
           </div>
 
           <div class="border border-outline bg-surface p-5 sm:p-6">
             <h3 class="mb-4 text-sm font-bold uppercase tracking-wider text-on-surface-variant">Detail teknis</h3>
             <div class="space-y-4">
-              <label class="flex flex-col gap-1.5">
-                <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Tech Stack *</span>
-                <input name="techStack" placeholder="Pisahkan dengan koma" value={row.techStack.join(', ')} class="border border-outline bg-background px-3 py-2.5 text-sm outline-none focus:border-accent" />
-              </label>
-              <label class="flex flex-col gap-1.5">
+              <div data-field="techStack">
+                <span class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Tech Stack *</span>
+                <TagInput client:load name="techStack" initialTags={row.techStack ?? []} suggestions={techSuggestions} />
+              </div>
+              <label data-field="highlights" class="flex flex-col gap-1.5">
                 <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Highlights</span>
-                <textarea name="highlights" rows="3" class="border border-outline bg-background px-3 py-2.5 text-sm outline-none focus:border-accent">{row.highlights.join('\n')}</textarea>
+                <textarea name="highlights" rows="3" class="border border-outline bg-background px-3 py-2.5 text-sm outline-none focus:border-accent aria-[invalid=true]:border-error">{row.highlights.join('\n')}</textarea>
+                <span class="text-[11px] text-on-surface-variant">Satu hasil per baris, maksimal 200 karakter.</span>
               </label>
-              <label class="flex flex-col gap-1.5">
-                <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Links</span>
-                <textarea name="links" rows="3" class="border border-outline bg-background px-3 py-2.5 font-mono text-xs outline-none focus:border-accent">{linksText}</textarea>
-                <span class="text-[11px] text-on-surface-variant">Satu link per baris. Format: label | url | icon.</span>
-              </label>
+              <div data-field="links">
+                <span class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Links</span>
+                <LinksEditor client:load initialLinks={row.links ?? []} />
+              </div>
             </div>
           </div>
         </div>
@@ -116,16 +144,19 @@ const linksText = (row?.links ?? []).map((l) => `${l.label} | ${l.url} | ${l.ico
               <input type="checkbox" name="isTopProject" checked={row.isTopProject} class="h-4 w-4 accent-[var(--color-accent)]" />
               <span class="text-sm text-on-surface-variant">Featured di halaman utama</span>
             </label>
-            <label class="mt-4 flex flex-col gap-1.5">
-              <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Urutan</span>
-              <input name="order" type="number" value={row.order} class="border border-outline bg-background px-3 py-2.5 text-sm outline-none focus:border-accent" />
-            </label>
+            <p class="mt-4 text-[11px] leading-relaxed text-on-surface-variant">
+              Urutan tampil diatur dengan menyeret di <a href="/admin/portfolio" class="underline underline-offset-2 hover:text-accent">daftar project</a>.
+            </p>
           </div>
 
           <div class="sticky top-20 space-y-2 border border-outline bg-surface p-5">
-            <button type="submit" id="save" class="w-full bg-on-background px-4 py-2.5 text-sm font-bold uppercase tracking-wider text-background transition-colors duration-150">
+            <p id="save-state" data-state="clean" class="text-center text-[11px] font-semibold text-on-surface-variant data-[state=dirty]:text-accent" aria-live="polite">
+              Semua perubahan tersimpan
+            </p>
+            <button type="submit" id="save" class="w-full bg-on-background px-4 py-2.5 text-sm font-bold uppercase tracking-wider text-background transition-colors duration-150 disabled:opacity-60">
               Simpan Perubahan
             </button>
+            <p class="text-center text-[10px] text-on-surface-variant">Ctrl/Cmd + S untuk menyimpan</p>
             {
               row.status !== 'published' ? (
                 <button type="button" id="publish" class="w-full border border-success/30 px-4 py-2.5 text-sm font-bold uppercase tracking-wider text-success transition-colors duration-150 hover:bg-success/10">
@@ -148,75 +179,105 @@ const linksText = (row?.links ?? []).map((l) => `${l.label} | ${l.url} | ${l.ico
 </AdminLayout>
 
 <script>
+  import {
+    clearFieldErrors,
+    flushPendingInput,
+    guardUnsaved,
+    readApiFailure,
+    reportFailure,
+  } from '../../../scripts/admin-form';
+  import { readApiError } from '../../../lib/media';
+
   const form = document.getElementById('portfolio-form') as HTMLFormElement | null;
   const id = new URL(location.href).pathname.split('/').filter(Boolean).pop();
   if (form && id) {
-    // Sumber kebenaran = galeri tersimpan, bukan DOM: picker tampil urut upload
-    // dan tidak membawa caption/alt.
-    const stored: { assetId: string; caption?: string; alt?: string }[] = JSON.parse(
-      form.dataset.gallery ?? '[]',
-    );
-    let gallery = stored;
-    let galleryTouched = false;
-    form.querySelectorAll<HTMLInputElement>('[data-gallery-input]').forEach((input) => {
-      input.addEventListener('change', () => {
-        galleryTouched = true;
-        gallery = gallery.filter((g) => g.assetId !== input.value);
-        if (input.checked) {
-          gallery.push(stored.find((g) => g.assetId === input.value) ?? { assetId: input.value });
-        }
-      });
-    });
+    const slugInput = form.querySelector<HTMLInputElement>('[name="slug"]')!;
+    const slugWarning = document.getElementById('slug-warning');
+    const originalSlug = slugInput.value;
 
-    const parseLinks = (raw: string) =>
-      raw
-        .split('\n')
-        .map((line) => line.split('|').map((s) => s.trim()))
-        .filter((parts) => parts[0] && parts[1])
-        .map(([label, url, icon]) => ({ label, url, icon: icon || 'link' }));
+    // Slug terkunci sampai pengguna sengaja membukanya.
+    document.getElementById('slug-unlock')?.addEventListener('click', (event) => {
+      slugInput.readOnly = false;
+      slugWarning?.removeAttribute('hidden');
+      (event.currentTarget as HTMLElement).remove();
+      slugInput.focus();
+      slugInput.select();
+    });
 
     const buildPayload = () => {
       const fd = new FormData(form);
-      // null = tidak ada radio terpilih (cover tersimpan tidak ada di picker).
-      const cover = fd.get('coverImageId') as string | null;
+      // Input hidden island (MediaPicker, LinksEditor, TagInput) `disabled`
+      // sampai diubah, jadi `has()` false = jangan kirim (PATCH membiarkan kolomnya).
+      const cover = fd.has('coverImageId') ? String(fd.get('coverImageId') ?? '') : undefined;
+      const gallery = fd.has('gallery') ? JSON.parse(String(fd.get('gallery'))) : undefined;
+      const techStack = fd.has('techStack') ? JSON.parse(String(fd.get('techStack'))) : undefined;
+      const links = fd.has('links') ? JSON.parse(String(fd.get('links'))) : undefined;
       return {
         title: fd.get('title'),
-        slug: fd.get('slug'),
+        // Slug yang masih terkunci tidak dikirim. `order` memang tidak pernah
+        // dikirim dari sini: urutan hanya diubah lewat daftar project.
+        slug: slugInput.readOnly ? undefined : fd.get('slug'),
         role: fd.get('role'),
         description: fd.get('description'),
         longDescription: fd.get('longDescription') || null,
-        techStack: String(fd.get('techStack') ?? '')
-          .split(',')
-          .map((s) => s.trim())
-          .filter(Boolean),
+        techStack,
         highlights: String(fd.get('highlights') ?? '')
           .split('\n')
           .map((s) => s.trim())
           .filter(Boolean),
-        links: parseLinks(String(fd.get('links') ?? '')),
+        links,
         // `undefined` tidak ikut JSON, jadi PATCH membiarkan kolomnya.
-        coverImageId: cover === null ? undefined : cover || null,
-        gallery: galleryTouched ? gallery : undefined,
+        coverImageId: cover === undefined ? undefined : cover || null,
+        gallery,
         isTopProject: fd.get('isTopProject') === 'on',
-        order: Number(fd.get('order') ?? 0),
       };
     };
 
+    const saveButton = document.getElementById('save') as HTMLButtonElement | null;
+    let saving = false;
+
     const save = async (silent = false) => {
+      if (saving) return false;
+      // Ctrl+S memanggil ini langsung, jadi validasi bawaan browser dijalankan di sini.
+      if (!form.reportValidity()) return false;
+      saving = true;
+      await flushPendingInput(form);
+      if (saveButton) saveButton.disabled = true;
       try {
         const res = await fetch(`/admin/api/portfolio/${id}`, {
           method: 'PATCH',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify(buildPayload()),
         });
-        if (!res.ok) throw new Error(await res.text());
-        if (!silent) (window as any).toast?.('Tersimpan');
+        if (!res.ok) throw new Error(reportFailure(form, await readApiFailure(res)));
+        clearFieldErrors(form);
+        guard.markClean();
+        if (!slugInput.readOnly && slugInput.value !== originalSlug) {
+          // Tautan Preview dan judul halaman masih memakai slug lama.
+          (window as any).toast?.('Tersimpan. Slug berubah, memuat ulang…');
+          setTimeout(() => location.reload(), 700);
+          return true;
+        }
+        if (!silent) {
+          // Halaman publik di-cache edge 60 dtk; draft tidak tampil di situs.
+          (window as any).toast?.(
+            form.dataset.status === 'published' ? 'Tersimpan. Tampil di situs dalam ±1 menit.' : 'Tersimpan',
+          );
+        }
         return true;
       } catch (err) {
-        (window as any).toast?.(`Gagal: ${err}`, 'error');
+        (window as any).toast?.(`Gagal menyimpan: ${err instanceof Error ? err.message : err}`, 'error');
         return false;
+      } finally {
+        saving = false;
+        if (saveButton) saveButton.disabled = false;
       }
     };
+
+    const guard = guardUnsaved(form, {
+      onSave: () => void save(),
+      indicator: document.getElementById('save-state'),
+    });
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -230,7 +291,7 @@ const linksText = (row?.links ?? []).map((l) => `${l.label} | ${l.url} | ${l.ico
         (window as any).toast?.('Project dipublish');
         setTimeout(() => location.reload(), 500);
       } else {
-        (window as any).toast?.(`Gagal publish: ${await res.text()}`, 'error');
+        (window as any).toast?.(`Gagal publish: ${await readApiError(res)}`, 'error');
       }
     });
 

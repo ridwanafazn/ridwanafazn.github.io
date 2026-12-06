@@ -612,6 +612,18 @@ const marqueeItems = [
       0 38px 80px rgba(0, 0, 0, 0.55);
     transform: rotateY(-12deg) rotateX(5deg) rotateZ(-3deg);
     transform-style: preserve-3d;
+    /* Pintu admin tersembunyi: tiga klik/ketuk cepat. Wrapper `pointer-events:
+       none`, jadi hanya frame yang menerima klik. Tanpa kursor/hint. */
+    pointer-events: auto;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .hero-app-frame.is-admin-jump .hero-app-live i {
+    background: var(--hero-lime);
+    box-shadow: 0 0 0 4px rgba(204, 255, 51, 0.28);
   }
 
   .hero-app-bar {
@@ -1154,5 +1166,46 @@ const marqueeItems = [
 
     hero.addEventListener('pointermove', onPointerMove, { passive: true });
     hero.addEventListener('pointerleave', deactivate);
+  }
+</script>
+
+<script>
+  // Pintu admin tersembunyi: tiga klik/ketuk cepat di jendela app GIS Sentry
+  // membuka /admin. Hanya navigasi: middleware tetap mengarahkan yang belum
+  // login ke /admin/login?redirect=%2Fadmin. Skrip terpisah dari spotlight
+  // karena spotlight berhenti di ponsel, sedangkan ini harus jalan di semua
+  // perangkat (klik, bukan pointermove).
+  const frame = document.querySelector<HTMLElement>('.hero-app-frame');
+
+  if (frame) {
+    const WINDOW_MS = 700;
+    const MAX_DRIFT_PX = 40;
+    let taps = 0;
+    let lastAt = 0;
+    let lastX = 0;
+    let lastY = 0;
+
+    const urlLabel = frame.querySelector<HTMLElement>('.hero-app-url');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const openAdmin = () => {
+      frame.classList.add('is-admin-jump');
+      if (urlLabel) urlLabel.textContent = 'gis-sentry / admin';
+      window.setTimeout(() => window.location.assign('/admin'), reduceMotion.matches ? 0 : 260);
+    };
+
+    frame.addEventListener('click', (event) => {
+      const now = performance.now();
+      const near = Math.hypot(event.clientX - lastX, event.clientY - lastY) <= MAX_DRIFT_PX;
+      taps = now - lastAt <= WINDOW_MS && near ? taps + 1 : 1;
+      lastAt = now;
+      lastX = event.clientX;
+      lastY = event.clientY;
+
+      if (taps >= 3) {
+        taps = 0;
+        openAdmin();
+      }
+    });
   }
 </script>
