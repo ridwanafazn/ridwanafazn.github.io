@@ -58,7 +58,7 @@ Hero tetap poster gelap (tidak diubah). Bagian di bawahnya tetap **kertas terang
 
 **Motion** (`src/scripts/landing-motion.ts`, dimuat dari `index.astro`):
 - **GSAP 3.15 + ScrollTrigger + SplitText** (semua plugin gratis). Dimuat lewat dynamic import setelah `load` + idle, jadi tidak bersaing dengan LCP foto hero. ±50 KB gzip, hanya di `/`.
-- Judul: huruf naik dari mask per kata (`type: 'words,chars'`, `mask: 'words'`, kata `white-space: nowrap` supaya tidak patah di tengah), lalu stabilo disapu (`backgroundSize 0% → 100%`). Spec: nilai tersingkap `clipPath`. Tech Stack: crosshair berputar masuk + item menyusul per baris. GitHub: sel heatmap menyala dari minggu terbaru. Marquee hero: `playbackRate` naik mengikuti kecepatan scroll.
+- Judul: huruf naik dari mask per kata (`type: 'words,chars'`, `mask: 'words'`, kata `white-space: nowrap` supaya tidak patah di tengah), lalu stabilo disapu (`backgroundSize 0% → 100%`). Spec: nilai tersingkap `clipPath`. Tech Stack: crosshair berputar masuk + item menyusul per baris. GitHub: heatmap tersapu `clip-path` dari minggu terbaru (satu tween, bukan per sel). Marquee hero: `playbackRate` naik mengikuti kecepatan scroll.
 - **Scroll native** — tanpa Lenis/smooth scroll (dicoba, dibatalkan karena terasa telat merespons).
 - Tanpa JS, `prefers-reduced-motion`, atau modul gagal dimuat → tidak ada keadaan awal tersembunyi; semua konten tetap terlihat. Skrip hanya menambah keadaan awal saat animasinya benar-benar jalan.
 
@@ -80,6 +80,8 @@ Isi tetap sama (teks, urutan, data). Yang berubah hanya tata letak dan motion.
 - **Headline hero** `Software Engineer` diperbesar: desktop `clamp(4.4rem, 7.2vw, 8rem)` (±104px di 1440, dulu 86px), ≤1180px `clamp(3.4rem, 6vw, 5.2rem)`, ≤980px `clamp(3.6rem, 9.6vw, 5.6rem)`, ≤640px `clamp(3.4rem, 16vw, 4.8rem)`. Kolom copy desktop `min(40vw, 600px)`. Di 1440 baris terpanjang berakhir ±27px sebelum bidang oranye portrait.
 - **Noise hero:** SVG `feTurbulence` kini tile 160px berulang (`background-size: 160px`). Sebelumnya filter dihitung untuk seluruh hero: Lighthouse mobile mencatat satu long task ±2,2 detik (TBT 1,58 detik, skor 61).
 - **Marquee hero:** tanpa `backdrop-filter` (latar `rgba(8,9,7,0.8)`); animasi CSS + ticker kecepatan scroll **dijeda saat hero tidak terlihat** (IntersectionObserver), jadi tidak ada kerja per frame setelah hero lewat.
+- **CSS di-inline** (`build.inlineStylesheets: 'always'`): tanpa request CSS render-blocking; FCP homepage mobile ±2,4–3,1 → ±1,9–2,2 dtk.
+- **Heatmap GitHub:** satu tween `clip-path`, bukan ±370 tween per sel (long task setup ±280 ms di ponsel).
 - **Font:** preload hanya Bricolage + Public Sans; JetBrains Mono dimuat biasa lewat `@font-face` (tidak berebut bandwidth dengan foto hero/H1). File `instrument-serif-italic.woff2` yang tidak dipakai dihapus.
 
 ## 1. Design tokens (aktual)

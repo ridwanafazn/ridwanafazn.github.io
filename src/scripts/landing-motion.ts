@@ -93,18 +93,21 @@ function start(kit: MotionKit) {
     if (items.length) tl.from(items, { y: 16, opacity: 0, duration: 0.7, ease, stagger: 0.035 }, 0.1);
   });
 
-  // --- GitHub: sel heatmap menyala dari minggu terbaru ke belakang --------
+  // --- GitHub: heatmap tersapu dari minggu terbaru (kanan) ke belakang ---
+  // Satu tween clip-path untuk seluruh grafik, bukan ±370 tween per sel
+  // (dulu long task ±280 ms saat setup di ponsel).
   const heatmap = document.querySelector<HTMLElement>('[data-heatmap]');
-  const cells = heatmap?.querySelectorAll('rect');
-  if (heatmap && cells?.length && !inView(heatmap)) {
-    gsap.from(cells, {
-      opacity: 0,
-      scale: 0.2,
-      transformOrigin: '50% 50%',
-      duration: 0.5,
-      ease: 'power3.out',
-      stagger: { amount: 0.9, from: 'end' },
-      scrollTrigger: { trigger: heatmap, start: 'top 85%', once: true },
-    });
+  if (heatmap && !inView(heatmap)) {
+    gsap.fromTo(
+      heatmap,
+      { clipPath: 'inset(0 0 0 100%)' },
+      {
+        clipPath: 'inset(0 0 0 0%)',
+        duration: 1.2,
+        ease: 'power3.out',
+        clearProps: 'clipPath',
+        scrollTrigger: { trigger: heatmap, start: 'top 85%', once: true },
+      },
+    );
   }
 }
