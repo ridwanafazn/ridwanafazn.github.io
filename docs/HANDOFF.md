@@ -22,7 +22,7 @@ Portfolio pribadi (`portofx-v2`) sudah **migrasi total dari Sanity ke Neon Postg
 | **Live (canonical)** | https://ridwanafazn.my.id |
 | **Fallback** | https://portofx-v2.ridwanafzn.workers.dev |
 | **Worker name** | `portofx-v2` |
-| **Versi produksi** | `b948a029-c799-424e-b873-12d610285afb` (2026-12-06, sinkron konten CV + footer berkotak; rollback `429e22ba-c539-41ac-a087-32688c04575f`, branch `feat/landing-motion`; versi sebelumnya untuk rollback: `15338db6-e0dc-47f5-af84-0e2756e9a94b`) — 100% traffic; **sumber kebenaran** `wrangler deployments status`. Deploy manual `pnpm build` → `wrangler deploy`; CI masih build/typecheck sampai secret `CLOUDFLARE_API_TOKEN` di-set. |
+| **Versi produksi** | `8dd55c4c-f144-41dd-94a5-985114430203` (2026-12-06, sinkron konten CV + footer berkotak + footer ponsel kompak; rollback `b948a029-c799-424e-b873-12d610285afb`, lalu `429e22ba-c539-41ac-a087-32688c04575f`, branch `feat/landing-motion`; versi sebelumnya untuk rollback: `15338db6-e0dc-47f5-af84-0e2756e9a94b`) — 100% traffic; **sumber kebenaran** `wrangler deployments status`. Deploy manual `pnpm build` → `wrangler deploy`; CI masih build/typecheck sampai secret `CLOUDFLARE_API_TOKEN` di-set. |
 | **Akun Cloudflare** | `491877dfe9bd12e5bce536e6da18da15` (ridwanafzn@gmail.com) |
 | **KV SESSION** | `0caf957ffab8428687ada2d8bef1e809` |
 | **Custom domain** | `ridwanafazn.my.id` + `www` (Workers Custom Domain, sertifikat aktif) |
@@ -201,7 +201,7 @@ src/
 - Acuan: CV `Ridwan Ahmad Fauzan CV 12 2026.pdf` milik pemilik. Isi situs yang bertentangan dengan CV diperbaiki; **tidak ada sertifikasi Google ACE** (yang ada: Bangkit 2024 Cloud Computing, lulus distinction).
 - **Kode:** spec strip homepage *Based in* = Subang, Indonesia + catatan “Siap relokasi & WFO di seluruh Indonesia”; JSON-LD `address` Subang; meta `/` dan `/projects` diperbarui; `/about` menambah label stat `Magang Industri` + kalimat relokasi; 6 ikon brand baru.
 - **Database produksi (langsung, bukan migrasi):** `profile.experience` (6 entri sesuai CV, Instructor SMK teratas; Smile Fest Apr–Jun 2026), `certifications` (BNSP, Google Cloud Computing Foundations, Cisco, Oracle), `stats` (Aktif sejak 2025, 3 magang, 13 proyek, 4 sertifikasi), `education`, `skills.categories` (7 kategori), `portfolios.order` (zLedger pertama) + `is_top_project` (zLedger, SELA, Aletheia), deskripsi/stack/tautan repo Khatsphere, The Bil Math, Nourishify. Cadangan keadaan sebelumnya disimpan lokal di luar repo (JSON) oleh sesi ini.
-- **Revisi lanjutan (2026-12-06):** catatan relokasi jadi “open to relocation” (huruf kecil, 11px); `skills` tanpa TypeScript, Astro, Livewire, Tailwind CSS (DB); footer tanpa ikon `>_`, copyright + tautan sosial dalam kotak bergaris. Deploy: `b948a029-c799-424e-b873-12d610285afb`.
+- **Revisi lanjutan (2026-12-06):** catatan relokasi jadi “open to relocation” (huruf kecil, 11px); `skills` tanpa TypeScript, Astro, Livewire, Tailwind CSS (DB); footer tanpa ikon `>_`, copyright + tautan sosial dalam kotak bergaris (ponsel: tanpa “Built with Astro”, tautan sosial satu baris kompak). Deploy: `b948a029-c799-424e-b873-12d610285afb`, lalu footer ponsel kompak `8dd55c4c-f144-41dd-94a5-985114430203`.
 - **Deploy:** `429e22ba-c539-41ac-a087-32688c04575f` (rollback: `15338db6-e0dc-47f5-af84-0e2756e9a94b`). Live 200 dan berisi konten baru: `/`, `/about`, `/projects` (urutan zLedger, SELA, Aletheia), `/projects/khatsphere`, `/projects/zledger`.
 
 ### Landing motion + /about & /projects + performa — SELESAI + DEPLOY (2026-12-06)
