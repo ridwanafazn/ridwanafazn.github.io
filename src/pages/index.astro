@@ -4,7 +4,7 @@ export const prerender = false;
 import Layout from '../layouts/Layout.astro';
 import BrandIcon from '../components/BrandIcon.astro';
 import GitHubActivity from '../components/GitHubActivity.astro';
-import HeroAbstract from '../components/HeroAbstract.astro';
+import HeroSorot from '../components/HeroSorot.astro';
 import ProjectLedger from '../components/ProjectLedger.astro';
 import Icon from '../components/Icon.astro';
 
@@ -47,11 +47,14 @@ const personSchema = {
   image="/og.png"
   gateNav
   bareHero
+  heroPreload={false}
 >
+  <link rel="preload" as="image" href="/images/hero-sorot/ridwan.webp" imagesrcset="/images/hero-sorot/ridwan-720.webp 720w, /images/hero-sorot/ridwan-900.webp 900w, /images/hero-sorot/ridwan.webp 1086w" imagesizes="(max-width: 760px) 56vh, 64vh" type="image/webp" fetchpriority="high" />
   <script type="application/ld+json" set:html={JSON.stringify(personSchema).replace(/</g, '\\u003c')} />
 
-  <HeroAbstract
-    role={profileData.role}
+  <HeroSorot
+    title="Software Engineer"
+    role="AI Application Engineer"
     tagline={profileData.tagline ?? 'Keep it simple, make it scale.'}
   />
 

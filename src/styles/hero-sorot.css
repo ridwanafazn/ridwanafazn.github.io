@@ -1,0 +1,74 @@
+/* HeroSorot — semua selektor di bawah .hsorot. Edit file ini langsung (gen.py/prototipe sudah pensiun).
+   --hs-track = panjang trek scroll; dipakai juga oleh gradien gutter mobile di global.css. */
+:root{--hs-track:275svh}
+.hsorot{--studio:#acadb7;--studio-hi:#bdbcc6;--ink:#0e0e10;--paper:#efece5;--or:#d9480f;--alt:#3a2a52;--head:var(--font-heading);--mono:var(--font-mono);}
+.hsorot .track{position:relative;height:var(--hs-track)}
+.hsorot .stage{position:sticky;top:0;height:100svh;overflow:hidden;background:radial-gradient(120% 90% at 50% 110%,var(--studio-hi),var(--studio) 60%)}
+.hsorot .stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(70% 60% at 50% 45%,transparent 55%,rgba(40,38,52,.28));z-index:6}
+.hsorot .stage.is-alt{--studio:#a7a4b6}
+.hsorot .dusk{position:absolute;inset:0;z-index:1;opacity:0;visibility:hidden;pointer-events:none;background:radial-gradient(80% 70% at 50% 35%,rgba(58,42,82,.18),rgba(28,20,40,.55))}
+.hsorot .kana{cursor:default;user-select:none;-webkit-tap-highlight-color:transparent;position:absolute;left:clamp(16px,3vw,40px);top:50%;transform:translateY(-50%);writing-mode:vertical-rl;font:700 clamp(14px,1.3vw,18px)/1 'Hiragino Kaku Gothic ProN','Yu Gothic','Noto Sans JP','Noto Sans CJK JP',sans-serif;letter-spacing:.35em;color:var(--ink);z-index:7;opacity:.75;margin:0;transition:color .4s}
+.hsorot .stage.is-dark .kana{color:#efece5}
+.hsorot .name{position:absolute;left:0;right:0;top:clamp(96px,20vh,230px);z-index:2;margin:0;text-align:center;font-family:var(--head);font-weight:800;color:#f6f5f1;line-height:.86;letter-spacing:-.06em;font-size:min(16vw,26svh);text-shadow:0 .018em 0 rgba(40,38,52,.14);pointer-events:none}
+.hsorot .name .ln{display:block}
+/* outline baris 2 di depan potret (kedalaman: huruf → tubuh → garis huruf). Disembunyikan di HP. */
+.hsorot .name.front{z-index:5;color:transparent;-webkit-text-stroke:1.5px rgba(246,245,241,.75);text-shadow:none}
+.hsorot .name.front .ln[data-l="1"]{visibility:hidden}
+.hsorot .name .ch{display:inline-block;vertical-align:top;padding:0 .02em .14em;margin:0 -.02em -.14em}
+.hsorot .name .ch.sp{width:.22em}
+.hsorot .name .ch i{display:block;font-style:normal}
+.hsorot .fig{position:absolute;left:50%;bottom:0;height:min(84svh,124vw);aspect-ratio:1086/1448;transform:translateX(-50%);z-index:4;will-change:transform}
+.hsorot .fig .float{position:absolute;inset:0;animation:hs-enter 1.2s cubic-bezier(.16,1,.3,1) both}
+@keyframes hs-enter{from{transform:translateY(5%) scale(1.03)}}
+.hsorot .fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom;display:block;user-select:none;-webkit-user-drag:none}
+/* bayangan lantai murah (gradien), pengganti drop-shadow yang mahal di gambar besar */
+.hsorot .fig::before{content:"";position:absolute;left:6%;right:6%;bottom:-3%;height:16%;background:radial-gradient(closest-side,rgba(30,28,40,.38),transparent);z-index:-1;pointer-events:none}
+.hsorot .stage.spot-on .fig .base{-webkit-mask:radial-gradient(circle max(var(--r,0px),1px) at var(--x,50%) var(--y,30%),transparent 62%,#000 100%);mask:radial-gradient(circle max(var(--r,0px),1px) at var(--x,50%) var(--y,30%),transparent 62%,#000 100%)}
+.hsorot .fig .alt{visibility:hidden}
+/* mask hanya aktif selama lampu sorot menyala: tanpa itu browser merender dua gambar bermask tiap frame */
+.hsorot .stage.spot-on .fig .alt{visibility:visible;-webkit-mask:radial-gradient(circle max(var(--r,0px),1px) at var(--x,50%) var(--y,30%),#000 62%,transparent 100%);mask:radial-gradient(circle max(var(--r,0px),1px) at var(--x,50%) var(--y,30%),#000 62%,transparent 100%)}
+.hsorot .fig canvas.morph{position:absolute;inset:0;width:100%;height:100%;visibility:hidden}
+.hsorot .fig.cut canvas.morph{visibility:visible}
+.hsorot .fig.cut .float{visibility:hidden}
+.hsorot .ring{position:absolute;left:0;top:0;width:calc(var(--r,0px)*2);height:calc(var(--r,0px)*2);border-radius:50%;transform:translate(calc(var(--px,0px) - 50%),calc(var(--py,0px) - 50%));box-shadow:0 0 0 1px rgba(255,255,255,.35),0 0 60px 10px rgba(217,72,15,.18);pointer-events:none;z-index:8;opacity:0;transition:opacity .25s}
+.hsorot .stage.is-spot .ring{opacity:1}
+.hsorot canvas.dust{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
+.hsorot .quote{position:absolute;z-index:9;left:clamp(16px,3vw,40px);bottom:clamp(120px,16svh,180px);max-width:min(34ch,30vw);margin:0;padding-left:16px;border-left:3px solid var(--or);opacity:0;transform:translateY(10px);transition:opacity .35s,transform .45s cubic-bezier(.16,1,.3,1),color .4s;pointer-events:none}
+.hsorot .stage.is-spot .quote,.hsorot .stage.is-q .quote{opacity:1;transform:none}
+.hsorot .stage.is-dark .quote{color:#efece5}
+.hsorot .stage.is-dark .quote cite{color:#c9c4d6}
+.hsorot .quote q{display:block;font:700 clamp(17px,1.5vw,22px)/1.3 var(--head);letter-spacing:-.02em;quotes:"“" "”"}
+.hsorot .quote cite{display:block;margin-top:8px;font:500 12px/1.3 var(--mono);font-style:normal;letter-spacing:.06em;color:#3b3a44}
+.hsorot .foot{position:absolute;right:clamp(16px,3vw,40px);bottom:clamp(22px,4svh,44px);z-index:9;pointer-events:none;text-align:right}
+.hsorot .who{margin:0}
+.hsorot .who b{display:block;font:800 clamp(24px,2.3vw,34px)/1.1 var(--head);letter-spacing:-.035em;color:var(--ink);text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.hsorot .who span{display:block;margin-top:6px;color:var(--ink);font-weight:500;font-size:clamp(16px,1.35vw,19px);line-height:1.35}
+/* penanda tinta di belakang oranye terang: kontras ±7,4:1 (oranye polos di abu studio hanya ±1,9:1) */
+.hsorot .who em{font-style:normal;font-weight:800;color:#ff7a2e;background:var(--ink);padding:.06em .4em .1em;margin-left:.1em;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone;white-space:nowrap}
+.hsorot .intro{animation:hs-fade .8s 1.1s ease-out backwards}
+@keyframes hs-fade{from{opacity:0}}
+@media (max-width:760px){/* HP: layar terlalu sempit untuk celah kepala → kedua baris utuh di atas kepala, sosok di bawahnya */
+.hsorot .name{top:11svh;font-size:min(19vw,19svh)}
+.hsorot .name.front{display:none}
+.hsorot .fig{height:74svh}
+.hsorot .kana{top:auto;bottom:calc(140px + env(safe-area-inset-bottom));transform:none;font-size:13px}
+.hsorot .foot{left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(172,173,183,.94) 45%);padding:48px 16px max(20px,env(safe-area-inset-bottom))}
+.hsorot .who b{font-size:24px}
+.hsorot .quote{max-width:none;right:16px;bottom:calc(100px + env(safe-area-inset-bottom));background:rgba(239,236,229,.92);padding:12px 14px 12px 16px}
+.hsorot .stage.is-dark .quote{background:rgba(28,20,40,.82)}
+.hsorot .quote q{font-size:17px}
+
+}
+@media (prefers-reduced-motion:reduce){:root{--hs-track:100svh}
+.hsorot .fig .float,.hsorot .intro{animation:none;transform:none;opacity:1}
+.hsorot .track{height:auto}
+.hsorot .stage{position:relative}
+
+}
+
+
+.hsorot{position:relative;width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);margin-bottom:var(--hero-bottom-gap,0);background:var(--studio);color:var(--ink);font:16px/1.55 var(--font-sans);overflow-x:clip}
+.hsorot *{box-sizing:border-box;min-width:0}
+.hsorot ::selection{background:var(--or);color:#fff}
+.hsorot a{color:inherit}
+.hsorot a:focus-visible,.hsorot button:focus-visible{outline:3px solid var(--or);outline-offset:3px}

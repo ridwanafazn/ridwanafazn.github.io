@@ -19,6 +19,15 @@
 
 ---
 
+## 0.1b Hero Sorot (homepage) — 2026-12-10
+
+Hero homepage sejak 2026-12-10 (menggantikan HeroAbstract, live deploy `5be06ad3`). Komponen `src/components/HeroSorot.astro` + `src/styles/hero-sorot.css`.
+- **Panggung:** latar abu-lavender studio `#acadb7` (sama dengan backdrop kedua foto), tinta `#0e0e10`, kertas `#efece5`, oranye `#d9480f`. Tanpa navbar, tanpa tombol, tanpa suara di hero. **Kanan bawah** (rata kanan, penyeimbang katakana di kiri): peran Bricolage 24–34px + tagline 16–19px tinta penuh, "make it scale." oranye terang `#ff7a2e` di atas penanda tinta (pill gelap kecil) agar terbaca di abu studio.
+- **Tipografi:** judul Bricolage 800, `letter-spacing -0.06em`, `min(16vw, 26svh)` (HP `min(19vw, 19svh)`), posisi lebih turun; potret `min(84svh,124vw)` (HP 74svh), **diam total** (tanpa animasi masuk/napas/parallax; hanya membuyar saat scroll); **Desktop:** "Software Engineer" rapat di belakang sosok + outline "Engineer" (`.name.front`, stroke 1.5px, z5) di depan badan, ikut membuyar saat scroll (dicoba celah "Soft · ware" dan "Engineer" di depan badan 2026-12-10, keduanya ditolak). **HP (≤760px):** kedua baris utuh di atas kepala (`top:11svh`), outline disembunyikan, katakana di kiri bawah. Katakana vertikal di kiri (juga pintu admin: tiga klik).
+- **Sorot:** dua cutout bertumpuk; mask radial mengikuti kursor/jari, potret asli dilubangi di area yang sama. Quote Chrollo muncul di kiri bawah dengan garis oranye.
+- **Scroll (275svh):** huruf membuyar → zoom ke wajah → potret berubah wujud jadi Chrollo lewat larutan noise dari wajah keluar, tepi oranye menyala + bara → latar senja ungu tipis + quote → Chrollo terbakar dari atas ke bawah jadi serpihan ungu/emas/hitam yang terbang . Hero tidak bisa "nyangkut" di tengah: sedikit scroll turun → seluruh urutan diputar otomatis sampai section profil tepat di bawah navbar; sedikit naik dari situ → diputar mundur kembali ke atas (tanpa lembar profil di hero).
+- **Reduced motion:** tanpa animasi dan tanpa snap otomatis; hero setinggi satu layar.
+
 ## 0.2 Hero Abstract (homepage) — 2026-11-21
 
 Homepage memakai **HeroAbstract** (`src/components/HeroAbstract.astro`), bukan hero Cold Steel biasa.
