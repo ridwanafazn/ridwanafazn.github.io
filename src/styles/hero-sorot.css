@@ -1,18 +1,36 @@
 /* HeroSorot — semua selektor di bawah .hsorot. Edit file ini langsung (gen.py/prototipe sudah pensiun).
    --hs-track = panjang trek scroll; dipakai juga oleh gradien gutter mobile di global.css. */
 :root{--hs-track:275svh}
-.hsorot{--studio:#acadb7;--studio-hi:#bdbcc6;--ink:#0e0e10;--paper:#efece5;--or:#d9480f;--alt:#3a2a52;--head:var(--font-heading);--mono:var(--font-mono);}
+.hsorot{--studio:#efece5;--ink:#0e0e10;--paper:#efece5;--or:#d9480f;--alt:#3a2a52;--head:var(--font-heading);--mono:var(--font-mono);}
 .hsorot .track{position:relative;height:var(--hs-track)}
-.hsorot .stage{position:sticky;top:0;height:100svh;overflow:hidden;background:radial-gradient(120% 90% at 50% 110%,var(--studio-hi),var(--studio) 60%)}
-.hsorot .stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(70% 60% at 50% 45%,transparent 55%,rgba(40,38,52,.28));z-index:6}
-.hsorot .stage.is-alt{--studio:#a7a4b6}
-.hsorot .dusk{position:absolute;inset:0;z-index:1;opacity:0;visibility:hidden;pointer-events:none;background:radial-gradient(80% 70% at 50% 35%,rgba(58,42,82,.18),rgba(28,20,40,.55))}
+.hsorot .stage{position:sticky;top:0;height:100svh;overflow:hidden;background:var(--studio)}
+/* latar teknis (referensi pemilik): penggaris di tepi atas, kisi, petak arsiran, butiran kertas.
+   Semua lapisan background panggung, jadi selalu di belakang matahari dan tidak menambah elemen. */
+.hsorot .stage{--line:rgba(14,14,16,.13);--hatch:rgba(14,14,16,.065);
+ background:
+  repeating-linear-gradient(90deg,rgba(14,14,16,.4) 0 1px,transparent 1px 40px) 0 0/100% 12px no-repeat,
+  repeating-linear-gradient(90deg,rgba(14,14,16,.28) 0 1px,transparent 1px 8px) 0 0/100% 6px no-repeat,
+  repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),var(--line) 0 25%) 0 0/100% 66.666% no-repeat,
+  repeating-linear-gradient(180deg,transparent 0 calc(33.333% - 1px),var(--line) 0 33.333%),
+  repeating-linear-gradient(118deg,var(--hatch) 0 16px,transparent 0 34px) 0 0/25% 33.333% no-repeat,
+  repeating-linear-gradient(135deg,var(--hatch) 0 3px,transparent 0 8px) 100% 50%/25% 33.333% no-repeat,
+  repeating-linear-gradient(62deg,var(--hatch) 0 16px,transparent 0 34px) 0 100%/25% 33.333% no-repeat,
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+  var(--studio)}
+/* matahari oranye di belakang sosok, sengaja tidak bulat sempurna (mask SVG diam: lebih murah daripada filter).
+   Ukurannya dibatasi lebar supaya teks kanan bawah tidak menimpanya. */
+.hsorot .stage::before{content:"";position:absolute;left:50%;top:10svh;width:min(96svh,62vw);aspect-ratio:1;background:var(--or);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M98.50 50.00L98.29 51.26L98.42 52.54L98.07 53.78L98.09 55.05L97.90 56.31L97.51 57.52L97.44 58.79L97.00 59.99L96.84 61.25L96.39 62.43L95.99 63.62L95.78 64.87L95.69 66.18L95.04 67.29L94.52 68.44L94.22 69.69L93.98 70.98L93.37 72.10L92.67 73.17L92.29 74.42L91.30 75.31L90.85 76.53L89.98 77.48L89.08 78.40L88.22 79.33L87.47 80.34L86.90 81.51L85.89 82.32L85.11 83.32L84.28 84.28L83.27 85.06L82.34 85.92L81.19 86.52L80.10 87.17L79.08 87.90L78.22 88.84L77.16 89.52L76.05 90.11L75.02 90.83L73.91 91.41L72.74 91.88L71.72 92.63L70.60 93.20L69.35 93.46L68.22 93.98L67.05 94.41L65.94 95.00L64.75 95.41L63.48 95.52L62.35 96.11L61.06 96.05L59.84 96.30L58.66 96.74L57.40 96.71L56.18 96.96L54.93 96.90L53.72 97.29L52.49 97.60L51.25 97.68L50.00 97.91L48.75 97.70L47.49 97.80L46.24 97.76L44.99 97.68L43.75 97.50L42.47 97.54L41.19 97.53L39.98 97.13L38.74 96.89L37.61 96.26L36.34 96.11L35.11 95.81L33.84 95.64L32.64 95.22L31.58 94.46L30.48 93.84L29.31 93.38L28.35 92.49L27.23 91.94L26.23 91.17L25.25 90.38L24.29 89.58L23.10 89.14L22.24 88.21L21.32 87.38L20.36 86.60L19.26 85.99L18.59 84.89L17.71 84.03L16.82 83.18L15.85 82.41L15.00 81.52L14.18 80.60L13.68 79.41L13.04 78.36L12.41 77.31L11.52 76.45L10.70 75.52L10.38 74.28L9.93 73.14L9.39 72.05L8.85 70.97L8.16 69.95L7.49 68.93L7.07 67.78L6.77 66.60L6.15 65.53L5.64 64.41L5.05 63.32L4.31 62.24L3.89 61.07L3.59 59.86L3.22 58.67L2.84 57.47L2.88 56.20L2.30 55.01L1.95 53.78L1.63 52.54L1.44 51.27L1.53 50.00L1.55 48.73L1.74 47.47L1.53 46.19L1.79 44.93L1.98 43.68L2.07 42.41L2.23 41.15L2.32 39.87L2.66 38.64L3.02 37.41L3.30 36.17L3.65 34.94L3.90 33.67L4.44 32.51L4.49 31.15L4.92 29.93L5.67 28.86L6.31 27.74L6.90 26.60L7.52 25.47L8.31 24.45L8.70 23.18L9.20 21.96L10.10 21.01L10.95 20.04L11.99 19.22L12.93 18.34L13.74 17.35L14.64 16.44L15.31 15.31L16.39 14.58L17.48 13.88L18.16 12.72L19.17 11.92L20.33 11.33L21.30 10.50L22.50 9.98L23.48 9.16L24.38 8.20L25.44 7.46L26.59 6.88L27.87 6.57L29.07 6.12L30.31 5.79L31.40 5.09L32.60 4.67L33.76 4.15L35.05 3.99L36.33 3.85L37.50 3.34L38.69 2.88L39.93 2.64L41.20 2.49L42.46 2.38L43.73 2.36L45.02 2.66L46.28 2.68L47.53 2.83L48.77 3.16L50.00 3.42L51.22 3.49L52.43 3.64L53.65 3.57L54.89 3.49L56.07 3.89L57.29 3.95L58.51 4.11L59.70 4.38L60.79 5.04L61.88 5.66L62.98 6.17L64.08 6.66L65.18 7.12L66.37 7.34L67.59 7.52L68.76 7.88L69.80 8.49L70.90 8.97L72.04 9.40L72.95 10.26L74.09 10.68L75.29 11.06L76.38 11.61L77.45 12.22L78.40 12.98L79.28 13.85L80.44 14.36L81.36 15.18L82.49 15.76L83.63 16.37L84.44 17.32L85.30 18.22L86.42 18.89L87.34 19.76L87.97 20.87L88.66 21.91L89.40 22.92L90.52 23.68L91.43 24.61L91.89 25.81L92.80 26.76L93.66 27.75L94.22 28.91L94.61 30.14L95.15 31.30L95.42 32.56L95.69 33.82L96.55 34.88L96.99 36.08L97.30 37.33L97.82 38.52L97.91 39.82L98.30 41.05L98.56 42.31L98.38 43.63L98.34 44.92L98.36 46.19L98.34 47.47L98.53 48.73Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M98.50 50.00L98.29 51.26L98.42 52.54L98.07 53.78L98.09 55.05L97.90 56.31L97.51 57.52L97.44 58.79L97.00 59.99L96.84 61.25L96.39 62.43L95.99 63.62L95.78 64.87L95.69 66.18L95.04 67.29L94.52 68.44L94.22 69.69L93.98 70.98L93.37 72.10L92.67 73.17L92.29 74.42L91.30 75.31L90.85 76.53L89.98 77.48L89.08 78.40L88.22 79.33L87.47 80.34L86.90 81.51L85.89 82.32L85.11 83.32L84.28 84.28L83.27 85.06L82.34 85.92L81.19 86.52L80.10 87.17L79.08 87.90L78.22 88.84L77.16 89.52L76.05 90.11L75.02 90.83L73.91 91.41L72.74 91.88L71.72 92.63L70.60 93.20L69.35 93.46L68.22 93.98L67.05 94.41L65.94 95.00L64.75 95.41L63.48 95.52L62.35 96.11L61.06 96.05L59.84 96.30L58.66 96.74L57.40 96.71L56.18 96.96L54.93 96.90L53.72 97.29L52.49 97.60L51.25 97.68L50.00 97.91L48.75 97.70L47.49 97.80L46.24 97.76L44.99 97.68L43.75 97.50L42.47 97.54L41.19 97.53L39.98 97.13L38.74 96.89L37.61 96.26L36.34 96.11L35.11 95.81L33.84 95.64L32.64 95.22L31.58 94.46L30.48 93.84L29.31 93.38L28.35 92.49L27.23 91.94L26.23 91.17L25.25 90.38L24.29 89.58L23.10 89.14L22.24 88.21L21.32 87.38L20.36 86.60L19.26 85.99L18.59 84.89L17.71 84.03L16.82 83.18L15.85 82.41L15.00 81.52L14.18 80.60L13.68 79.41L13.04 78.36L12.41 77.31L11.52 76.45L10.70 75.52L10.38 74.28L9.93 73.14L9.39 72.05L8.85 70.97L8.16 69.95L7.49 68.93L7.07 67.78L6.77 66.60L6.15 65.53L5.64 64.41L5.05 63.32L4.31 62.24L3.89 61.07L3.59 59.86L3.22 58.67L2.84 57.47L2.88 56.20L2.30 55.01L1.95 53.78L1.63 52.54L1.44 51.27L1.53 50.00L1.55 48.73L1.74 47.47L1.53 46.19L1.79 44.93L1.98 43.68L2.07 42.41L2.23 41.15L2.32 39.87L2.66 38.64L3.02 37.41L3.30 36.17L3.65 34.94L3.90 33.67L4.44 32.51L4.49 31.15L4.92 29.93L5.67 28.86L6.31 27.74L6.90 26.60L7.52 25.47L8.31 24.45L8.70 23.18L9.20 21.96L10.10 21.01L10.95 20.04L11.99 19.22L12.93 18.34L13.74 17.35L14.64 16.44L15.31 15.31L16.39 14.58L17.48 13.88L18.16 12.72L19.17 11.92L20.33 11.33L21.30 10.50L22.50 9.98L23.48 9.16L24.38 8.20L25.44 7.46L26.59 6.88L27.87 6.57L29.07 6.12L30.31 5.79L31.40 5.09L32.60 4.67L33.76 4.15L35.05 3.99L36.33 3.85L37.50 3.34L38.69 2.88L39.93 2.64L41.20 2.49L42.46 2.38L43.73 2.36L45.02 2.66L46.28 2.68L47.53 2.83L48.77 3.16L50.00 3.42L51.22 3.49L52.43 3.64L53.65 3.57L54.89 3.49L56.07 3.89L57.29 3.95L58.51 4.11L59.70 4.38L60.79 5.04L61.88 5.66L62.98 6.17L64.08 6.66L65.18 7.12L66.37 7.34L67.59 7.52L68.76 7.88L69.80 8.49L70.90 8.97L72.04 9.40L72.95 10.26L74.09 10.68L75.29 11.06L76.38 11.61L77.45 12.22L78.40 12.98L79.28 13.85L80.44 14.36L81.36 15.18L82.49 15.76L83.63 16.37L84.44 17.32L85.30 18.22L86.42 18.89L87.34 19.76L87.97 20.87L88.66 21.91L89.40 22.92L90.52 23.68L91.43 24.61L91.89 25.81L92.80 26.76L93.66 27.75L94.22 28.91L94.61 30.14L95.15 31.30L95.42 32.56L95.69 33.82L96.55 34.88L96.99 36.08L97.30 37.33L97.82 38.52L97.91 39.82L98.30 41.05L98.56 42.31L98.38 43.63L98.34 44.92L98.36 46.19L98.34 47.47L98.53 48.73Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;transform:translate(-50%,calc(var(--set,0)*100svh));pointer-events:none}
+.hsorot .stage.is-alt{--studio:#e5e1ea}
+.hsorot .dusk{position:absolute;inset:0;z-index:1;opacity:0;visibility:hidden;pointer-events:none;background:radial-gradient(80% 70% at 50% 35%,rgba(58,42,82,.34),rgba(28,20,40,.74))}
 .hsorot .kana{cursor:default;user-select:none;-webkit-tap-highlight-color:transparent;position:absolute;left:clamp(16px,3vw,40px);top:50%;transform:translateY(-50%);writing-mode:vertical-rl;font:700 clamp(14px,1.3vw,18px)/1 'Hiragino Kaku Gothic ProN','Yu Gothic','Noto Sans JP','Noto Sans CJK JP',sans-serif;letter-spacing:.35em;color:var(--ink);z-index:7;opacity:.75;margin:0;transition:color .4s}
 .hsorot .stage.is-dark .kana{color:#efece5}
-.hsorot .name{position:absolute;left:0;right:0;top:clamp(96px,20vh,230px);z-index:2;margin:0;text-align:center;font-family:var(--head);font-weight:800;color:#f6f5f1;line-height:.86;letter-spacing:-.06em;font-size:min(16vw,26svh);text-shadow:0 .018em 0 rgba(40,38,52,.14);pointer-events:none}
+.hsorot .name{position:absolute;left:0;right:0;top:clamp(90px,17vh,200px);z-index:2;margin:0;text-align:center;font-family:var(--head);font-weight:800;color:var(--ink);line-height:.86;letter-spacing:-.06em;font-size:min(19vw,31svh);pointer-events:none}
 .hsorot .name .ln{display:block}
 /* outline baris 2 di depan potret (kedalaman: huruf → tubuh → garis huruf). Disembunyikan di HP. */
-.hsorot .name.front{z-index:5;color:transparent;-webkit-text-stroke:1.5px rgba(246,245,241,.75);text-shadow:none}
+/* garis lewat filter SVG (#hs-line), bukan -webkit-text-stroke: stroke ikut menggambar kontur yang bertumpuk di dalam huruf */
+/* warna hanya di huruf yang sudah dipecah skrip: tanpa JS lapisan ini bening, bukan krem polos yang menutupi judul */
+.hsorot .name.front{z-index:5;color:transparent}
+.hsorot .name.front .ch i{color:var(--paper);filter:url(#hs-line)}
 .hsorot .name.front .ln[data-l="1"]{visibility:hidden}
 .hsorot .name .ch{display:inline-block;vertical-align:top;padding:0 .02em .14em;margin:0 -.02em -.14em}
 .hsorot .name .ch.sp{width:.22em}
@@ -30,31 +48,57 @@
 .hsorot .fig canvas.morph{position:absolute;inset:0;width:100%;height:100%;visibility:hidden}
 .hsorot .fig.cut canvas.morph{visibility:visible}
 .hsorot .fig.cut .float{visibility:hidden}
-.hsorot .ring{position:absolute;left:0;top:0;width:calc(var(--r,0px)*2);height:calc(var(--r,0px)*2);border-radius:50%;transform:translate(calc(var(--px,0px) - 50%),calc(var(--py,0px) - 50%));box-shadow:0 0 0 1px rgba(255,255,255,.35),0 0 60px 10px rgba(217,72,15,.18);pointer-events:none;z-index:8;opacity:0;transition:opacity .25s}
+.hsorot .ring{position:absolute;left:0;top:0;width:calc(var(--r,0px)*2);height:calc(var(--r,0px)*2);border-radius:50%;transform:translate(calc(var(--px,0px) - 50%),calc(var(--py,0px) - 50%));box-shadow:0 0 0 1px rgba(14,14,16,.22),0 0 60px 10px rgba(217,72,15,.18);pointer-events:none;z-index:8;opacity:0;transition:opacity .25s}
 .hsorot .stage.is-spot .ring{opacity:1}
 .hsorot canvas.dust{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
-.hsorot .quote{position:absolute;z-index:9;left:clamp(16px,3vw,40px);bottom:clamp(120px,16svh,180px);max-width:min(34ch,30vw);margin:0;padding-left:16px;border-left:3px solid var(--or);opacity:0;transform:translateY(10px);transition:opacity .35s,transform .45s cubic-bezier(.16,1,.3,1),color .4s;pointer-events:none}
+.hsorot .quote{position:absolute;z-index:9;left:clamp(16px,3vw,40px);bottom:clamp(32px,6svh,80px);max-width:min(30ch,24vw);margin:0;padding-left:16px;border-left:3px solid var(--or);opacity:0;transform:translateY(10px);transition:opacity .35s,transform .45s cubic-bezier(.16,1,.3,1),color .4s;pointer-events:none}
 .hsorot .stage.is-spot .quote,.hsorot .stage.is-q .quote{opacity:1;transform:none}
 .hsorot .stage.is-dark .quote{color:#efece5}
 .hsorot .stage.is-dark .quote cite{color:#c9c4d6}
 .hsorot .quote q{display:block;font:700 clamp(17px,1.5vw,22px)/1.3 var(--head);letter-spacing:-.02em;quotes:"“" "”"}
-.hsorot .quote cite{display:block;margin-top:8px;font:500 12px/1.3 var(--mono);font-style:normal;letter-spacing:.06em;color:#3b3a44}
-.hsorot .foot{position:absolute;right:clamp(16px,3vw,40px);bottom:clamp(22px,4svh,44px);z-index:9;pointer-events:none;text-align:right}
+.hsorot .quote cite{display:block;margin-top:8px;font:500 12px/1.3 var(--mono);font-style:normal;letter-spacing:.06em;color:var(--ink)}
+.hsorot .foot{position:absolute;right:clamp(16px,3vw,40px);bottom:clamp(32px,6svh,80px);z-index:9;pointer-events:none;text-align:right}
 .hsorot .who{margin:0}
-.hsorot .who b{display:block;font:800 clamp(24px,2.3vw,34px)/1.1 var(--head);letter-spacing:-.035em;color:var(--ink);text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.hsorot .who b{display:block;font:800 clamp(24px,2.3vw,34px)/1.1 var(--head);letter-spacing:-.035em;color:var(--ink)}
 .hsorot .who span{display:block;margin-top:6px;color:var(--ink);font-weight:500;font-size:clamp(16px,1.35vw,19px);line-height:1.35}
-/* penanda tinta di belakang oranye terang: kontras ±7,4:1 (oranye polos di abu studio hanya ±1,9:1) */
+/* penanda tinta di belakang oranye terang: kontras ±7,4:1 (oranye polos di krem hanya ±2,2:1) */
 .hsorot .who em{font-style:normal;font-weight:800;color:#ff7a2e;background:var(--ink);padding:.06em .4em .1em;margin-left:.1em;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone;white-space:nowrap}
 .hsorot .intro{animation:hs-fade .8s 1.1s ease-out backwards}
 @keyframes hs-fade{from{opacity:0}}
+/* layar lebar tapi tegak (tablet): sosok sampai ke sudut kanan, jadi teks diberi alas seperti di HP */
+@media (min-width:761px) and (max-aspect-ratio:5/4){
+.hsorot .foot{left:0;right:0;bottom:0;padding:64px clamp(16px,3vw,40px) 20px;background:linear-gradient(transparent,rgba(239,236,229,.96) 45%)}
+}
+/* layar tegak (HP, tablet): matahari terbit dari bawah di belakang bahu; kisi 2 kolom, garis datar di 40% dan 80% */
+@media (max-aspect-ratio:5/4){
+.hsorot .stage{background-size:100% 12px,100% 6px,auto,auto,50% 40%,50% 40%,50% 20%,auto;
+ background-image:
+  repeating-linear-gradient(90deg,rgba(14,14,16,.4) 0 1px,transparent 1px 40px),
+  repeating-linear-gradient(90deg,rgba(14,14,16,.28) 0 1px,transparent 1px 8px),
+  repeating-linear-gradient(90deg,transparent 0 calc(50% - 1px),var(--line) 0 50%),
+  repeating-linear-gradient(180deg,transparent 0 calc(40% - 1px),var(--line) 0 40%),
+  repeating-linear-gradient(118deg,var(--hatch) 0 16px,transparent 0 34px),
+  repeating-linear-gradient(135deg,var(--hatch) 0 3px,transparent 0 8px),
+  repeating-linear-gradient(62deg,var(--hatch) 0 16px,transparent 0 34px),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+ background-position:0 0,0 0,0 0,0 0,0 0,100% 66.666%,0 100%,0 0}
+.hsorot .stage::before{top:auto;bottom:-6svh;width:min(140vw,76svh)}
+}
+/* tablet tegak: judul di atas kepala seperti di HP, tanpa outline (kalau tidak, garis huruf melintang di wajah) */
+@media (min-width:761px) and (max-aspect-ratio:1/1){
+.hsorot .name{top:9svh}
+.hsorot .name.front{display:none}
+.hsorot .fig{height:68svh}
+}
 @media (max-width:760px){/* HP: layar terlalu sempit untuk celah kepala → kedua baris utuh di atas kepala, sosok di bawahnya */
 .hsorot .name{top:11svh;font-size:min(19vw,19svh)}
 .hsorot .name.front{display:none}
 .hsorot .fig{height:74svh}
-.hsorot .kana{top:auto;bottom:calc(140px + env(safe-area-inset-bottom));transform:none;font-size:13px}
-.hsorot .foot{left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(172,173,183,.94) 45%);padding:48px 16px max(20px,env(safe-area-inset-bottom))}
+/* katakana tepat di bawah judul, di samping kepala (judul: top 11svh + 2 baris × .86em) */
+.hsorot .kana{top:calc(11svh + 1.72 * min(19vw,19svh) + 24px);transform:none;font-size:13px}
+.hsorot .foot{left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(239,236,229,.96) 45%);padding:48px 16px max(18px,env(safe-area-inset-bottom))}
 .hsorot .who b{font-size:24px}
-.hsorot .quote{max-width:none;right:16px;bottom:calc(100px + env(safe-area-inset-bottom));background:rgba(239,236,229,.92);padding:12px 14px 12px 16px}
+.hsorot .quote{max-width:none;right:16px;bottom:calc(98px + env(safe-area-inset-bottom));background:rgba(239,236,229,.92);padding:12px 14px 12px 16px}
 .hsorot .stage.is-dark .quote{background:rgba(28,20,40,.82)}
 .hsorot .quote q{font-size:17px}
 

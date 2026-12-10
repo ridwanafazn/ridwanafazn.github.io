@@ -8,13 +8,13 @@ web
 
 ## Users
 
-- **Utama: recruiter teknis yang scan ±30 detik.** Mereka mencari kandidat **Backend + AI Engineer**: software engineer yang kuat di backend/sistem dan AI terapan (RAG, ML, sistem rekomendasi). Mereka datang dari tautan CV/LinkedIn/lamaran, sering belum kenal Ridwan, dan memutuskan cepat apakah layak lanjut.
+- **Utama: recruiter teknis yang scan ±30 detik.** Mereka mencari **Software Engineer** (arah diubah 2026-12-10): terbuka untuk peran backend, fullstack, atau AI engineer, dengan bukti kuat di backend/sistem dan AI terapan (RAG, ML, sistem rekomendasi). Mereka datang dari tautan CV/LinkedIn/lamaran, sering belum kenal Ridwan, dan memutuskan cepat apakah layak lanjut.
 - Pendukung: hiring manager/engineer yang membuka case study untuk memeriksa kedalaman teknis; klien freelance (sekunder, tidak menyetir keputusan desain).
 - Ridwan sendiri sebagai satu-satunya admin (admin panel bukan bagian dari pengalaman publik).
 
 ## Product Purpose
 
-Portfolio pribadi Ridwan Ahmad Fauzan. Dalam 30 detik recruiter harus menangkap: (1) ini Backend + AI Engineer, (2) ada bukti nyata berupa project yang sudah dibangun, (3) cara menghubungi atau langkah berikutnya jelas.
+Portfolio pribadi Ridwan Ahmad Fauzan. Dalam 30 detik recruiter harus menangkap: (1) ini Software Engineer (backend / fullstack / AI), (2) ada bukti nyata berupa project yang sudah dibangun, (3) cara menghubungi atau langkah berikutnya jelas.
 
 Sukses = recruiter melakukan salah satu: **email langsung**, **unduh CV (PDF)**, **buka LinkedIn**, atau **masuk ke case study** project unggulan.
 
@@ -35,12 +35,13 @@ Situs ini sendiri adalah bukti backend: Astro SSR di Cloudflare Workers dengan e
 - Anggaran performa yang sudah dicapai dan harus dijaga: Lighthouse perf 0.99, a11y/BP/SEO 100, LCP 2.2s, CLS 0; target JS publik < 60 KB di luar efek berat. Island interaktif hanya di-load sesuai media query; mobile tidak mengunduh runtime yang tidak dipakai.
 - Konten harus tetap terlihat tanpa JS dan dengan `prefers-reduced-motion`.
 - Case study ditulis sebagai teks `##` di admin (Masalah/Keputusan/Hasil); tidak ada block editor.
-- **Belum diputuskan:** apakah easter egg Rengoku + SFX dipertahankan di arah baru; ketersediaan file CV (field `cvUrl` di profil, tombol Resume di navbar).
+- CV: field `cvUrl` di profil, dipakai tombol Resume di navbar. Hero sengaja tanpa tautan (keputusan pemilik 2026-12-10).
+- **Belum diputuskan:** apakah easter egg Rengoku + SFX dipertahankan di arah baru.
 
 ## Brand Commitments
 
 - Nama tampil: Ridwan (`ridwanafazn`), domain https://ridwanafazn.my.id.
-- Tagline “Keep it simple, make it scale.” dan label “AI Application Engineer” sudah dipakai di hero.
+- Tagline “Keep it simple, make it scale.” dan baris peran “AI · Backend · Fullstack” dipakai di hero.
 - Foto cutout `public/images/ridwan-cutout*.webp` adalah aset identitas utama.
 - Kontak: email `mailto:` di homepage, LinkedIn `https://www.linkedin.com/in/ridwanafazn/`, GitHub, Instagram (footer).
 
@@ -54,7 +55,7 @@ Situs ini sendiri adalah bukti backend: Astro SSR di Cloudflare Workers dengan e
 
 ## Product Principles
 
-1. **30 detik pertama milik bukti backend + AI.** Setiap elemen di landing harus menjawab “bisa apa dan buktinya mana”, bukan sekadar daftar tool.
+1. **30 detik pertama milik bukti engineering (backend dan AI paling kuat).** Setiap elemen di landing harus menjawab “bisa apa dan buktinya mana”, bukan sekadar daftar tool.
 2. **Karya ditampilkan besar.** Screenshot dan hasil project adalah bukti; jangan diperkecil jadi ikon.
 3. **Karakter tanpa mengorbankan kecepatan.** Situs cepat dan aksesibel adalah bagian dari klaim backend; efek tidak boleh merusak anggaran performa.
 4. **Setiap pengunjung dapat momen yang sama.** Momen khas harus terasa juga di HP dan tanpa hover.

@@ -17,7 +17,7 @@ interface Props {
 
 const {
   title = 'Software Engineer',
-  role = 'AI Application Engineer',
+  role = 'AI · Backend · Fullstack',
   tagline = 'Keep it simple, make it scale.',
 } = Astro.props;
 
@@ -31,6 +31,7 @@ const taglineTail = tailParts.join(',').trim();
 <section class="hsorot" id="hero" aria-label="Perkenalan">
 <div class="track" id="hs-track">
  <div class="stage" id="hs-stage">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="hs-line" x="-20%" y="-30%" width="140%" height="160%"><feMorphology in="SourceAlpha" operator="erode" radius="1.5" result="e"/><feComposite in="SourceGraphic" in2="e" operator="out"/></filter></svg>
   <div class="dusk" id="hs-dusk" aria-hidden="true"></div>
   <p class="kana" aria-hidden="true"><span id="hs-kana">リドワン・アファズン</span></p>
   <h1 class="name" id="hs-name" aria-label={title}><span class="ln" data-l="1">{titleA}</span><span class="ln" data-l="2">{titleB}</span></h1>
@@ -44,7 +45,7 @@ const taglineTail = tailParts.join(',').trim();
   </div>
   <div class="ring" id="hs-ring"></div>
   <canvas class="dust" id="hs-dust" aria-hidden="true"></canvas>
-  <blockquote class="quote" id="hs-quote" aria-live="polite"><q id="hs-quoteTxt"></q><cite>Chrollo Lucilfer · Hunter × Hunter</cite></blockquote>
+  <blockquote class="quote" id="hs-quote" aria-live="polite"><q id="hs-quoteTxt"></q><cite>Chrollo Lucilfer · HxH</cite></blockquote>
   <div class="foot intro" id="hs-foot">
    <p class="who"><b>{role}</b><span>{taglineLead}{taglineTail && <>, <em>{taglineTail}</em></>}</span></p>
   </div>
@@ -225,7 +226,7 @@ addEventListener('keydown',e=>{if(e.defaultPrevented||e.altKey||e.ctrlKey||e.met
 addEventListener('scroll',()=>{const y=scrollY;if(!rideDir&&!raf&&performance.now()-userAt<1200&&performance.now()-rideEnd>450){const L=landTop();if(L!=null&&y>2&&y<L-2&&y!==lastY)ride(y>lastY?1:-1)}lastY=y},{passive:true});
 
 const mob=()=>innerWidth<760;
-let figR=null,inQ=false,pAlast=-1,figT='',darkL=-1,running=false,visible=true;
+let figR=null,inQ=false,setL=0,pAlast=-1,figT='',darkL=-1,running=false,visible=true;
 
 const frame=now=>{
  if(!visible||reduce){running=false;return}
@@ -250,6 +251,8 @@ const frame=now=>{
   if(fr&&pM>prevM)emit(fr,F.orderM,F.fieldM,alphaA,prevM*(1+2*SOFT)-SOFT,pM*(1+2*SOFT)-SOFT,0);
   if(fr&&pD>prevD)emit(fr,F.orderD,F.fieldD,alphaB,prevD*(1+2*SOFT)-SOFT,pD*(1+2*SOFT)-SOFT,1)}
  prevM=pM;prevD=pD;
+ // matahari terbenam selagi Chrollo terbakar, supaya lingkaran tidak tertinggal kosong di akhir hero
+ if(pD!==setL){setL=pD;stage.style.setProperty('--set',pD.toFixed(3))}
  // suasana: senja ungu saat Chrollo, kana ikut berganti
  const darkness=pM*(1-pD*.6);
  if(Math.abs(darkness-darkL)>.002){darkL=darkness;dusk.style.opacity=darkness.toFixed(3);dusk.style.visibility=darkness>.001?'visible':'';stage.classList.toggle('is-dark',darkness>.55)}
