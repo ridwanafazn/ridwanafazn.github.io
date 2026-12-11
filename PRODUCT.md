@@ -44,6 +44,7 @@ Situs ini sendiri adalah bukti backend: Astro SSR di Cloudflare Workers dengan e
 - Tagline “Keep it simple, make it scale.” dan baris peran “AI · Backend · Fullstack” dipakai di hero.
 - Foto cutout `public/images/ridwan-cutout*.webp` adalah aset identitas utama.
 - Kontak: email `mailto:` di homepage, LinkedIn `https://www.linkedin.com/in/ridwanafazn/`, GitHub, Instagram (footer).
+- Dukungan: “Traktir kopi” → `https://saweria.co/seihitsuyu`, di footer (terpisah dari tautan sosial) dan sebagai tombol melayang di luar hero.
 
 ## Evidence on Hand
 
