@@ -45,35 +45,4 @@ const kopi = 'font-semibold !border-signal text-on-background hover:!border-on-b
     </div>
 
   </div>
-
-  {/* Tombol melayang: muncul hanya saat hero (#hero) dan footer tidak terlihat.
-      Ada di dalam <footer> supaya ikut `inert` saat menu/lightbox terbuka. */}
-  <a
-    data-kopi-float
-    href={saweria}
-    target="_blank"
-    rel="noopener noreferrer"
-    class={`${box} ${kopi} fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] min-h-[44px] bg-background shadow-md invisible translate-y-2 opacity-0 transition-[opacity,translate,visibility,border-color] duration-200 motion-reduce:transition-none data-[show]:visible data-[show]:translate-y-0 data-[show]:opacity-100`}
-  >
-    <Icon name="coffee" class="h-4 w-4 text-signal" />
-    Traktir kopi
-  </a>
 </footer>
-
-<script>
-  const float = document.querySelector('[data-kopi-float]');
-  const blockers = [document.getElementById('hero'), float?.closest('footer')].filter((el) => !!el);
-  const onScreen = new Set<Element>();
-  // -1px: posisi snap "hero baru habis" (tepi hero menempel tepi atas) tidak dihitung terlihat.
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const { target, isIntersecting } of entries) {
-        if (isIntersecting) onScreen.add(target);
-        else onScreen.delete(target);
-      }
-      float?.toggleAttribute('data-show', onScreen.size === 0);
-    },
-    { rootMargin: '-1px 0px 0px 0px' },
-  );
-  blockers.forEach((el) => observer.observe(el));
-</script>
