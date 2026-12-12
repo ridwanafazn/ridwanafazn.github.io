@@ -96,7 +96,8 @@ Isi tetap sama (teks, urutan, data). Yang berubah hanya tata letak dan motion.
 
 ## 0.6 Tab kategori di /projects — 2026-12-12
 
-- Tab **All · Professional · Client · Exploration** (label + jumlah), di atas baris "Arsip". Gaya: mono kapital 12px, kotak bergaris; aktif = bidang tinta. Turun baris (wrap) di ponsel.
+- Tab **All · Professional · Client · Exploration · College** (label + jumlah), satu baris dengan jumlah proyek di kanan; label "Arsip" dihapus. Gaya: mono kapital 12px, kotak bergaris; aktif = bidang tinta. Ponsel: grid rata kiri-kanan, 3 tombol di baris atas dan 2 di bawah, jumlah proyek di bawahnya; di bawah 340px angka dalam tombol disembunyikan.
+- Pagination 10 per halaman (← 1 2 →) untuk semua tab; nomor urut berlanjut antar halaman; `?halaman=2`. Tersembunyi kalau hanya satu halaman.
 - Filter di browser (`src/scripts/category-tabs.ts`); nomor urut dan jumlah proyek dihitung ulang per tab; `?kategori=client` bisa dibagikan. Tanpa JS tab tersembunyi dan semua project tampil. Kategori tanpa project tidak punya tab.
 
 ---

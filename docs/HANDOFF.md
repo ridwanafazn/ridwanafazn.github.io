@@ -207,8 +207,9 @@ src/
 
 ### Kategori project — SELESAI, LIVE (deploy `2cf85877`, migrasi 0002, 2026-12-12)
 
-- Kolom `portfolios.category` (`professional` | `client` | `exploration`), terpisah dari `status`. Daftar dan label di `db/schema/enums.ts`. Admin: dropdown di form tambah/edit, label di daftar project. Publik: tab di `/projects`.
+- Kolom `portfolios.category` (`professional` | `client` | `exploration` | `college`), terpisah dari `status`. Daftar dan label di `db/schema/enums.ts`. Admin: dropdown di form tambah/edit, label di daftar project. Publik: tab di `/projects`.
 - Migrasi `db/migrations/0002_mighty_nighthawk.sql` menambah kolom **dan** mengisi 4 professional + 3 client per slug; sisanya exploration.
+- **Revisi (2026-12-12):** kategori `college` (Jymz, Bakerman, Khatsphere, Nourishify) lewat migrasi data `0003_college_category.sql`, sudah di produksi; sekarang 4 professional, 3 client, 7 exploration, 4 college. `/projects` memakai pagination 10 per halaman.
 - Migrasi 0002 sudah dijalankan di database produksi sebelum deploy (urutan ini wajib).
 - Diuji di cabang Neon sementara (sudah dihapus): tab desktop + ponsel 375px (tab wrap di ponsel dicek ulang setelah migrasi), ubah kategori di admin, duplikat, nilai tak dikenal ditolak (400).
 

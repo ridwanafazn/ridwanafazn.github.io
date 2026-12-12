@@ -30,28 +30,31 @@ const tabs = [
     description="Sistem dan aplikasi yang sudah saya bangun: LMS dan sistem tiket yang dipakai pengguna nyata, ledger double-entry, RAG, sampai GIS. Status tiap proyek (produksi, beta, atau demo) dijelaskan di halamannya."
   />
 
-  {/* Tersembunyi sampai JS jalan: tanpa JS semua project tetap tampil. */}
-  <div id="category-tabs" role="group" aria-label="Filter kategori" hidden class="mb-6 flex flex-wrap gap-2 land-intro-fade" style="--intro-delay: 0.4s">
-    {tabs.map((tab) => (
-      <button
-        type="button"
-        data-filter={tab.value}
-        aria-pressed={tab.value === '' ? 'true' : 'false'}
-        class="shrink-0 cursor-pointer border border-outline px-3 py-2 font-mono text-[12px] uppercase tracking-[0.08em] text-on-surface-variant transition-colors hover:border-on-background hover:text-on-background focus-visible:outline-2 focus-visible:outline-accent aria-pressed:border-on-background aria-pressed:bg-on-background aria-pressed:text-background"
-      >
-        {tab.label} <span class="tabular-nums opacity-70">{tab.count}</span>
-      </button>
-    ))}
-  </div>
-
-  <div class="flex items-baseline justify-between border-b border-on-background pb-3 land-intro-fade" style="--intro-delay: 0.42s">
-    <span class="font-mono text-[12px] uppercase tracking-[0.12em] text-on-surface-variant">Arsip</span>
-    <span id="project-count" aria-live="polite" class="font-mono text-[12px] tabular-nums text-on-surface-variant">
+  {/* Tab tersembunyi sampai JS jalan: tanpa JS semua project tetap tampil. */}
+  <div id="project-filter" class="flex scroll-mt-28 flex-col gap-3 border-b border-on-background pb-3 md:flex-row md:items-center land-intro-fade" style="--intro-delay: 0.42s">
+    {/* Ponsel: 3 tombol di baris atas, sisanya membagi rata baris bawah. */}
+    <div id="category-tabs" role="group" aria-label="Filter kategori" hidden class="grid grid-cols-6 gap-2 md:flex md:flex-wrap">
+      {tabs.map((tab, i) => (
+        <button
+          type="button"
+          data-filter={tab.value}
+          aria-pressed={tab.value === '' ? 'true' : 'false'}
+          class:list={[
+            'cursor-pointer whitespace-nowrap border border-outline px-1 py-2 font-mono text-[clamp(10px,3vw,12px)] uppercase text-on-surface-variant transition-colors hover:border-on-background hover:text-on-background focus-visible:outline-2 focus-visible:outline-accent aria-pressed:border-on-background aria-pressed:bg-on-background aria-pressed:text-background md:px-3 md:text-[12px] md:tracking-[0.08em]',
+            i < 3 ? 'col-span-2' : tabs.length === 4 ? 'col-span-6' : 'col-span-3',
+          ]}
+        >
+          {tab.label} <span class="tabular-nums opacity-70 max-[340px]:hidden">{tab.count}</span>
+        </button>
+      ))}
+    </div>
+    <span id="project-count" aria-live="polite" class="self-end font-mono text-[12px] tabular-nums text-on-surface-variant md:ml-auto md:self-center">
       {allProjects.length} proyek
     </span>
   </div>
 
   <ProjectLedger projects={allProjects} variant="archive" />
+  <nav id="pager" aria-label="Halaman daftar proyek" hidden class="mt-8 flex flex-wrap items-center justify-center gap-2"></nav>
   {allProjects.length === 0 && (
     <p class="border-b border-outline py-10 text-[14px] text-on-surface-variant">
       Belum ada proyek yang dipublikasikan. Kembali lagi nanti.

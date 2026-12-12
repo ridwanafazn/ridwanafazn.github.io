@@ -1,3 +1,5 @@
+import type { PortfolioCategory } from '../../db/schema/enums';
+
 export interface Education {
   institution: string;
   degree: string;
@@ -67,7 +69,7 @@ export interface Project {
   techStack: string[];
   highlights: string[];
   isTopProject: boolean;
-  category: 'professional' | 'client' | 'exploration';
+  category: PortfolioCategory;
   status?: string;
   coverImage?: string;
   /** Gambar kecil untuk hover preview di ledger (w_480). */

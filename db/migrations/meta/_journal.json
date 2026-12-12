@@ -22,6 +22,13 @@
       "when": 1797073553683,
       "tag": "0002_mighty_nighthawk",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797074816430,
+      "tag": "0003_college_category",
+      "breakpoints": true
     }
   ]
 }

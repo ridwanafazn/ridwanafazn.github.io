@@ -14,11 +14,12 @@ export const UserRole = ['admin', 'editor'] as const;
 export type UserRole = typeof UserRole[number];
 
 /** Untuk siapa project dibuat. Urutan array = urutan tab di /projects. */
-export const PortfolioCategory = ['professional', 'client', 'exploration'] as const;
+export const PortfolioCategory = ['professional', 'client', 'exploration', 'college'] as const;
 export type PortfolioCategory = typeof PortfolioCategory[number];
 
 export const CategoryLabel: Record<PortfolioCategory, string> = {
   professional: 'Professional',
   client: 'Client',
   exploration: 'Exploration',
+  college: 'College',
 };
