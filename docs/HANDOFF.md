@@ -1,5 +1,5 @@
 # HANDOFF — Current State Snapshot
-> **Terakhir diperbarui:** 2026-12-11
+> **Terakhir diperbarui:** 2026-12-12
 > **Tujuan:** agar sesi/agent baru bisa lanjut tanpa menggali ulang.
 > **Jangan taruh secret di file ini.** Semua kredensial ada di `.env.local` (gitignored) / Cloudflare secrets.
 
@@ -22,7 +22,7 @@ Portfolio pribadi (`portofx-v2`) sudah **migrasi total dari Sanity ke Neon Postg
 | **Live (canonical)** | https://ridwanafazn.my.id |
 | **Fallback** | https://portofx-v2.ridwanafzn.workers.dev |
 | **Worker name** | `portofx-v2` |
-| **Versi produksi** | `52d5283b-1823-4bdf-ac88-4b276f9e3ec9` (2026-12-11, tombol melayang Saweria dihapus, tautan footer tetap; commit `b1bafe0`; rollback `8400b41b-c131-496f-aa54-f810f559c729`); sebelumnya `8400b41b-c131-496f-aa54-f810f559c729` (2026-12-11, tautan + tombol melayang “Traktir kopi” Saweria, footer ponsel 1-2-2; commit `5d84ef2`; rollback `8ea6f1bb-3798-49c8-992a-db363484c604`, hero Sorot); sebelumnya `0d72a706-fc54-4deb-b103-211a3d032d42` (2026-12-06, Admin UX Fase 1–3; rollback `8dd55c4c-f144-41dd-94a5-985114430203`); sebelumnya `8dd55c4c-f144-41dd-94a5-985114430203` (2026-12-06, sinkron konten CV + footer berkotak + footer ponsel kompak; rollback `b948a029-c799-424e-b873-12d610285afb`, lalu `429e22ba-c539-41ac-a087-32688c04575f`, branch `feat/landing-motion`; versi sebelumnya untuk rollback: `15338db6-e0dc-47f5-af84-0e2756e9a94b`) — 100% traffic; **sumber kebenaran** `wrangler deployments status`. Deploy manual `pnpm build` → `wrangler deploy`; CI masih build/typecheck sampai secret `CLOUDFLARE_API_TOKEN` di-set. |
+| **Versi produksi** | `2cf85877-2c2c-44f6-9e70-67548dd99bb6` (2026-12-12, kategori project + tab di `/projects`; commit `e910936`; rollback `52d5283b-1823-4bdf-ac88-4b276f9e3ec9`); sebelumnya `52d5283b-1823-4bdf-ac88-4b276f9e3ec9` (2026-12-11, tombol melayang Saweria dihapus, tautan footer tetap; commit `b1bafe0`; rollback `8400b41b-c131-496f-aa54-f810f559c729`); sebelumnya `8400b41b-c131-496f-aa54-f810f559c729` (2026-12-11, tautan + tombol melayang “Traktir kopi” Saweria, footer ponsel 1-2-2; commit `5d84ef2`; rollback `8ea6f1bb-3798-49c8-992a-db363484c604`, hero Sorot); sebelumnya `0d72a706-fc54-4deb-b103-211a3d032d42` (2026-12-06, Admin UX Fase 1–3; rollback `8dd55c4c-f144-41dd-94a5-985114430203`); sebelumnya `8dd55c4c-f144-41dd-94a5-985114430203` (2026-12-06, sinkron konten CV + footer berkotak + footer ponsel kompak; rollback `b948a029-c799-424e-b873-12d610285afb`, lalu `429e22ba-c539-41ac-a087-32688c04575f`, branch `feat/landing-motion`; versi sebelumnya untuk rollback: `15338db6-e0dc-47f5-af84-0e2756e9a94b`) — 100% traffic; **sumber kebenaran** `wrangler deployments status`. Deploy manual `pnpm build` → `wrangler deploy`; CI masih build/typecheck sampai secret `CLOUDFLARE_API_TOKEN` di-set. |
 | **Akun Cloudflare** | `491877dfe9bd12e5bce536e6da18da15` (ridwanafzn@gmail.com) |
 | **KV SESSION** | `0caf957ffab8428687ada2d8bef1e809` |
 | **Custom domain** | `ridwanafazn.my.id` + `www` (Workers Custom Domain, sertifikat aktif) |
@@ -205,7 +205,7 @@ src/
 39. **`astro:env` server `access: 'public'` di-inline saat build.** Nilai dari `.env.local` ikut masuk ke bundle produksi, jadi jangan dipakai untuk konfigurasi yang berbeda per environment (URL, trusted origins). Gunakan `access: 'secret'` agar dibaca dari Worker env saat runtime. Ini penyebab bug “Invalid origin” 2026-11-16.
 40. **Simpan project di admin dulu merusak galeri (diperbaiki dan di-deploy 2026-12-05).** Form edit menyusun `gallery` dari urutan checkbox picker (urut upload), membuang `caption`/`alt`, dan menghilangkan galeri/cover di luar 100 asset terbaru. Live diverifikasi: simpan tanpa menyentuh galeri tidak mengirim `gallery` (diuji dengan request yang dicegat di browser, tanpa menulis data). Aturan sekarang ada di `docs/AGENTS.md` gotcha 32.
 
-### Kategori project — SELESAI, migrasi 0002 sudah di produksi (2026-12-12)
+### Kategori project — SELESAI, LIVE (deploy `2cf85877`, migrasi 0002, 2026-12-12)
 
 - Kolom `portfolios.category` (`professional` | `client` | `exploration`), terpisah dari `status`. Daftar dan label di `db/schema/enums.ts`. Admin: dropdown di form tambah/edit, label di daftar project. Publik: tab di `/projects`.
 - Migrasi `db/migrations/0002_mighty_nighthawk.sql` menambah kolom **dan** mengisi 4 professional + 3 client per slug; sisanya exploration.
