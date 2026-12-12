@@ -5,8 +5,19 @@ import Layout from '../../layouts/Layout.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import ProjectLedger from '../../components/ProjectLedger.astro';
 import { getAllProjects } from '../../lib/content';
+import { CategoryLabel, PortfolioCategory } from '@db/schema/enums';
 
 const allProjects = await getAllProjects();
+
+// Tab hanya untuk kategori yang punya project.
+const tabs = [
+  { value: '', label: 'All', count: allProjects.length },
+  ...PortfolioCategory.map((value) => ({
+    value,
+    label: CategoryLabel[value],
+    count: allProjects.filter((p) => p.category === value).length,
+  })).filter((tab) => tab.count > 0),
+];
 ---
 
 <Layout
@@ -19,9 +30,23 @@ const allProjects = await getAllProjects();
     description="Sistem dan aplikasi yang sudah saya bangun: LMS dan sistem tiket yang dipakai pengguna nyata, ledger double-entry, RAG, sampai GIS. Status tiap proyek (produksi, beta, atau demo) dijelaskan di halamannya."
   />
 
+  {/* Tersembunyi sampai JS jalan: tanpa JS semua project tetap tampil. */}
+  <div id="category-tabs" role="group" aria-label="Filter kategori" hidden class="mb-6 flex flex-wrap gap-2 land-intro-fade" style="--intro-delay: 0.4s">
+    {tabs.map((tab) => (
+      <button
+        type="button"
+        data-filter={tab.value}
+        aria-pressed={tab.value === '' ? 'true' : 'false'}
+        class="shrink-0 cursor-pointer border border-outline px-3 py-2 font-mono text-[12px] uppercase tracking-[0.08em] text-on-surface-variant transition-colors hover:border-on-background hover:text-on-background focus-visible:outline-2 focus-visible:outline-accent aria-pressed:border-on-background aria-pressed:bg-on-background aria-pressed:text-background"
+      >
+        {tab.label} <span class="tabular-nums opacity-70">{tab.count}</span>
+      </button>
+    ))}
+  </div>
+
   <div class="flex items-baseline justify-between border-b border-on-background pb-3 land-intro-fade" style="--intro-delay: 0.42s">
     <span class="font-mono text-[12px] uppercase tracking-[0.12em] text-on-surface-variant">Arsip</span>
-    <span class="font-mono text-[12px] tabular-nums text-on-surface-variant">
+    <span id="project-count" aria-live="polite" class="font-mono text-[12px] tabular-nums text-on-surface-variant">
       {allProjects.length} proyek
     </span>
   </div>
@@ -33,3 +58,9 @@ const allProjects = await getAllProjects();
     </p>
   )}
 </Layout>
+
+<script>
+  import { initCategoryTabs } from '../../scripts/category-tabs';
+
+  initCategoryTabs();
+</script>

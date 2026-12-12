@@ -94,6 +94,13 @@ Isi tetap sama (teks, urutan, data). Yang berubah hanya tata letak dan motion.
 - **Heatmap GitHub:** satu tween `clip-path`, bukan ±370 tween per sel (long task setup ±280 ms di ponsel).
 - **Font:** preload hanya Bricolage + Public Sans; JetBrains Mono dimuat biasa lewat `@font-face` (tidak berebut bandwidth dengan foto hero/H1). File `instrument-serif-italic.woff2` yang tidak dipakai dihapus.
 
+## 0.6 Tab kategori di /projects — 2026-12-12
+
+- Tab **All · Professional · Client · Exploration** (label + jumlah), di atas baris "Arsip". Gaya: mono kapital 12px, kotak bergaris; aktif = bidang tinta. Turun baris (wrap) di ponsel.
+- Filter di browser (`src/scripts/category-tabs.ts`); nomor urut dan jumlah proyek dihitung ulang per tab; `?kategori=client` bisa dibagikan. Tanpa JS tab tersembunyi dan semua project tampil. Kategori tanpa project tidak punya tab.
+
+---
+
 ## 1. Design tokens (aktual)
 
 ```css

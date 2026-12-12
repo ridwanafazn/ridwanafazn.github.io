@@ -205,6 +205,13 @@ src/
 39. **`astro:env` server `access: 'public'` di-inline saat build.** Nilai dari `.env.local` ikut masuk ke bundle produksi, jadi jangan dipakai untuk konfigurasi yang berbeda per environment (URL, trusted origins). Gunakan `access: 'secret'` agar dibaca dari Worker env saat runtime. Ini penyebab bug “Invalid origin” 2026-11-16.
 40. **Simpan project di admin dulu merusak galeri (diperbaiki dan di-deploy 2026-12-05).** Form edit menyusun `gallery` dari urutan checkbox picker (urut upload), membuang `caption`/`alt`, dan menghilangkan galeri/cover di luar 100 asset terbaru. Live diverifikasi: simpan tanpa menyentuh galeri tidak mengirim `gallery` (diuji dengan request yang dicegat di browser, tanpa menulis data). Aturan sekarang ada di `docs/AGENTS.md` gotcha 32.
 
+### Kategori project — SELESAI, migrasi 0002 sudah di produksi (2026-12-12)
+
+- Kolom `portfolios.category` (`professional` | `client` | `exploration`), terpisah dari `status`. Daftar dan label di `db/schema/enums.ts`. Admin: dropdown di form tambah/edit, label di daftar project. Publik: tab di `/projects`.
+- Migrasi `db/migrations/0002_mighty_nighthawk.sql` menambah kolom **dan** mengisi 4 professional + 3 client per slug; sisanya exploration.
+- Migrasi 0002 sudah dijalankan di database produksi sebelum deploy (urutan ini wajib).
+- Diuji di cabang Neon sementara (sudah dihapus): tab desktop + ponsel 375px (tab wrap di ponsel dicek ulang setelah migrasi), ubah kategori di admin, duplikat, nilai tak dikenal ditolak (400).
+
 ### Hero Sorot di homepage — LIVE (2026-12-10, deploy `8ea6f1bb`; pertama `5be06ad3`)
 
 - **Homepage `/` memakai `HeroSorot`** (menggantikan HeroAbstract; komponen lama masih ada di repo untuk rollback cepat). Halaman sementara `/preview/hero` sudah dihapus.

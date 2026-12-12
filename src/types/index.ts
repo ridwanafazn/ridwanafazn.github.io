@@ -67,6 +67,7 @@ export interface Project {
   techStack: string[];
   highlights: string[];
   isTopProject: boolean;
+  category: 'professional' | 'client' | 'exploration';
   status?: string;
   coverImage?: string;
   /** Gambar kecil untuk hover preview di ledger (w_480). */

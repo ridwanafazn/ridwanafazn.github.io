@@ -10,6 +10,7 @@ import NarrativeEditor from '../../../components/admin/NarrativeEditor';
 import { CLOUDINARY_CLOUD_NAME } from 'astro:env/server';
 import { getAssetsByIds, getPortfolio, getTechSuggestions } from '../../../lib/queries';
 import type { MediaAsset } from '../../../lib/media-types';
+import { CategoryLabel, PortfolioCategory } from '@db/schema/enums';
 
 const id = Astro.params.id!;
 let row: Awaited<ReturnType<typeof getPortfolio>> = null;
@@ -140,6 +141,12 @@ try {
         <div class="space-y-5">
           <div class="border border-outline bg-surface p-5">
             <h3 class="mb-4 text-sm font-bold uppercase tracking-wider text-on-surface-variant">Publikasi</h3>
+            <label data-field="category" class="mb-4 flex flex-col gap-1.5">
+              <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Kategori</span>
+              <select name="category" class="border border-outline bg-background px-3 py-2.5 text-sm outline-none focus:border-accent aria-[invalid=true]:border-error">
+                {PortfolioCategory.map((c) => <option value={c} selected={c === row.category}>{CategoryLabel[c]}</option>)}
+              </select>
+            </label>
             <label class="flex items-center gap-2">
               <input type="checkbox" name="isTopProject" checked={row.isTopProject} class="h-4 w-4 accent-[var(--color-accent)]" />
               <span class="text-sm text-on-surface-variant">Featured di halaman utama</span>
@@ -218,6 +225,7 @@ try {
         // dikirim dari sini: urutan hanya diubah lewat daftar project.
         slug: slugInput.readOnly ? undefined : fd.get('slug'),
         role: fd.get('role'),
+        category: fd.get('category'),
         description: fd.get('description'),
         longDescription: fd.get('longDescription') || null,
         techStack,

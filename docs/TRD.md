@@ -228,6 +228,7 @@ export const portfolios = pgTable('portfolios', {
   }[]>().default([]),
   isTopProject: boolean('is_top_project').default(false).notNull(),
   status: statusEnum('status').default('draft').notNull(),
+  category: varchar('category', { length: 20 }).$type<PortfolioCategory>().default('exploration').notNull(), // migrasi 0002
   publishedAt: timestamp('published_at', { withTimezone: true }),
   seo: jsonb('seo').$type<{
     title?: string;
@@ -471,6 +472,7 @@ export const portfolioCreateSchema = z.object({
   })).default([]),
   isTopProject: z.boolean().default(false),
   status: z.enum(['draft', 'published', 'archived']).default('draft'),
+  category: z.enum(PortfolioCategory).default('exploration'),
   order: z.number().int().default(0),
   seo: z.object({
     title: z.string().max(60).optional(),

@@ -1,5 +1,6 @@
 // src/lib/validation/portfolio.ts
 import { z } from 'zod';
+import { PortfolioCategory } from '../../../db/schema/enums';
 
 export const portfolioBlockSchemas = {
   hero: z.object({
@@ -95,6 +96,7 @@ export const portfolioCreateSchema = z.object({
   })).default([]),
   isTopProject: z.boolean().default(false),
   status: z.enum(['draft', 'published', 'archived']).default('draft'),
+  category: z.enum(PortfolioCategory).default('exploration'),
   order: z.number().int().default(0),
   seo: z.object({
     title: z.string().max(60).optional(),

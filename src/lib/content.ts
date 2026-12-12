@@ -96,6 +96,7 @@ function toProject(
     techStack: row.techStack ?? [],
     highlights: row.highlights ?? [],
     isTopProject: row.isTopProject,
+    category: row.category,
     coverImage: coverPublicId ? cdn(coverPublicId, 1600) : undefined,
     previewImage: sharePublicId ? cdn(sharePublicId, 480) : undefined,
     thumbImage: sharePublicId ? thumb(sharePublicId) : undefined,

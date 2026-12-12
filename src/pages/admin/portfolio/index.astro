@@ -5,6 +5,7 @@ export const prerender = false;
 import AdminLayout from '../../../layouts/AdminLayout.astro';
 import { listPortfolios, getAssetUrlMap } from '../../../lib/queries';
 import { getTransformUrl } from '../../../lib/cloudinary';
+import { CategoryLabel } from '@db/schema/enums';
 
 const statusFilter = Astro.url.searchParams.get('status') ?? undefined;
 const canReorder = !statusFilter;
@@ -40,7 +41,7 @@ const moveBtn =
 // Teks yang dicari kolom cari (huruf kecil); disaring di klien karena seluruh
 // daftar (maks. 100) sudah dimuat.
 const searchText = (p: (typeof rows)[number]) =>
-  [p.title, p.slug, p.role, ...(p.techStack ?? [])].join(' ').toLowerCase();
+  [p.title, p.slug, p.role, CategoryLabel[p.category], ...(p.techStack ?? [])].join(' ').toLowerCase();
 ---
 
 <AdminLayout title="Portfolio">
@@ -183,7 +184,7 @@ const searchText = (p: (typeof rows)[number]) =>
                     )}
                     <div class="min-w-0">
                       <a href={`/admin/portfolio/${p.id}`} class="block truncate font-semibold text-on-background hover:text-accent">{p.title}</a>
-                      <span class="block truncate text-[11px] text-on-surface-variant">{p.role}</span>
+                      <span class="block truncate text-[11px] text-on-surface-variant">{CategoryLabel[p.category]} · {p.role}</span>
                     </div>
                   </div>
                 </td>
@@ -235,7 +236,7 @@ const searchText = (p: (typeof rows)[number]) =>
               )}
               <div class="min-w-0 flex-1">
                 <a href={`/admin/portfolio/${p.id}`} class="block truncate font-semibold text-on-background">{p.title}</a>
-                <p class="truncate text-[11px] text-on-surface-variant">{p.role}</p>
+                <p class="truncate text-[11px] text-on-surface-variant">{CategoryLabel[p.category]} · {p.role}</p>
                 <div class="mt-1.5 flex items-center gap-2">
                   <span class:list={[
                     'border px-1.5 py-0.5 text-[9px] font-bold uppercase',
