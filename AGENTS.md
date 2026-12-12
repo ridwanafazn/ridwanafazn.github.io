@@ -32,6 +32,7 @@
 - **Admin UX Fase 1** (2026-12-06, **kode selesai, deploy `0d72a706`**): Media Picker v2 (island Preact `MediaPicker`/`MediaLibrary`), pustaka gambar berhalaman + cari + hapus aman, penanda "belum disimpan" + Ctrl+S, dan pintu admin triple-klik di jendela GIS Sentry hero. Detail: `docs/HANDOFF.md`.
 - **Admin UX Fase 2** (2026-12-06, **kode selesai, deploy `0d72a706`**): error per field, editor Links/Tech stack/narasi (`##`), slug terkunci + urutan tanpa input, hapus asset permanen ke Cloudinary + hapus massal, preview memakai komponen yang sama dengan halaman publik. `destroyImage` belum diuji ke Cloudinary asli; `pnpm build` sudah dijalankan setelah Fase 3 (hijau). Detail: `docs/HANDOFF.md`.
 - **Admin UX Fase 3** (2026-12-06, **kode selesai, deploy `0d72a706`**): dashboard "Perlu perhatian", cari + ▲▼ ponsel di daftar project, Urungkan hapus project (`restore`), palet `Ctrl+K`. `pnpm build` hijau setelah Fase 1–3 (2026-12-06; `dist/` terbaru, belum di-deploy). Detail: `docs/HANDOFF.md`.
+- **Kategori project + tab `/projects`** (2026-12-12, **live**, deploy `2142aae3`): Professional 4 · Client 3 · Exploration 7 · College 4, pagination 10 per halaman. Detail: `docs/HANDOFF.md`.
 - **Data** (diverifikasi 2026-12-06): 18 project (semua published), cover terpasang di semua project, 111 asset.
 - **Branch**: `main` (sudah ada commit + deploy; branch `migrate/astro-ssr-neon` sudah selesai).
 
