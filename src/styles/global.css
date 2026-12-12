@@ -494,9 +494,14 @@ html {
   color: var(--color-on-background);
 }
 
-html {
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-outline-strong) transparent;
+/* Scrollbar: garis tinta ramping tanpa tombol panah, oranye saat dipegang.
+   scrollbar-width/color hanya untuk Firefox: di Chrome/Edge keduanya mematikan
+   seluruh aturan ::-webkit-scrollbar (balik ke scrollbar bawaan berpanah). */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-on-background) transparent;
+  }
 }
 
 ::-webkit-scrollbar {
@@ -509,13 +514,15 @@ html {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-outline-strong);
-  border: 3px solid var(--color-background);
-  border-radius: 999px;
+  background: var(--color-on-background) padding-box;
+  border: 3px solid transparent;
+  min-height: 56px;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--color-on-surface-variant);
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background: var(--color-signal) padding-box;
+  border-width: 2px;
 }
 
 /* Print/PDF: konten tidak boleh tersembunyi oleh reveal atau animasi masuk. */

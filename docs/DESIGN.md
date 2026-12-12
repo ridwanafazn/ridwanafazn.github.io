@@ -102,6 +102,12 @@ Isi tetap sama (teks, urutan, data). Yang berubah hanya tata letak dan motion.
 
 ---
 
+## 0.7 Scrollbar — 2026-12-12
+
+Garis tinta 4px tanpa panah dan tanpa lintasan; hover/seret jadi oranye (`--color-signal`) 6px. `scrollbar-width`/`scrollbar-color` hanya di dalam `@supports not selector(::-webkit-scrollbar)` (Firefox), karena di Chrome/Edge keduanya mematikan gaya `::-webkit-scrollbar`.
+
+---
+
 ## 1. Design tokens (aktual)
 
 ```css
