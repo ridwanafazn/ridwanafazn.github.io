@@ -10,49 +10,74 @@ interface Props {
   showIndex?: boolean;
   /** Tampilkan kolom stack. Homepage hanya menampilkan role. */
   showStack?: boolean;
+  /**
+   * `compact` (default, homepage): baris ringkas seperti semula.
+   * `archive` (/projects): baris lebih tinggi, judul & thumbnail lebih besar,
+   * hover membalik baris jadi tinta. Gerak masuk per baris dari motion.ts.
+   */
+  variant?: 'compact' | 'archive';
 }
 
-const { projects, showIndex = true, showStack = true } = Astro.props;
+const { projects, showIndex = true, showStack = true, variant = 'compact' } = Astro.props;
+const archive = variant === 'archive';
 const base = import.meta.env.BASE_URL;
 const href = (id: string) => `${base.endsWith('/') ? base : base + '/'}projects/${id}`;
 const pad = (n: number) => String(n).padStart(2, '0');
 
 // Stack hanya muncul di lg supaya kolom role punya ruang di tablet.
-const rowGrid = showIndex
+const compactGrid = showIndex
   ? showStack
     ? 'grid-cols-[1.5rem_1fr_1.25rem] md:grid-cols-[2.25rem_4.5rem_minmax(0,1fr)_minmax(0,11rem)_1.25rem] lg:grid-cols-[2.25rem_5rem_minmax(0,1fr)_minmax(0,13rem)_minmax(0,14rem)_1.25rem]'
     : 'grid-cols-[1.5rem_1fr_1.25rem] md:grid-cols-[2.25rem_4.5rem_minmax(0,1fr)_minmax(0,11rem)_1.25rem] lg:grid-cols-[2.25rem_5rem_minmax(0,1fr)_minmax(0,13rem)_1.25rem]'
   : showStack
     ? 'grid-cols-[1fr_1.25rem] md:grid-cols-[4.5rem_minmax(0,1fr)_minmax(0,11rem)_1.25rem] lg:grid-cols-[5rem_minmax(0,1fr)_minmax(0,13rem)_minmax(0,14rem)_1.25rem]'
     : 'grid-cols-[1fr_1.25rem] md:grid-cols-[4.5rem_minmax(0,1fr)_minmax(0,11rem)_1.25rem] lg:grid-cols-[5rem_minmax(0,1fr)_minmax(0,13rem)_1.25rem]';
+
+// Arsip: kolom thumbnail lebih lebar (96×60 → 112×70), sisanya sama.
+const archiveGrid =
+  'grid-cols-[1.75rem_1fr_1.25rem] md:grid-cols-[2.25rem_6rem_minmax(0,1fr)_minmax(0,12rem)_1.25rem] lg:grid-cols-[2.5rem_7rem_minmax(0,1fr)_minmax(0,14rem)_minmax(0,14rem)_1.25rem]';
+
+const rowGrid = archive ? archiveGrid : compactGrid;
 ---
 
-<ul class="reveal">
+<ul class:list={[!archive && 'reveal', archive && 'ledger-archive']}>
   {
     projects.map((project, index) => (
-      <li>
+      <li
+        data-category={project.category}
+        class:list={[archive && 'ledger-enter']}
+        style={archive ? `--i: ${Math.min(index, 10)}` : undefined}
+      >
         <a
           href={href(project.id)}
           data-preview={project.previewImage}
           class:list={[
-            'group grid items-center gap-x-4 gap-y-1 border-b border-outline py-2.5 transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent md:gap-x-5',
+            'group grid items-center gap-x-4 gap-y-1 border-b border-outline transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent md:gap-x-5',
+            archive
+              ? 'ledger-row py-4 md:py-5'
+              : 'py-2.5 hover:bg-surface-hover',
             rowGrid,
           ]}
         >
           {showIndex && (
-            <span class="font-mono text-[12px] tabular-nums text-on-surface-variant" aria-hidden="true">
+            <span class="ledger-index font-mono text-[12px] tabular-nums text-on-surface-variant" aria-hidden="true">
               {pad(index + 1)}
             </span>
           )}
 
           <span
-            class="hidden h-11 w-[4.5rem] items-center justify-center overflow-hidden border border-outline bg-surface md:flex"
+            class:list={[
+              'ledger-thumb hidden items-center justify-center overflow-hidden border border-outline bg-surface md:flex',
+              archive ? 'h-[60px] w-24 lg:h-[70px] lg:w-28' : 'h-11 w-[4.5rem]',
+            ]}
             aria-hidden="true"
           >
             {project.previewImage ? (
               <img
-                src={project.previewImage}
+                src={project.thumbImage ?? project.previewImage}
                 alt=""
+                width="240"
+                height="150"
                 loading="lazy"
                 decoding="async"
                 class="h-full w-full object-cover"
@@ -64,17 +89,22 @@ const rowGrid = showIndex
 
           <span class="min-w-0">
             <span
-              class="block font-heading text-lg leading-snug tracking-tight text-on-background transition-colors group-hover:text-accent md:text-xl md:leading-tight"
+              class:list={[
+                'ledger-title block font-heading tracking-tight text-on-background transition-colors',
+                archive
+                  ? 'text-2xl leading-[1.05] md:text-[1.75rem] lg:text-[2rem]'
+                  : 'text-lg leading-snug group-hover:text-accent md:text-xl md:leading-tight',
+              ]}
             >
               {project.title}
             </span>
-            <span class="mt-0.5 block text-[12px] leading-snug text-on-surface-variant md:hidden">
+            <span class="ledger-sub mt-0.5 block text-[12px] leading-snug text-on-surface-variant md:hidden">
               {project.role}
             </span>
           </span>
 
           <span
-            class="hidden min-w-0 text-[13px] leading-snug text-on-surface-variant md:line-clamp-2"
+            class="ledger-sub hidden min-w-0 text-[13px] leading-snug text-on-surface-variant md:line-clamp-2"
             title={project.role}
           >
             {project.role}
@@ -82,7 +112,7 @@ const rowGrid = showIndex
 
           {showStack && (
             <span
-              class="hidden min-w-0 items-baseline gap-1 font-mono text-[12px] text-on-surface-variant lg:flex"
+              class="ledger-sub hidden min-w-0 items-baseline gap-1 font-mono text-[12px] text-on-surface-variant lg:flex"
               title={project.techStack.join(' · ')}
             >
               {/* Ringkas: 2 item pertama + jumlah sisanya. Detail lengkap ada di halaman project. */}
@@ -95,7 +125,7 @@ const rowGrid = showIndex
 
           <Icon
             name="arrow-right"
-            class="h-4 w-4 justify-self-end text-on-surface-variant transition-all duration-200 group-hover:translate-x-1 group-hover:text-signal"
+            class="ledger-arrow h-4 w-4 justify-self-end text-on-surface-variant transition-all duration-200 group-hover:translate-x-1 group-hover:text-signal"
           />
         </a>
       </li>
@@ -104,3 +134,75 @@ const rowGrid = showIndex
 </ul>
 
 <ProjectTrail client:media="(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)" />
+
+<style>
+  /* Arsip: hover/fokus membalik baris jadi bidang tinta. Hanya untuk
+     pointer halus; di sentuh baris tetap seperti biasa. */
+  .ledger-archive :global(.ledger-row) {
+    transition: background-color 180ms ease-out;
+  }
+
+  .ledger-archive :global(.ledger-row:focus-visible),
+  .ledger-archive :global(.ledger-row:focus-visible .ledger-title) {
+    background-color: var(--color-on-background);
+    color: var(--color-background);
+  }
+
+  .ledger-archive :global(.ledger-row:focus-visible :is(.ledger-sub, .ledger-index)) {
+    color: #c9cbc2;
+  }
+
+  .ledger-archive :global(.ledger-row:focus-visible .ledger-arrow) {
+    color: var(--color-signal);
+    transform: translateX(4px);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ledger-archive :global(.ledger-row:hover) {
+      background-color: var(--color-on-background);
+    }
+
+    .ledger-archive :global(.ledger-row:hover .ledger-title) {
+      color: var(--color-background);
+    }
+
+    .ledger-archive :global(.ledger-row:hover :is(.ledger-sub, .ledger-index)) {
+      color: #c9cbc2;
+    }
+
+    .ledger-archive :global(.ledger-row:hover .ledger-index) {
+      color: #c8ff3d;
+    }
+
+    .ledger-archive :global(.ledger-row:hover .ledger-thumb) {
+      border-color: transparent;
+    }
+  }
+
+  /* Bidang tinta penuh: beri jarak dalam supaya teks tidak menempel tepi. */
+  @media (min-width: 768px) {
+    .ledger-archive :global(.ledger-row) {
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
+      margin-left: -0.75rem;
+      margin-right: -0.75rem;
+    }
+  }
+
+  /* Baris arsip masuk bergantian lewat CSS (tanpa GSAP): /projects tidak
+     perlu memuat library motion sama sekali. */
+  .ledger-enter {
+    animation: land-intro-fade 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(0.45s + var(--i, 0) * 0.05s);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ledger-archive :global(.ledger-row) {
+      transition: none;
+    }
+
+    .ledger-enter {
+      animation: none;
+    }
+  }
+</style>

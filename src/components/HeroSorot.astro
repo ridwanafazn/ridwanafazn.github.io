@@ -1,0 +1,284 @@
+---
+// src/components/HeroSorot.astro — hero homepage "sorot".
+// Judul raksasa diam menyambut tanpa scroll, potret berdiri di depan huruf, lampu sorot
+// (kursor / tahan-geser di HP) mengganti sosok jadi Chrollo + quote. Tanpa suara.
+// Scroll (trek --hs-track): huruf membuyar → Ridwan berubah wujud jadi Chrollo (larutan noise
+// bertepi oranye, mulai dari wajah) → quote → Chrollo terbakar jadi serpihan dari kepala ke bawah.
+// Snap dua arah: sedikit scroll turun → diantar otomatis sampai section berikutnya; sedikit naik → diantar kembali ke atas.
+// Kerja berat (medan noise, gambar Chrollo) ditunda ke waktu idle agar tidak memblok muat awal.
+// Quote dari Hunterpedia (Chrollo Lucilfer, bagian Quotes). CSS: src/styles/hero-sorot.css.
+import '../styles/hero-sorot.css';
+
+interface Props {
+  title?: string;
+  role?: string;
+  tagline?: string;
+}
+
+const {
+  title = 'Software Engineer',
+  role = 'AI · Backend · Fullstack',
+  tagline = 'Keep it simple, make it scale.',
+} = Astro.props;
+
+const [titleA, ...rest] = title.split(/\s+/);
+const titleB = rest.join(' ');
+// "Keep it simple, make it scale." → bagian setelah koma diberi penanda oranye.
+const [taglineLead, ...tailParts] = tagline.split(',');
+const taglineTail = tailParts.join(',').trim();
+---
+
+<section class="hsorot" id="hero" aria-label="Perkenalan">
+<div class="track" id="hs-track">
+ <div class="stage" id="hs-stage">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="hs-line" x="-20%" y="-30%" width="140%" height="160%"><feMorphology in="SourceAlpha" operator="erode" radius="1.5" result="e"/><feComposite in="SourceGraphic" in2="e" operator="out"/></filter></svg>
+  <div class="dusk" id="hs-dusk" aria-hidden="true"></div>
+  <p class="kana" aria-hidden="true"><span id="hs-kana">リドワン・アファズン</span></p>
+  <h1 class="name" id="hs-name" aria-label={title}><span class="ln" data-l="1">{titleA}</span><span class="ln" data-l="2">{titleB}</span></h1>
+  <p class="name front" id="hs-front" aria-hidden="true"><span class="ln" data-l="1">{titleA}</span><span class="ln" data-l="2">{titleB}</span></p>
+  <div class="fig" id="hs-fig">
+   <div class="float">
+    <img class="base" id="hs-base" src="/images/hero-sorot/ridwan.webp" srcset="/images/hero-sorot/ridwan-720.webp 720w, /images/hero-sorot/ridwan-900.webp 900w, /images/hero-sorot/ridwan.webp 1086w" sizes="(max-width: 760px) 56vh, 64vh" alt="Ridwan memakai kemeja hitam, tangan di saku" width="1086" height="1448" fetchpriority="high">
+    <img class="alt" id="hs-alt" alt="" aria-hidden="true" width="1086" height="1448" decoding="async">
+   </div>
+   <canvas class="morph" id="hs-morph" aria-hidden="true"></canvas>
+  </div>
+  <div class="ring" id="hs-ring"></div>
+  <canvas class="dust" id="hs-dust" aria-hidden="true"></canvas>
+  <blockquote class="quote" id="hs-quote" aria-live="polite"><q id="hs-quoteTxt"></q><cite>Chrollo Lucilfer · HxH</cite></blockquote>
+  <div class="foot intro" id="hs-foot">
+   <p class="who"><b>{role}</b><span>{taglineLead}{taglineTail && <>, <em>{taglineTail}</em></>}</span></p>
+  </div>
+ </div>
+</div>
+</section>
+
+<!-- module inline: dieksekusi setelah HTML selesai di-parse, tidak memblok render -->
+<script is:inline type="module">
+const root=document.querySelector('.hsorot');if(root){
+{
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=id=>document.getElementById(id);
+const stage=$('hs-stage'),fig=$('hs-fig'),alt=$('hs-alt'),base=$('hs-base'),ring=$('hs-ring'),kana=$('hs-kana'),foot=$('hs-foot'),dusk=$('hs-dusk');
+const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const inout=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const rnd=s=>{const x=Math.sin(s*999.1)*43758.5453;return x-Math.floor(x)};
+const idle=(fn,t=1200)=>'requestIdleCallback' in window?requestIdleCallback(fn,{timeout:t}):setTimeout(fn,200);
+
+// 1. judul diam (tidak bergerak sama sekali); tiap huruf dibungkus hanya untuk efek buyar saat scroll
+const split=(ln,li)=>{ln.innerHTML=[...ln.textContent].map((c,i)=>c===' '||c===' '?'<span class="ch sp"> </span>':`<span class="ch" aria-hidden="true" data-k="${li*20+i}"><i>${c}</i></span>`).join('')};
+document.querySelectorAll('#hs-name .ln').forEach((ln,li)=>split(ln,li));
+document.querySelectorAll('#hs-front .ln').forEach((ln,li)=>split(ln,li));
+const line0=document.querySelector('#hs-name .ln');
+const chars=[...root.querySelectorAll('.name .ch[data-k]')].map(el=>{const k=+el.dataset.k;return{el,d:rnd(k+7)*.55,dx:(rnd(k+1)-.5)*.25,dy:-.12-rnd(k+2)*.3}});
+
+// pintu admin tersembunyi: tiga klik/ketuk cepat di tulisan Jepang kiri membuka /admin
+// (hanya navigasi; middleware tetap meminta login)
+{let taps=0,lastAt=0;kana.parentElement.addEventListener('click',()=>{const now=performance.now();taps=now-lastAt<=700?taps+1:1;lastAt=now;if(taps>=3){taps=0;location.assign('/admin')}})}
+
+// 2. quote: kocok tanpa mengulang sampai semua tampil
+const QUOTES=["Ties are to be severed… not forgotten.","Humans… are so very… interesting.","What’s important is the survival of the whole, not the individual.","There will be times when the legs are more important than the head.","The reason is the key to understanding myself.","My orders are of the utmost priority. My life is not."];
+let bag=[],lastQ=-1;
+const nextQuote=()=>{if(!bag.length){bag=QUOTES.map((_,i)=>i).sort(()=>Math.random()-.5);if(bag[0]===lastQ)bag.push(bag.shift())}lastQ=bag.shift();$('hs-quoteTxt').textContent=QUOTES[lastQ]};
+
+// gambar Chrollo + peta alfa baru dimuat saat idle / interaksi pertama (bukan saat muat awal)
+let imgA=null,imgB=null;
+let alphaA=null,alphaB=null,altP=null,last='';
+const GW=72,GH=96;
+const mk=()=>{const c=document.createElement('canvas');c.width=GW;c.height=GH;return c};
+const ctxOf=c=>c.getContext('2d',{willReadFrequently:true});
+// gambar di-decode lewat fetch → createImageBitmap (di luar main thread), sekalian versi 72×96 untuk peta alfa
+const bitmaps=b=>Promise.all([createImageBitmap(b),createImageBitmap(b,{resizeWidth:GW,resizeHeight:GH,resizeQuality:'low'})]);
+const alphaOf=bm=>{const c=mk(),x=ctxOf(c);x.drawImage(bm,0,0,GW,GH);bm.close?.();const d=x.getImageData(0,0,GW,GH).data,a=new Uint8Array(GW*GH);for(let i=0;i<GW*GH;i++)a[i]=d[i*4+3];return a};
+// tunggu potret Ridwan memilih varian srcset-nya, lalu ambil varian Chrollo yang sama (-720/-900/asli).
+// Satu fetch per gambar: blob-nya dipakai untuk <img> sorot (object URL) dan untuk bitmap kanvas.
+const baseReady=()=>base.complete&&base.currentSrc?Promise.resolve():new Promise(r=>base.addEventListener('load',r,{once:true}));
+const loadAlt=()=>altP||(altP=baseReady().then(()=>{
+ const urlA=base.currentSrc||base.src,urlB=urlA.replace(/\/ridwan(-\d+)?\.webp$/,'/chrollo$1.webp');
+ fetch(urlA).then(r=>r.blob()).then(bitmaps).then(([full,small])=>{imgA=full;alphaA=alphaOf(small);last=''}).catch(()=>{});
+ return fetch(urlB).then(r=>r.blob()).then(blob=>{alt.src=URL.createObjectURL(blob);return bitmaps(blob)}).then(([full,small])=>{imgB=full;alphaB=alphaOf(small);last=''}).catch(()=>{});
+}));
+
+// 3. lampu sorot: ganti sosok
+let spot=false,R=0,target=0,scrollP=0;
+const KANA_A='リドワン・アファズン',KANA_B='幻影旅団・団長';
+const place=(cx,cy)=>{const f=fig.getBoundingClientRect(),s=stage.getBoundingClientRect();for(const el of [alt,base]){el.style.setProperty('--x',(cx-f.left)+'px');el.style.setProperty('--y',(cy-f.top)+'px')}ring.style.setProperty('--px',(cx-s.left)+'px');ring.style.setProperty('--py',(cy-s.top)+'px')};
+const onFig=(cx,cy)=>{const f=fig.getBoundingClientRect();return cx>f.left+f.width*.12&&cx<f.right-f.width*.12&&cy>f.top+f.height*.04&&cy<f.bottom};
+const setSpot=on=>{if(on===spot)return;spot=on;if(on){loadAlt();stage.classList.add('spot-on')}target=on?Math.min(innerWidth,innerHeight)*(fine?.16:.23):0;stage.classList.toggle('is-spot',on);stage.classList.toggle('is-alt',on);kana.textContent=on?KANA_B:KANA_A;if(on)nextQuote()};
+const radius=()=>{R+=(target-R)*.18;const v=R.toFixed(1)+'px';alt.style.setProperty('--r',v);base.style.setProperty('--r',v);ring.style.setProperty('--r',v);if(Math.abs(target-R)>.5)requestAnimationFrame(radius);else if(!target)stage.classList.remove('spot-on')};
+const go=()=>requestAnimationFrame(radius);
+if(fine){
+ stage.addEventListener('pointerenter',loadAlt,{once:true});
+ stage.addEventListener('pointermove',e=>{if(scrollP>.01){if(spot){setSpot(false);go()}return}const on=onFig(e.clientX,e.clientY);place(e.clientX,e.clientY);if(on!==spot){setSpot(on);go()}});
+ stage.addEventListener('pointerleave',()=>{setSpot(false);go()});
+}else{
+ // HP: tahan 220 ms di foto, lalu geser. Geser cepat tetap scroll biasa.
+ let hold=0,start=null;
+ fig.addEventListener('touchstart',e=>{loadAlt();const t=e.touches[0];start=t;clearTimeout(hold);hold=setTimeout(()=>{if(scrollP>.01)return;place(t.clientX,t.clientY);setSpot(true);go();navigator.vibrate?.(8)},220)},{passive:true});
+ fig.addEventListener('touchmove',e=>{const t=e.touches[0];if(spot){e.preventDefault();place(t.clientX,t.clientY)}else if(start&&Math.hypot(t.clientX-start.clientX,t.clientY-start.clientY)>10)clearTimeout(hold)},{passive:false});
+ const end=()=>{clearTimeout(hold);start=null;if(spot){setSpot(false);go()}};
+ fig.addEventListener('touchend',end);fig.addEventListener('touchcancel',end);
+ fig.addEventListener('contextmenu',e=>e.preventDefault());
+}
+
+// 4. transformasi scroll: medan noise menentukan bagian mana yang berubah lebih dulu.
+// Dihitung sekali saat idle (atau seketika bila pengguna sudah scroll sebelum itu).
+let F=null;
+const SOFT=.07,BAND=.045;
+const buildFields=()=>{if(F)return F;
+ const hash=(x,y,s)=>rnd(x*127.1+y*311.7+s*74.7);
+ const vnoise=(x,y,s)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+  const a=hash(xi,yi,s),b=hash(xi+1,yi,s),c=hash(xi,yi+1,s),d=hash(xi+1,yi+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v};
+ const fbm=(x,y,s)=>vnoise(x,y,s)*.55+vnoise(x*2.1,y*2.1,s+9)*.3+vnoise(x*4.3,y*4.3,s+19)*.15;
+ const N=GW*GH,rawM=new Float32Array(N),rawD=new Float32Array(N);
+ for(let y=0,i=0;y<GH;y++)for(let x=0;x<GW;x++,i++){const nx=x/GW,ny=y/GH;
+  rawM[i]=fbm(nx*5,ny*5,1)*.55+Math.hypot((nx-.5)*1.2,ny-.21)*.9;   // mulai dari wajah (≈ 50%, 21%)
+  rawD[i]=fbm(nx*6,ny*6,5)*.5+ny*.65+(1-nx)*.15}                    // terbakar: atas ke bawah, sedikit dari kanan
+ // urutkan sekali; urutan yang sama dipakai untuk peringkat (field) dan untuk serpihan (order)
+ const ranked=raw=>{const order=new Uint32Array(N);for(let i=0;i<N;i++)order[i]=i;order.sort((a,b)=>raw[a]-raw[b]);const field=new Float32Array(N);for(let r=0;r<N;r++)field[order[r]]=r/(N-1);return{order,field}};
+ const m=ranked(rawM),d=ranked(rawD);
+ const c={mM:mk(),mMb:mk(),mD:mk(),mDb:mk()};
+ for(const k in c)c[k+'x']=c[k].getContext('2d');
+ F={fieldM:m.field,orderM:m.order,fieldD:d.field,orderD:d.order,...c,
+  imM:c.mMx.createImageData(GW,GH),imMb:c.mMbx.createImageData(GW,GH),imD:c.mDx.createImageData(GW,GH),imDb:c.mDbx.createImageData(GW,GH)};
+ return F};
+const paintMask=(field,p,im,imb,x,xb)=>{const pp=p*(1+2*SOFT)-SOFT;const d=im.data,b=imb.data,live=p>0&&p<1;
+ for(let i=0;i<field.length;i++){const f=field[i];d[i*4+3]=255*clamp((pp-f)/SOFT+.5);b[i*4+3]=live?255*clamp(1-Math.abs(pp-f)/BAND):0}
+ x.putImageData(im,0,0);xb.putImageData(imb,0,0)};
+
+
+const morph=$('hs-morph'),mx2=morph.getContext('2d');
+const off=document.createElement('canvas'),ox=off.getContext('2d');
+const tint=document.createElement('canvas'),tx=tint.getContext('2d');
+let MW=0,MH=0;
+const sizeMorph=()=>{const dpr=Math.min(devicePixelRatio||1,1.5);MW=Math.round(morph.clientWidth*dpr);MH=Math.round(morph.clientHeight*dpr);for(const c of [morph,off,tint]){c.width=MW;c.height=MH}last=''};
+new ResizeObserver(sizeMorph).observe(morph);
+const drawMorph=(pM,pD)=>{
+ const key=pM.toFixed(3)+'|'+pD.toFixed(3);if(key===last||!MW)return;last=key;
+ const f=buildFields();
+ paintMask(f.fieldM,pM,f.imM,f.imMb,f.mMx,f.mMbx);paintMask(f.fieldD,pD,f.imD,f.imDb,f.mDx,f.mDbx);
+ mx2.globalCompositeOperation='source-over';mx2.clearRect(0,0,MW,MH);
+ const okA=!!imgA,okB=!!imgB;
+ // Ridwan di bawah, dilubangi di bagian yang sudah berubah (biar tak ada siluet ganda)
+ if(pM<1&&okA){mx2.drawImage(imgA,0,0,MW,MH);mx2.globalCompositeOperation='destination-out';mx2.drawImage(f.mM,0,0,MW,MH);mx2.globalCompositeOperation='source-over'}
+ // Chrollo di bagian yang sudah berubah
+ if(pM>0&&okB){ox.globalCompositeOperation='source-over';ox.clearRect(0,0,MW,MH);ox.drawImage(imgB,0,0,MW,MH);ox.globalCompositeOperation='destination-in';ox.drawImage(f.mM,0,0,MW,MH);mx2.drawImage(off,0,0)}
+ // tepi menyala di garis perubahan
+ const glow=(band,col)=>{if(!okB)return;tx.globalCompositeOperation='source-over';tx.clearRect(0,0,MW,MH);tx.drawImage(imgB,0,0,MW,MH);tx.globalCompositeOperation='source-in';tx.fillStyle=col;tx.fillRect(0,0,MW,MH);tx.globalCompositeOperation='destination-in';tx.drawImage(band,0,0,MW,MH);mx2.globalCompositeOperation='lighter';mx2.drawImage(tint,0,0);mx2.globalCompositeOperation='source-over'};
+ if(pM>0&&pM<1)glow(f.mMb,'rgba(255,120,40,.95)');
+ // terbakar: hapus bagian yang sudah lewat, beri tepi emas
+ if(pD>0){if(pD<1)glow(f.mDb,'rgba(214,170,90,.9)');mx2.globalCompositeOperation='destination-out';mx2.drawImage(f.mD,0,0,MW,MH);mx2.globalCompositeOperation='source-over'}
+};
+
+// 5. serpihan + debu
+const cv=$('hs-dust'),cx=cv.getContext('2d');let W=0,H=0,ps=[],bits=[],mx=0,my=0,pmx=0,pmy=0;
+let DP=1;const size=()=>{DP=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DP;cv.height=H*DP;cx.setTransform(DP,0,0,DP,0,0)};
+let fs=0;const measure=()=>{fs=parseFloat(getComputedStyle(line0).fontSize)};
+// ukur lewat ResizeObserver (setelah layout), bukan saat skrip jalan: tidak memaksa layout sinkron
+new ResizeObserver(()=>{size();measure();pAlast=-1}).observe(cv);
+for(let i=0,n=innerWidth<760?14:26;i<n;i++)ps.push({x:Math.random(),y:Math.random(),s:2+Math.random()*5,v:.00025+Math.random()*.0006,a:Math.random()*6.28,w:.4+Math.random(),o:i%5===0});
+if(fine)addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
+const MAXB=innerWidth<760?220:480;
+let prevM=0,prevD=0;
+// keluarkan serpihan dari sel medan yang baru saja dilewati ambang
+const emit=(f,order,field,alpha,from,to,kind)=>{if(!alpha||to<=from)return;
+ let lo=0,hi=order.length;while(lo<hi){const m=(lo+hi)>>1;field[order[m]]<from?lo=m+1:hi=m}
+ for(let j=lo;j<order.length&&field[order[j]]<to;j++){const k=order[j];if(alpha[k]<120||Math.random()>(kind?.55:.35))continue;if(bits.length>MAXB)bits.shift();
+  const gx=k%GW,gy=(k/GW)|0;const x=f.left+(gx+Math.random())/GW*f.width,y=f.top+(gy+Math.random())/GH*f.height;
+  bits.push(kind?{x,y,vx:1.2+Math.random()*2.4,vy:-1.6-Math.random()*2.6,s:2+Math.random()*5,a:Math.random()*6.3,va:(Math.random()-.5)*.3,l:1,dl:.008+Math.random()*.012,c:['#3a2a52','#c9a227','#1a1420','#efece5'][Math.random()*4|0]}
+                :{x,y,vx:(Math.random()-.5)*2.2,vy:-.6-Math.random()*1.8,s:1.5+Math.random()*3.5,a:Math.random()*6.3,va:(Math.random()-.5)*.25,l:1,dl:.014+Math.random()*.016,c:Math.random()<.7?'#ff7a2e':'#f6f5f1'})}};
+
+const track=$('hs-track');
+const readScroll=()=>{const r=track.getBoundingClientRect();scrollP=clamp(-r.top/(r.height-innerHeight))};
+const P_D0=.69,P_D1=.31;                              // pD = (scrollP-.69)/.31 → selesai tepat di ujung trek
+// 6. snap dua arah: hero tidak pernah "nyangkut" di tengah.
+// Sedikit ke bawah (roda / geser jari / tombol) di area hero → diantar otomatis sampai hero habis (section berikutnya
+// tepat di bawah navbar). Sedikit ke atas dari titik itu (atau dari mana pun di area hero) → diantar kembali ke paling atas.
+// Perjalanan berupa tween (scrollTo instant per frame), jadi ubah wujud + terbakar ikut terputar maju / mundur.
+// Selama perjalanan, input searah ditelan; input berlawanan membalik arah.
+const nextSection=()=>{let n=root.nextElementSibling;while(n&&(n.tagName==='SCRIPT'||n.tagName==='STYLE'||!n.offsetHeight))n=n.nextElementSibling;return n};
+const landTop=()=>nextSection()?Math.round(root.getBoundingClientRect().bottom+scrollY):null;
+const easeIO=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+let rideDir=0,lastDir=0,raf=0,rideEnd=0,lastY=scrollY,userAt=0,ty=0;
+const ride=dir=>{if(reduce)return;const L=landTop();if(L==null)return;if(raf&&rideDir===dir)return;cancelAnimationFrame(raf);
+ const from=scrollY,to=dir>0?L:0,dist=to-from;if(Math.abs(dist)<3){rideDir=0;raf=0;return}
+ rideDir=lastDir=dir;const dur=clamp(Math.abs(dist)/innerHeight*850,700,2400),t0=performance.now();
+ const step=now=>{const k=clamp((now-t0)/dur);scrollTo({top:from+dist*easeIO(k),behavior:'instant'});
+  if(k<1)raf=requestAnimationFrame(step);else{raf=0;rideDir=0;rideEnd=performance.now();lastY=scrollY}};
+ raf=requestAnimationFrame(step)};
+// arah d (+1 turun / -1 naik) dari input pengguna: putuskan perlu diantar atau tidak; true = input ditelan
+const want=d=>{const L=landTop();if(L==null||reduce)return false;const now=performance.now(),gap=now-userAt;userAt=now;
+ if(rideDir){if(d!==rideDir)ride(d);return true}
+ // sisa inersia trackpad/roda setelah tiba: telan selama alirannya belum putus (jeda < 180 ms), maksimal 1,5 dtk
+ if(d===lastDir&&now-rideEnd<1500&&(now-rideEnd<350||gap<180))return true;
+ if(d>0&&scrollY<L-2){ride(1);return true}
+ if(d<0&&scrollY>0&&scrollY<=L+2){ride(-1);return true}
+ return false};
+addEventListener('wheel',e=>{if(!e.deltaY||e.ctrlKey)return;if(want(Math.sign(e.deltaY)))e.preventDefault()},{passive:false});
+addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchmove',e=>{const dy=ty-e.touches[0].clientY;if(rideDir){e.preventDefault();if(Math.abs(dy)>8&&Math.sign(dy)!==rideDir)ride(Math.sign(dy));return}
+ if(Math.abs(dy)>8&&want(Math.sign(dy)))e.preventDefault()},{passive:false});
+addEventListener('keydown',e=>{if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;
+ const d=['ArrowDown','PageDown',' ','End'].includes(e.key)?(e.shiftKey&&e.key===' '?-1:1):['ArrowUp','PageUp','Home'].includes(e.key)?-1:0;
+ if(d&&want(d))e.preventDefault()});
+// jaring pengaman: kalau posisi tetap masuk ke tengah hero lewat input lain (fling, scrollbar), lanjutkan ke arah geraknya
+addEventListener('scroll',()=>{const y=scrollY;if(!rideDir&&!raf&&performance.now()-userAt<1200&&performance.now()-rideEnd>450){const L=landTop();if(L!=null&&y>2&&y<L-2&&y!==lastY)ride(y>lastY?1:-1)}lastY=y},{passive:true});
+
+const mob=()=>innerWidth<760;
+let figR=null,inQ=false,setL=0,pAlast=-1,figT='',darkL=-1,running=false,visible=true;
+
+const frame=now=>{
+ if(!visible||reduce){running=false;return}
+ requestAnimationFrame(frame);
+ readScroll();
+ // rect sosok hanya dibutuhkan saat transformasi berjalan; dibaca sekali di awal frame, sebelum ada tulisan gaya
+ figR=scrollP>.01?fig.getBoundingClientRect():null;
+ pmx+=(mx-pmx)*.06;pmy+=(my-pmy)*.06;
+ const pA=clamp(scrollP/.33);                         // huruf membuyar
+ const pZ=inout(clamp((scrollP-.027)/.49));           // kamera mendekat
+ const pM=clamp((scrollP-.137)/.383);                 // Ridwan → Chrollo
+ const pD=clamp((scrollP-P_D0)/P_D1);                 // Chrollo terbakar jadi serpihan
+ // nama: diam; hanya saat scroll tiap huruf membuyar (blur + naik + pudar) dengan jeda acak
+ if(pA!==pAlast){pAlast=pA;
+  for(const c of chars){const q=clamp((pA-c.d)/.45);const s=c.el.style;s.transform=q?`translate(${(c.dx*q*fs).toFixed(1)}px,${(c.dy*q*fs).toFixed(1)}px) scale(${(1+q*.12).toFixed(3)})`:'';s.filter=q?`blur(${(q*14).toFixed(1)}px)`:'';s.opacity=q?(1-q).toFixed(3):''}
+  foot.style.opacity=pA?(1-clamp(scrollP/.1)).toFixed(3):''}
+ // sosok: zoom ke wajah
+ const t=`translateX(calc(-50% + ${(pmx*14).toFixed(1)}px)) translateY(calc(${(pmy*8).toFixed(1)}px + ${(pZ*7).toFixed(2)}svh)) scale(${(1+pZ*(mob()?.4:.55)).toFixed(4)})`;
+ if(t!==figT){figT=t;fig.style.transform=t}
+ const cut=scrollP>.01;fig.classList.toggle('cut',cut);
+ if(cut){loadAlt();if(spot){setSpot(false);go()}drawMorph(pM,pD);const fr=(pM>prevM||pD>prevD)&&figR;
+  if(fr&&pM>prevM)emit(fr,F.orderM,F.fieldM,alphaA,prevM*(1+2*SOFT)-SOFT,pM*(1+2*SOFT)-SOFT,0);
+  if(fr&&pD>prevD)emit(fr,F.orderD,F.fieldD,alphaB,prevD*(1+2*SOFT)-SOFT,pD*(1+2*SOFT)-SOFT,1)}
+ prevM=pM;prevD=pD;
+ // matahari terbenam selagi Chrollo terbakar, supaya lingkaran tidak tertinggal kosong di akhir hero
+ if(pD!==setL){setL=pD;stage.style.setProperty('--set',pD.toFixed(3))}
+ // suasana: senja ungu saat Chrollo, kana ikut berganti
+ const darkness=pM*(1-pD*.6);
+ if(Math.abs(darkness-darkL)>.002){darkL=darkness;dusk.style.opacity=darkness.toFixed(3);dusk.style.visibility=darkness>.001?'visible':'';stage.classList.toggle('is-dark',darkness>.55)}
+ if(!spot){const k=pM>.5&&pD<.9?KANA_B:KANA_A;if(kana.textContent!==k)kana.textContent=k}
+ // quote muncul saat Chrollo berdiri penuh
+ const q=pM>.96&&pD<.08;if(q&&!inQ)nextQuote();inQ=q;stage.classList.toggle('is-q',q);
+ // debu + serpihan
+ cx.clearRect(0,0,W,H);
+ const night=spot||darkness>.5;
+ for(const p of ps){p.y-=p.v*(1+pZ*3);p.a+=.01*p.w;if(p.y<-.05){p.y=1.05;p.x=Math.random()}
+  const x=p.x*W+Math.sin(p.a)*18-pmx*p.s*6,y=p.y*H,c=Math.cos(p.a),s=Math.sin(p.a);
+  cx.setTransform(c*DP,s*DP,-s*DP,c*DP,x*DP,y*DP);cx.globalAlpha=.55;
+  cx.fillStyle=night?(p.o?'#c9a227':'#3a2a52'):(p.o?'#d9480f':'#f6f5f1');
+  cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2)}
+ for(let i=bits.length-1;i>=0;i--){const b=bits[i];b.x+=b.vx;b.y+=b.vy;b.vy-=.02;b.vx*=.995;b.a+=b.va;b.l-=b.dl;if(b.l<=0){bits.splice(i,1);continue}
+  const c=Math.cos(b.a),s=Math.sin(b.a);cx.setTransform(c*DP,s*DP,-s*DP,c*DP,b.x*DP,b.y*DP);cx.globalAlpha=b.l*.9;cx.fillStyle=b.c;cx.fillRect(-b.s/2,-b.s/3,b.s,b.s*.66)}
+ cx.setTransform(DP,0,0,DP,0,0);cx.globalAlpha=1;
+};
+const start=()=>{if(running||reduce)return;running=true;requestAnimationFrame(frame)};
+// loop hanya hidup saat hero terlihat; berhenti total setelah lewat
+let loaded=false;
+new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible&&loaded)start()}).observe(stage);
+addEventListener('scroll',()=>{loaded=true;if(visible)start()},{passive:true,once:true});
+// kerja berat setelah halaman selesai dimuat, saat browser senggang
+const warm=()=>{loaded=true;if(visible)start();idle(()=>{buildFields();loadAlt()},2500)};
+document.readyState==='complete'?warm():addEventListener('load',warm,{once:true});
+}
+}
+</script>

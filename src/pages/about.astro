@@ -21,7 +21,9 @@ const formatPeriod = (period: string) => period.replace(/\s+-\s+/g, ' — ');
 const headerStats = (profileData.stats ?? []).slice(0, 4).map((stat) => ({
   label: /professional/i.test(stat.label)
     ? 'Aktif Sejak'
-    : /role/i.test(stat.label)
+    : /intern/i.test(stat.label)
+      ? 'Magang Industri'
+      : /role/i.test(stat.label)
       ? 'Peran'
       : /project/i.test(stat.label)
         ? 'Proyek'
@@ -40,45 +42,45 @@ const headerStats = (profileData.stats ?? []).slice(0, 4).map((stat) => ({
   <PageHeader
     class="relative z-10"
     title="The Engineer Behind the Code"
-    description="Fondasi akademis, sertifikasi, dan pengalaman lapangan yang membentuk cara saya membangun sistem."
+    description="Fondasi akademis, sertifikasi, dan pengalaman lapangan yang membentuk cara saya membangun sistem. Berbasis di Subang, siap relokasi dan WFO di mana pun di Indonesia."
   >
     {headerStats.length > 0 && (
-      <dl slot="meta" class="border-t border-outline-strong">
+      <dl slot="meta" class="about-meta land-intro-fade" style="--intro-delay: 0.42s">
         {headerStats.map((stat) => (
-          <div class="flex items-baseline justify-between gap-4 border-b border-outline py-2.5">
-            <dt class="font-mono text-[12px] uppercase tracking-[0.12em] text-on-surface-variant">
-              {stat.label}
-            </dt>
-            <dd class="font-mono text-[13px] tabular-nums text-on-background">{stat.value}</dd>
+          <div class="about-meta-cell">
+            <span class="land-cross about-meta-cross" aria-hidden="true"></span>
+            <dt>{stat.label}</dt>
+            <dd>{stat.value}</dd>
           </div>
         ))}
       </dl>
     )}
   </PageHeader>
 
-  <section aria-labelledby="pengalaman" class="relative z-10 mb-14 md:mb-20">
+  <section aria-labelledby="pengalaman" class="about-section">
     <SectionHeader id="pengalaman" title="Pengalaman" />
 
     {experience.length > 0 ? (
-      <ol>
+      <div class="exp-list" data-exp>
+        <span class="exp-line" data-exp-line aria-hidden="true"></span>
+        <ol>
         {experience.map((exp, index) => (
-          <li class="group border-b border-outline transition-colors hover:bg-surface-hover">
-            <div class="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-4 gap-y-2 py-6 md:grid-cols-[2.5rem_11rem_minmax(0,1fr)] md:gap-x-6 md:py-7">
-              <span class="font-mono text-[12px] tabular-nums text-signal-strong">
+          <li class="exp-item" data-item>
+            <span class="exp-mark" aria-hidden="true"></span>
+            <div class="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-4 gap-y-2 py-7 md:grid-cols-[2.5rem_11rem_minmax(0,1fr)] md:gap-x-6 md:py-9">
+              <span class="font-mono text-[12px] tabular-nums text-signal-strong md:pt-2">
                 {pad(index + 1)}
               </span>
-              <span class="font-mono text-[12px] uppercase tracking-[0.08em] text-on-surface-variant md:pt-1.5">
+              <span class="font-mono text-[12px] uppercase tracking-[0.08em] text-on-surface-variant md:pt-2">
                 {formatPeriod(exp.period)}
               </span>
               <div class="col-start-2 md:col-start-3 md:row-start-1">
-                <h3 class="font-heading text-xl leading-snug tracking-tight text-on-background md:text-2xl">
-                  {exp.role}
-                </h3>
-                <p class="mt-1 font-mono text-[12px] font-semibold text-on-surface-variant">
+                <h3 class="exp-role">{exp.role}</h3>
+                <p class="mt-2 font-mono text-[12px] font-semibold text-on-surface-variant">
                   {exp.organization}
                 </p>
                 {exp.description && (
-                  <p class="mt-3 max-w-[60ch] text-[14px] leading-relaxed text-on-surface-variant">
+                  <p class="mt-3 max-w-[60ch] text-[14px] leading-relaxed text-on-surface-variant md:text-[15px]">
                     {exp.description}
                   </p>
                 )}
@@ -86,7 +88,8 @@ const headerStats = (profileData.stats ?? []).slice(0, 4).map((stat) => ({
             </div>
           </li>
         ))}
-      </ol>
+        </ol>
+      </div>
     ) : (
       <p class="border-b border-outline py-6 text-[14px] text-on-surface-variant">
         Belum ada pengalaman yang dipublikasikan.
@@ -94,29 +97,28 @@ const headerStats = (profileData.stats ?? []).slice(0, 4).map((stat) => ({
     )}
   </section>
 
-  <section aria-labelledby="pendidikan" class="relative z-10 mb-14 md:mb-20">
+  <section aria-labelledby="pendidikan" class="about-section">
     <SectionHeader id="pendidikan" title="Pendidikan" />
 
     {education.length > 0 ? (
-      <div class="mt-6 grid gap-x-8 gap-y-6 md:grid-cols-2">
+      <div class="mt-8 grid gap-x-10 gap-y-8 md:grid-cols-2">
         {education.map((edu) => (
-          <article class="border-b border-outline pb-6">
+          <article class="about-card" data-item>
+            <span class="land-cross about-card-cross" aria-hidden="true"></span>
             <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <h3 class="font-heading text-xl leading-snug tracking-tight text-on-background">
-                {edu.degree}
-              </h3>
+              <h3 class="about-card-title">{edu.degree}</h3>
               <span class="font-mono text-[12px] tabular-nums text-on-surface-variant">
                 GPA {edu.gpa}
               </span>
             </div>
-            <p class="mt-1 font-mono text-[12px] font-semibold text-on-surface-variant">
+            <p class="mt-2 font-mono text-[12px] font-semibold text-on-surface-variant">
               {edu.institution}
             </p>
             {edu.highlights.length > 0 && (
               <ul class="mt-4 space-y-2.5">
                 {edu.highlights.map((highlight) => (
-                  <li class="flex items-start gap-3 text-[13px] leading-relaxed text-on-surface-variant">
-                    <span class="mt-[9px] h-px w-3 shrink-0 bg-outline-strong" aria-hidden="true"></span>
+                  <li class="flex items-start gap-3 text-[13px] leading-relaxed text-on-surface-variant md:text-[14px]">
+                    <span class="mt-[9px] h-px w-3 shrink-0 bg-on-background" aria-hidden="true"></span>
                     <span>{highlight}</span>
                   </li>
                 ))}
@@ -132,14 +134,15 @@ const headerStats = (profileData.stats ?? []).slice(0, 4).map((stat) => ({
     )}
   </section>
 
-  <section aria-labelledby="sertifikasi" class="relative z-10 mb-14 md:mb-20">
+  <section aria-labelledby="sertifikasi" class="about-section">
     <SectionHeader id="sertifikasi" title="Sertifikasi" />
 
     {certifications.length > 0 ? (
-      <ul class="mt-6 grid gap-x-8 md:grid-cols-2">
+      <ul class="mt-6 grid gap-x-10 md:grid-cols-2">
         {certifications.map((cert) => (
-          <li class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-outline py-4">
-            <span class="text-[14px] font-semibold text-on-background">{cert.name}</span>
+          <li class="about-cert" data-item>
+            <span class="land-cross about-card-cross" aria-hidden="true"></span>
+            <span class="text-[15px] font-semibold text-on-background">{cert.name}</span>
             <span class="shrink-0 font-mono text-[12px] text-on-surface-variant">{cert.issuer}</span>
           </li>
         ))}
@@ -151,23 +154,22 @@ const headerStats = (profileData.stats ?? []).slice(0, 4).map((stat) => ({
     )}
   </section>
 
-  <section aria-labelledby="volunteering" class="relative z-10">
+  <section aria-labelledby="volunteering" class="about-section about-section-last">
     <SectionHeader id="volunteering" title="Volunteering" />
 
     {activitiesData.length > 0 ? (
-      <div class="mt-6 grid gap-x-8 gap-y-8 md:grid-cols-2">
+      <div class="mt-8 grid gap-x-10 gap-y-10 md:grid-cols-2">
         {activitiesData.map((activity) => (
-          <article class="border-b border-outline pb-6">
+          <article class="about-card" data-item>
+            <span class="land-cross about-card-cross" aria-hidden="true"></span>
             <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-              <h3 class="font-heading text-lg leading-snug tracking-tight text-on-background md:text-xl">
-                {activity.title}
-              </h3>
+              <h3 class="about-card-title">{activity.title}</h3>
               <Tag>{activity.type}</Tag>
             </div>
-            <p class="mt-1 font-mono text-[12px] font-semibold text-on-surface-variant">
+            <p class="mt-2 font-mono text-[12px] font-semibold text-on-surface-variant">
               {activity.organization}
             </p>
-            <p class="mt-3 max-w-[60ch] text-[13px] leading-relaxed text-on-surface-variant">
+            <p class="mt-3 max-w-[60ch] text-[13px] leading-relaxed text-on-surface-variant md:text-[14px]">
               {activity.description}
             </p>
             {activity.highlights.length > 0 && (
@@ -189,3 +191,203 @@ const headerStats = (profileData.stats ?? []).slice(0, 4).map((stat) => ({
     )}
   </section>
 </Layout>
+
+<script>
+  import { animateBatch, animateTitles, inView, runMotion } from '../scripts/motion';
+
+  // Header (judul, deskripsi, meta) sudah dianimasikan CSS di layar pertama;
+  // GSAP dimuat setelah idle hanya untuk bagian di bawahnya.
+  runMotion((kit) => {
+      const { gsap } = kit;
+      animateTitles(kit);
+
+      // Garis tinta pengalaman tergambar mengikuti scroll (native, tanpa lag).
+      // Kalau daftar sudah terlihat saat motion siap, garis dibiarkan utuh.
+      const line = document.querySelector<HTMLElement>('[data-exp-line]');
+      const list = document.querySelector<HTMLElement>('[data-exp]');
+      if (line && list && !inView(list)) {
+        gsap.fromTo(
+          line,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            ease: 'none',
+            scrollTrigger: { trigger: list, start: 'top 75%', end: 'bottom 60%', scrub: true },
+          },
+        );
+      }
+
+      animateBatch(kit, '[data-item]');
+  });
+</script>
+
+<style>
+  .about-section {
+    position: relative;
+    z-index: 10;
+    margin-bottom: 5rem;
+  }
+
+  .about-section-last {
+    margin-bottom: 0;
+  }
+
+  /* Meta header: gaya spec strip landing (label mono, nilai display). */
+  .about-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--color-on-background);
+    border-bottom: 1px solid var(--color-on-background);
+  }
+
+  .about-meta-cell {
+    position: relative;
+    min-width: 0;
+    padding: 1.1rem 1rem 1.3rem;
+    border-left: 1px solid var(--color-outline-strong);
+  }
+
+  .about-meta-cell:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .about-meta-cell:nth-child(n + 3) {
+    border-top: 1px solid var(--color-outline-strong);
+  }
+
+  .about-meta-cross {
+    right: -7px;
+    bottom: -7px;
+  }
+
+  .about-meta-cell:nth-child(even) .about-meta-cross,
+  .about-meta-cell:nth-child(n + 3) .about-meta-cross {
+    display: none;
+  }
+
+  .about-meta-cell dt {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-on-surface-variant);
+  }
+
+  .about-meta-cell dd {
+    margin-top: 0.5rem;
+    font-family: var(--font-heading);
+    font-size: clamp(1.15rem, 2vw, 1.5rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-on-background);
+    overflow-wrap: break-word;
+  }
+
+  /* Pengalaman: garis tinta vertikal + penanda per peran. */
+  .exp-list {
+    position: relative;
+    margin-top: 0.5rem;
+    padding-left: 1.5rem;
+  }
+
+  .exp-line {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--color-on-background);
+    transform-origin: 50% 0;
+  }
+
+  .exp-item {
+    position: relative;
+    border-bottom: 1px solid var(--color-outline);
+  }
+
+  .exp-mark {
+    position: absolute;
+    left: calc(-1.5rem - 4px);
+    top: 2.05rem;
+    width: 10px;
+    height: 10px;
+    background: var(--color-background);
+    border: 2px solid var(--color-on-background);
+    transition: background-color 200ms ease-out;
+  }
+
+  .exp-role {
+    font-family: var(--font-heading);
+    font-size: clamp(1.4rem, 2.6vw, 2rem);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    color: var(--color-on-background);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .exp-item:hover .exp-mark {
+      background: var(--color-signal);
+    }
+  }
+
+  /* Kartu pendidikan / sertifikasi / volunteering: garis tinta + crosshair. */
+  .about-card {
+    position: relative;
+    padding-bottom: 1.75rem;
+    border-bottom: 1px solid var(--color-on-background);
+  }
+
+  .about-card-cross {
+    left: -6px;
+    bottom: -7px;
+  }
+
+  .about-card-title {
+    font-family: var(--font-heading);
+    font-size: clamp(1.25rem, 2vw, 1.6rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--color-on-background);
+  }
+
+  .about-cert {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--color-on-background);
+  }
+
+  @media (min-width: 768px) {
+    .about-section {
+      margin-bottom: 7rem;
+    }
+
+    .about-section-last {
+      margin-bottom: 0;
+    }
+
+    .exp-list {
+      padding-left: 2rem;
+    }
+
+    .exp-mark {
+      left: calc(-2rem - 4px);
+      top: 2.6rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .exp-mark {
+      transition: none;
+    }
+  }
+</style>

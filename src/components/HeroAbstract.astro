@@ -304,7 +304,10 @@ const marqueeItems = [
     pointer-events: none;
     opacity: 0.07;
     mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+    /* Tile kecil berulang: feTurbulence dihitung sekali untuk 160px, bukan
+       untuk seluruh hero (sebelumnya ±2 detik kerja main thread di ponsel). */
+    background-size: 160px 160px;
+    background-image: url("data:image/svg+xml,%3Csvg width='160' height='160' viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
   }
 
   .hero-stage {
@@ -319,15 +322,15 @@ const marqueeItems = [
     left: var(--hero-pad);
     top: 35%;
     z-index: 14;
-    width: min(36vw, 480px);
-    max-width: 480px;
+    width: min(40vw, 600px);
+    max-width: 600px;
     padding: 0;
   }
 
   .hero-headline {
     margin: 0;
     font-family: var(--font-heading);
-    font-size: clamp(3.8rem, 6vw, 6.2rem);
+    font-size: clamp(4.4rem, 7.2vw, 8rem);
     font-weight: 600;
     line-height: 0.88;
     letter-spacing: -0.06em;
@@ -609,6 +612,18 @@ const marqueeItems = [
       0 38px 80px rgba(0, 0, 0, 0.55);
     transform: rotateY(-12deg) rotateX(5deg) rotateZ(-3deg);
     transform-style: preserve-3d;
+    /* Pintu admin tersembunyi: tiga klik/ketuk cepat. Wrapper `pointer-events:
+       none`, jadi hanya frame yang menerima klik. Tanpa kursor/hint. */
+    pointer-events: auto;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .hero-app-frame.is-admin-jump .hero-app-live i {
+    background: var(--hero-lime);
+    box-shadow: 0 0 0 4px rgba(204, 255, 51, 0.28);
   }
 
   .hero-app-bar {
@@ -709,8 +724,9 @@ const marqueeItems = [
     overflow: hidden;
     border-top: 1px solid var(--hero-line);
     border-bottom: 1px solid var(--hero-line);
-    background: rgba(8, 9, 7, 0.72);
-    backdrop-filter: blur(6px);
+    /* Tanpa backdrop-filter: blur di belakang marquee yang terus bergerak
+       mahal di GPU ponsel; latar sedikit lebih pekat menggantikannya. */
+    background: rgba(8, 9, 7, 0.8);
   }
 
   .hero-marquee-track {
@@ -754,7 +770,7 @@ const marqueeItems = [
     }
 
     .hero-headline {
-      font-size: clamp(2.9rem, 4.7vw, 4.2rem);
+      font-size: clamp(3.4rem, 6vw, 5.2rem);
     }
 
     .hero-app-wrap {
@@ -842,7 +858,7 @@ const marqueeItems = [
     }
 
     .hero-headline {
-      font-size: clamp(3.2rem, 7.8vw, 4.6rem);
+      font-size: clamp(3.6rem, 9.6vw, 5.6rem);
     }
 
     .hero-subtext {
@@ -920,7 +936,7 @@ const marqueeItems = [
     }
 
     .hero-headline {
-      font-size: clamp(3.1rem, 13vw, 4rem);
+      font-size: clamp(3.4rem, 16vw, 4.8rem);
     }
 
     .hero-subtext {
@@ -1150,5 +1166,46 @@ const marqueeItems = [
 
     hero.addEventListener('pointermove', onPointerMove, { passive: true });
     hero.addEventListener('pointerleave', deactivate);
+  }
+</script>
+
+<script>
+  // Pintu admin tersembunyi: tiga klik/ketuk cepat di jendela app GIS Sentry
+  // membuka /admin. Hanya navigasi: middleware tetap mengarahkan yang belum
+  // login ke /admin/login?redirect=%2Fadmin. Skrip terpisah dari spotlight
+  // karena spotlight berhenti di ponsel, sedangkan ini harus jalan di semua
+  // perangkat (klik, bukan pointermove).
+  const frame = document.querySelector<HTMLElement>('.hero-app-frame');
+
+  if (frame) {
+    const WINDOW_MS = 700;
+    const MAX_DRIFT_PX = 40;
+    let taps = 0;
+    let lastAt = 0;
+    let lastX = 0;
+    let lastY = 0;
+
+    const urlLabel = frame.querySelector<HTMLElement>('.hero-app-url');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const openAdmin = () => {
+      frame.classList.add('is-admin-jump');
+      if (urlLabel) urlLabel.textContent = 'gis-sentry / admin';
+      window.setTimeout(() => window.location.assign('/admin'), reduceMotion.matches ? 0 : 260);
+    };
+
+    frame.addEventListener('click', (event) => {
+      const now = performance.now();
+      const near = Math.hypot(event.clientX - lastX, event.clientY - lastY) <= MAX_DRIFT_PX;
+      taps = now - lastAt <= WINDOW_MS && near ? taps + 1 : 1;
+      lastAt = now;
+      lastX = event.clientX;
+      lastY = event.clientY;
+
+      if (taps >= 3) {
+        taps = 0;
+        openAdmin();
+      }
+    });
   }
 </script>

@@ -243,6 +243,20 @@ const isActive = (href: string) =>
           <h1 class="truncate text-sm font-semibold text-on-background sm:text-base">{title}</h1>
 
           <div class="ml-auto flex items-center gap-2">
+            <button
+              type="button"
+              id="cmdk-open"
+              aria-haspopup="dialog"
+              aria-label="Buka pencarian cepat"
+              title="Pencarian cepat"
+              class="inline-flex h-9 items-center gap-2 border border-outline px-2.5 text-[12px] font-semibold text-on-surface-variant transition-colors duration-150 hover:border-accent hover:text-accent"
+            >
+              <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" />
+              </svg>
+              <span class="hidden sm:inline">Cari</span>
+              <kbd id="cmdk-kbd" class="hidden border border-outline px-1.5 py-0.5 font-mono text-[10px] font-medium sm:inline">Ctrl K</kbd>
+            </button>
             <a
               href="/admin/profile"
               title={user?.email ?? 'Profil admin'}
@@ -261,7 +275,43 @@ const isActive = (href: string) =>
 
     <div id="toast-root" class="pointer-events-none fixed bottom-4 right-4 z-[100] flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2"></div>
 
+    <!-- Palet perintah (Ctrl/Cmd+K). <dialog> modal: Esc, backdrop, latar inert. -->
+    <dialog
+      id="cmdk"
+      aria-label="Pencarian cepat"
+      data-pages={JSON.stringify(nav.map(({ href, label }) => ({ href, label })))}
+      class="mx-auto mb-auto mt-[12vh] max-h-[calc(100dvh-14vh)] w-[calc(100%-2rem)] max-w-xl overflow-visible bg-transparent p-0 text-on-background backdrop:bg-black/50"
+    >
+      <div class="flex max-h-[calc(100dvh-14vh)] flex-col border border-outline bg-background shadow-lg">
+        <div class="flex items-center gap-3 border-b border-outline px-4">
+          <svg class="h-4 w-4 shrink-0 text-on-surface-variant" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" />
+          </svg>
+          <input
+            id="cmdk-input"
+            type="text"
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="cmdk-list"
+            aria-autocomplete="list"
+            aria-label="Cari halaman, project, atau aksi"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="Cari halaman, project, atau aksi…"
+            class="min-w-0 flex-1 bg-transparent py-3.5 text-sm text-on-background outline-none placeholder:text-on-surface-variant"
+          />
+          <kbd class="hidden border border-outline px-1.5 py-0.5 font-mono text-[10px] text-on-surface-variant sm:inline">Esc</kbd>
+        </div>
+        <ul id="cmdk-list" role="listbox" aria-label="Hasil" class="min-h-0 flex-1 overflow-y-auto py-1.5"></ul>
+        <p id="cmdk-note" class="border-t border-outline px-4 py-2 text-[11px] text-on-surface-variant"></p>
+        <p id="cmdk-live" class="sr-only" aria-live="polite"></p>
+      </div>
+    </dialog>
+
     <script>
+      import { initCommandPalette } from '../scripts/command-palette';
+
       // Sidebar collapse (desktop)
       const docRoot = document.documentElement;
       const sidebarToggle = document.getElementById('sidebar-toggle');
@@ -312,21 +362,67 @@ const isActive = (href: string) =>
           ? '<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />'
           : '<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />';
 
-      (window as any).toast = (message: string, type: 'success' | 'error' = 'success') => {
+      interface ToastOptions {
+        /** Tombol di toast, mis. "Urungkan". Toast bertombol berhenti menghitung mundur saat disorot. */
+        action?: { label: string; onClick: () => void | Promise<void> };
+        /** Lama tampil (ms). Bawaan 3200. */
+        duration?: number;
+      }
+
+      (window as any).toast = (message: string, type: 'success' | 'error' = 'success', options: ToastOptions = {}) => {
         const el = document.createElement('div');
         el.className =
           'pointer-events-auto flex items-start gap-2.5 border px-4 py-3 text-sm shadow-sm ' +
           (type === 'error'
             ? 'border-error/30 bg-error/10 text-error'
             : 'border-success/30 bg-success/10 text-success');
-        el.innerHTML = `<svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">${icon(type)}</svg><span class="text-on-background">${message}</span>`;
-        root?.appendChild(el);
-        setTimeout(() => {
+        // Ikon dari string konstan; pesan lewat textContent (bisa berisi nama
+        // file atau teks error server, jangan disisipkan sebagai HTML).
+        el.innerHTML = `<svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">${icon(type)}</svg><span class="text-on-background"></span>`;
+        el.querySelector('span')!.textContent = message;
+        el.setAttribute('role', type === 'error' ? 'alert' : 'status');
+        const dismiss = () => {
           el.style.opacity = '0';
           el.style.transition = 'opacity .15s ease';
           setTimeout(() => el.remove(), 180);
-        }, 3200);
+        };
+        let timer = 0;
+        const arm = () => {
+          // mouseleave + focusout bisa memanggil ini berturut-turut: hanya satu timer yang hidup.
+          window.clearTimeout(timer);
+          timer = window.setTimeout(dismiss, options.duration ?? 3200);
+        };
+
+        const { action } = options;
+        if (action) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = action.label;
+          button.className =
+            'ml-auto shrink-0 self-center border border-on-background/40 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-on-background transition-colors duration-150 hover:bg-on-background hover:text-background disabled:opacity-50';
+          button.addEventListener('click', async () => {
+            window.clearTimeout(timer);
+            button.disabled = true;
+            try {
+              await action.onClick();
+            } finally {
+              dismiss();
+            }
+          });
+          el.append(button);
+          // Beri waktu membaca dan menjangkau tombolnya.
+          el.addEventListener('mouseenter', () => window.clearTimeout(timer));
+          el.addEventListener('mouseleave', arm);
+          el.addEventListener('focusin', () => window.clearTimeout(timer));
+          el.addEventListener('focusout', arm);
+        }
+
+        root?.appendChild(el);
+        arm();
       };
+
+      // Palet perintah Ctrl/Cmd+K
+      initCommandPalette({ logout });
     </script>
   </body>
 </html>
