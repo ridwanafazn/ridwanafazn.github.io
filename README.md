@@ -58,7 +58,7 @@ portofx-v2/
 ├── src/
 │   ├── lib/         # auth, db, cloudinary, validation
 │   ├── pages/       # /, /about, /projects/*, /admin/*, /preview/*
-│   ├── components/  # UI (Astro components; React integration terpasang, 0 file .tsx)
+│   ├── components/  # UI (Astro components + island Preact)
 │   └── layouts/
 ├── .opencode/       # Agent skills (impeccable) + command
 ├── wrangler.jsonc   # Cloudflare Workers config

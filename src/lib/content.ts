@@ -17,6 +17,11 @@ function cdn(publicId: string, w = 1600) {
   return `https://res.cloudinary.com/${PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload/c_limit,w_${w},q_auto,f_auto/${publicId}`;
 }
 
+function thumb(publicId: string) {
+  // Thumbnail ledger 112×70 (2× DPR = 224×140): crop pintar, jauh lebih ringan dari w_480.
+  return `https://res.cloudinary.com/${PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload/c_fill,w_240,h_150,g_auto,q_auto,f_auto/${publicId}`;
+}
+
 function ogImage(publicId: string) {
   // 1200x630 untuk kartu share (OG/Twitter), crop pintar.
   return `https://res.cloudinary.com/${PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload/c_fill,w_1200,h_630,g_auto,q_auto,f_auto/${publicId}`;
@@ -91,8 +96,10 @@ function toProject(
     techStack: row.techStack ?? [],
     highlights: row.highlights ?? [],
     isTopProject: row.isTopProject,
+    category: row.category,
     coverImage: coverPublicId ? cdn(coverPublicId, 1600) : undefined,
     previewImage: sharePublicId ? cdn(sharePublicId, 480) : undefined,
+    thumbImage: sharePublicId ? thumb(sharePublicId) : undefined,
     ogImage: sharePublicId ? ogImage(sharePublicId) : undefined,
     gallery,
     links: row.links ?? [],
@@ -141,6 +148,26 @@ export async function getProjectById(id: string): Promise<Project | null> {
   // tampil sebagai 500, bukan disamarkan jadi "tidak ditemukan".
   if (!row[0]) return null;
   return toProject(row[0], byId);
+}
+
+/**
+ * Untuk preview admin: project mana pun yang belum dihapus (draft, published,
+ * archived), dibentuk lewat `toProject` yang sama dengan halaman publik supaya
+ * preview identik (aset terhapus tersembunyi, URL dan banner sama).
+ */
+export async function getProjectForPreview(
+  slug: string,
+): Promise<{ project: Project; id: string; status: string } | null> {
+  const [rows, byId] = await Promise.all([
+    db
+      .select()
+      .from(portfolios)
+      .where(and(eq(portfolios.slug, slug), isNull(portfolios.deletedAt)))
+      .limit(1),
+    assetMap(),
+  ]);
+  const row = rows[0];
+  return row ? { project: toProject(row, byId), id: row.id, status: row.status } : null;
 }
 
 export async function getProfile(): Promise<Profile> {

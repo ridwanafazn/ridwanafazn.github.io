@@ -3,20 +3,43 @@
 export const prerender = false;
 
 import AdminLayout from '../../layouts/AdminLayout.astro';
-import { getAdminStats, listPortfolios } from '../../lib/queries';
+import AttentionItem from '../../components/admin/AttentionItem.astro';
+import { getAdminStats, getAttentionReport, listPortfolios } from '../../lib/queries';
 
 const user = Astro.locals.user;
 const firstName = user?.name?.split(' ')[0] ?? 'Admin';
 
 let stats = { portfolios: 0, published: 0, draft: 0, assets: 0, activities: 0 };
 let recent: Awaited<ReturnType<typeof listPortfolios>> = [];
+let attention: Awaited<ReturnType<typeof getAttentionReport>> | null = null;
 let error: string | null = null;
 
 try {
-  [stats, recent] = await Promise.all([getAdminStats(), listPortfolios({ limit: 5 })]);
+  // "Perlu perhatian" hanya pelengkap: bila gagal, dashboard tetap tampil tanpanya.
+  [stats, recent, attention] = await Promise.all([
+    getAdminStats(),
+    listPortfolios({ limit: 5 }),
+    getAttentionReport().catch(() => null),
+  ]);
 } catch (err) {
   error = err instanceof Error ? err.message : String(err);
 }
+
+const ATTENTION_VISIBLE = 5;
+const flagged = attention?.projects ?? [];
+const flaggedShown = flagged.slice(0, ATTENTION_VISIBLE);
+const flaggedRest = flagged.slice(ATTENTION_VISIBLE);
+const draftCount = attention?.drafts ?? 0;
+const unusedCount = attention?.unusedAssets ?? 0;
+const attentionSummary = !attention
+  ? ''
+  : attention.warnCount > 0
+    ? `${attention.warnCount} project punya gambar hilang atau belum ada cover.`
+    : flagged.length > 0
+      ? `${flagged.length} project published bisa dilengkapi.`
+      : 'Semua project published sudah lengkap.';
+const noteLink =
+  'border border-outline px-2.5 py-1.5 text-[11px] font-semibold text-on-surface-variant transition-colors duration-150 hover:border-accent hover:text-accent';
 
 const cards = [
   {
@@ -120,6 +143,54 @@ const quickActions = [
       ))
     }
   </section>
+
+  {
+    attention && (
+      <section class="mt-8 border border-outline bg-surface" aria-labelledby="attention-title">
+        <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+          <div>
+            <h2 id="attention-title" class="text-sm font-bold text-on-background">Perlu perhatian</h2>
+            <p class="mt-0.5 text-[11px] text-on-surface-variant">{attentionSummary}</p>
+          </div>
+          {(draftCount > 0 || unusedCount > 0) && (
+            <div class="flex flex-wrap gap-2">
+              {draftCount > 0 && (
+                <a href="/admin/portfolio?status=draft" class={noteLink}>
+                  {draftCount} draft belum dipublish
+                </a>
+              )}
+              {unusedCount > 0 && (
+                <a href="/admin/assets?filter=unused" class={noteLink}>
+                  {unusedCount} gambar belum dipakai
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+
+        {flaggedShown.length > 0 && (
+          <ul class="divide-y divide-outline/60 border-t border-outline/70">
+            {flaggedShown.map((project) => (
+              <AttentionItem project={project} />
+            ))}
+          </ul>
+        )}
+
+        {flaggedRest.length > 0 && (
+          <details class="border-t border-outline/70">
+            <summary class="cursor-pointer px-5 py-3 text-[12px] font-semibold text-on-surface-variant transition-colors duration-150 hover:text-accent">
+              Tampilkan {flaggedRest.length} lainnya
+            </summary>
+            <ul class="divide-y divide-outline/60 border-t border-outline/60">
+              {flaggedRest.map((project) => (
+                <AttentionItem project={project} />
+              ))}
+            </ul>
+          </details>
+        )}
+      </section>
+    )
+  }
 
   <div class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[1.55fr_1fr]">
     <section class="overflow-hidden border border-outline bg-surface">

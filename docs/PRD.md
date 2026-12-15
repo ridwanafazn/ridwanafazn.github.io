@@ -1,7 +1,7 @@
 # PRD — Product Requirements Document
 ## Portofx v2: Personal Portfolio dengan Custom Admin Panel
 
-> **Reality check (2026-11-15):** dokumen ini **riwayat produk**, bukan status. MVP sudah live di `https://ridwanafazn.my.id`. Yang **belum** dari daftar P0 di bawah: OG/Twitter card, JSON-LD, `meta description`, halaman 404, rate limit login. 13 project di Neon, **0 cover**, 54 gambar galeri.
+> **Reality check (2026-12-16):** dokumen ini **riwayat produk**, bukan status. MVP sudah live di `https://ridwanafazn.my.id`, termasuk OG/Twitter card, JSON-LD, `meta description`, halaman 404, dan rate limit login. Status terbaru: `docs/HANDOFF.md`.
 
 > **Catatan implementasi (2026-11-11):** Public pages kini **SSR + edge cache 60s** (bukan prerendered) agar edit dari admin langsung tampil. Sanity sudah dihapus. State terbaru: **`docs/HANDOFF.md`**.
 
@@ -44,7 +44,7 @@
 ### 3.1 Public Website (SSR + edge cache 60s)
 | Feature | Description | Priority |
 |---|---|---|
-| **Home (/)** | HeroAbstract (poster), spec strip Based in/Fokus/Kontak, Featured Projects (ledger), Tech Stack, GitHub heatmap | P0 |
+| **Home (/)** | HeroSorot, spec strip Based in/Fokus/Kontak, Featured Projects (ledger), Tech Stack, GitHub heatmap | P0 |
 | **About (/about)** | Record ledger: experience berindeks, Education, Certifications, Volunteering/Activities | P0 |
 | **Projects List (/projects)** | ProjectLedger (indeks + thumbnail + role + stack) + ImageTrail desktop; filter belum ada | P0 |
 | **Project Detail (/projects/[id])** | Meta plate, lead image, narasi `##`, Hasil, galeri slider, next project | P0 |

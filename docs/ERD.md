@@ -116,6 +116,7 @@ erDiagram
         jsonb links "DEFAULT '[]' ::jsonb"
         boolean is_top_project "DEFAULT false"
         varchar status "DEFAULT 'draft', ENUM(draft,published,archived)"
+        varchar category "NOT NULL DEFAULT 'exploration': professional|client|exploration|college"
         timestamptz published_at "NULLABLE"
         jsonb seo "NULLABLE: {title, description, ogImage, noIndex}"
         integer "order" "DEFAULT 0"

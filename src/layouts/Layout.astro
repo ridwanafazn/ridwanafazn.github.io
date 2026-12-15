@@ -13,6 +13,8 @@ interface Props {
   gateNav?: boolean;
   /** Homepage: hero full-bleed mulai dari atas viewport. */
   bareHero?: boolean;
+  /** Preload potret HeroAbstract (hanya relevan bila bareHero). Matikan untuk hero lain. */
+  heroPreload?: boolean;
 }
 
 const {
@@ -22,6 +24,7 @@ const {
   noindex = false,
   gateNav = false,
   bareHero = false,
+  heroPreload = true,
 } = Astro.props;
 
 const base = import.meta.env.BASE_URL;
@@ -63,12 +66,13 @@ const ogImage = new URL(image ?? '/og.png', Astro.site ?? Astro.url.origin).href
         <meta name="twitter:description" content={description} />
         <meta name="twitter:image" content={ogImage} />
 
-        <!-- Font self-host: preload yang dipakai di atas lipatan -->
+        <!-- Font self-host: preload hanya judul (Bricolage) + teks (Public Sans).
+             JetBrains Mono (label kecil) dimuat biasa lewat @font-face supaya
+             tidak berebut bandwidth dengan foto hero / H1. -->
         <link rel="preload" href="/fonts/bricolage-grotesque-normal-var.woff2" as="font" type="font/woff2" crossorigin />
         <link rel="preload" href="/fonts/public-sans-normal-var.woff2" as="font" type="font/woff2" crossorigin />
-        <link rel="preload" href="/fonts/jetbrains-mono-normal-var.woff2" as="font" type="font/woff2" crossorigin />
         <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
-        {bareHero && (
+        {bareHero && heroPreload && (
           <link
             rel="preload"
             as="image"

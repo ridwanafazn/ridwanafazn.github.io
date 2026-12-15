@@ -1,4 +1,7 @@
 ---
+// Header halaman publik non-hero (/about, /projects). Judul memakai skala
+// display + stabilo lime yang sama dengan judul section landing; animasinya
+// (huruf naik + sapuan stabilo) datang dari src/scripts/motion.ts.
 interface Props {
   title: string;
   description?: string;
@@ -9,18 +12,18 @@ const { title, description, class: className } = Astro.props;
 const hasMeta = Astro.slots.has('meta');
 ---
 
-<header class:list={['reveal mb-10 md:mb-14', className]}>
-  <div class:list={[hasMeta && 'grid gap-8 md:grid-cols-12 md:items-end']}>
-    <div class:list={[hasMeta && 'md:col-span-8']}>
-      <h1 class="page-title text-on-background">{title}</h1>
+<header class:list={['mb-12 md:mb-16', className]}>
+  <div class:list={[hasMeta && 'grid gap-10 lg:grid-cols-12 lg:items-end']}>
+    <div class:list={[hasMeta && 'lg:col-span-8']}>
+      <h1 class="land-title land-intro"><span class="land-hl" data-hl>{title}</span></h1>
       {description && (
-        <p class="mt-5 max-w-[62ch] text-[15px] leading-relaxed text-on-surface-variant md:text-lg">
+        <p class="mt-6 max-w-[62ch] text-[15px] leading-relaxed text-on-surface-variant md:text-lg land-intro-fade">
           {description}
         </p>
       )}
     </div>
     {hasMeta && (
-      <div class="md:col-span-4">
+      <div class="lg:col-span-4">
         <slot name="meta" />
       </div>
     )}
