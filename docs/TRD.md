@@ -7,8 +7,8 @@
 
 > **Reality check (2026-11-15):**
 > - Public punya **satu island Preact compat** (`ProjectTrail.tsx`, desktop-only) untuk ImageTrail; admin tetap **Astro components**. Tidak ada React penuh. Motion halaman publik memakai **GSAP** (ScrollTrigger + SplitText) lewat dynamic import di `src/scripts/motion.ts` (sejak 2026-12-06).
-> - Rate limit, CSP, HSTS, RBAC, Sentry, Resend, `@astrojs/sitemap` **belum diimplementasikan** (lihat §7).
-> - KV hanya binding `SESSION`; tidak ada namespace `RATE_LIMIT`.
+> - Rate limit login, CSP, HSTS **sudah diimplementasikan** (lihat §7). RBAC, Sentry, Resend, `@astrojs/sitemap` tidak dipakai.
+> - KV hanya binding `SESSION`; tidak ada namespace `RATE_LIMIT` (rate limit memakai binding `LOGIN_RATE_LIMIT`).
 > - `AUTH_COOKIE_*` di `wrangler.jsonc` tidak dibaca `src/lib/auth.ts`.
 
 > **Koreksi penting dibanding v1.0:**

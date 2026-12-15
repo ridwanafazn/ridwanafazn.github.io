@@ -8,14 +8,14 @@
 
 ## 0. Reality check — klaim lama vs kondisi aktual
 
-| Klaim di dokumen lama | Aktual (2026-11-15) |
+| Klaim di dokumen lama | Aktual (2026-12-16) |
 |---|---|
-| "Public site **zero-JS**" | **Salah.** Public memuat IntersectionObserver reveal, slider galeri, lightbox, dan menu mobile. Three.js/globe tidak lagi dipakai di homepage (HeroAbstract). |
+| "Public site **zero-JS**" | **Salah.** Public memuat IntersectionObserver reveal, slider galeri, lightbox, dan menu mobile. Three.js/globe tidak lagi dipakai di homepage (HeroSorot). |
 | Palette blue-800 + orange accent + dark mode otomatis | **Salah.** Sekarang kertas hangat + satu aksen slate; **tidak ada dark mode** (tidak ada `prefers-color-scheme` maupun toggle). |
-| Admin pakai **Shadcn/UI + Radix + TanStack Table** | **Salah.** Tidak ada file `.tsx` (0). Admin = Astro components + Tailwind. |
+| Admin pakai **Shadcn/UI + Radix + TanStack Table** | **Salah.** Admin = Astro components + Tailwind + island Preact (`src/components/admin/*.tsx`). |
 | **Cloudinary Media Library Widget** untuk upload/pick | **Salah.** Upload custom: `multiple` + drag&drop, paralel maks 3, signature sekali per batch, progress + error per file. |
 | Icon public Material Symbols, **admin Lucide React** | **Salah.** Sejak Fase A: public memakai **inline SVG** (`Icon.astro`), admin memakai SVG path inline di nav. Tidak ada icon font. |
-| 10 project, 1 asset | **Salah.** 13 project, 55 asset, 54 gambar galeri, **0 cover**. |
+| 10 project, 1 asset | **Salah.** 18 project, 111 asset, semua project punya cover (per 2026-12-06). |
 
 ---
 
@@ -28,9 +28,9 @@ Hero homepage sejak 2026-12-10 (menggantikan HeroAbstract, live deploy `8ea6f1bb
 - **Scroll (275svh):** huruf membuyar → zoom ke wajah → potret berubah wujud jadi Chrollo lewat larutan noise dari wajah keluar, tepi oranye menyala + bara → latar senja ungu + quote → Chrollo terbakar dari atas ke bawah jadi serpihan ungu/emas/hitam yang terbang . Hero tidak bisa "nyangkut" di tengah: sedikit scroll turun → seluruh urutan diputar otomatis sampai section profil tepat di bawah navbar; sedikit naik dari situ → diputar mundur kembali ke atas (tanpa lembar profil di hero).
 - **Reduced motion:** tanpa animasi dan tanpa snap otomatis; hero setinggi satu layar.
 
-## 0.2 Hero Abstract (homepage) — 2026-11-21
+## 0.2 Hero Abstract (arsip, tidak dirender) — 2026-11-21
 
-Homepage memakai **HeroAbstract** (`src/components/HeroAbstract.astro`), bukan hero Cold Steel biasa.
+Sampai 2026-12-10 homepage memakai **HeroAbstract** (`src/components/HeroAbstract.astro`), bukan hero Cold Steel biasa.
 
 - **Full-bleed gelap** `#080907`; `Software Engineer` sebagai **h1 besar dua baris**, `Keep it simple, make it scale.` sebagai **subtext kecil memakai Public Sans**; copy desktop `top: 35%` (setara bahu); **foto cutout di tengah**, app window GIS Sentry di kanan (`top: 30%`, sejajar mulut). Tanpa CTA, tanpa stiker, label app dihapus.
 - **Tablet/mobile ≤980px:** hero `100svh` + `100dvh` (fallback), margin bawah diisi `box-shadow` ink agar browser bar tidak memperlihatkan celah cream; portrait mengisi row `1fr` (`object-fit: cover`); app satu grid cell dengan portrait, menempel **kanan-bawah**; copy di dasar; tidak ada section kedua di layar pertama. ≤640px app `150px`, margin 8px. **≤640px marquee bawah disembunyikan** (running text tidak muncul di mobile) dan copy memakai `padding: 12px 0 max(40px, env(safe-area-inset-bottom))` + jarak tagline 20px supaya headline/tagline punya ruang napas dan tidak menempel ke tepi bawah viewport.
@@ -166,7 +166,7 @@ Garis tinta 4px tanpa panah dan tanpa lintasan; hover/seret jadi oranye (`--colo
 
 | Route | Komponen | JS yang dimuat | Catatan |
 |---|---|---|---|
-| `/` | **HeroAbstract**, spec strip (Based in/Fokus/Kontak), ProjectLedger, Tech Stack, **GitHubActivity** | hero entrance/marquee/app float + nav gate 70% + **ClickSpark** SFX (Preact, desktop); spec strip/GitHub tetap | hero full-bleed; cutout portrait + app GIS Sentry; globe tidak dimuat. Spec strip memakai **Fokus: FE · BE · AI · Mobile**; value Based in/Fokus disamakan dengan email (**13px mobile / 15px desktop**). Tech Stack: ikon brand 18px + label 13px (5 kategori; **Language** baris penuh `md:col-span-2` dengan 6 item di `md:grid-cols-3 lg:grid-cols-6`, 4 kategori lain 2×2); tanpa label jumlah kategori; hover ikon ke signal. Heatmap 12 bulan: 5 langkah abu + orange hanya level tertinggi; month labels; **tanpa summary total dan tanpa legend Sedikit/Banyak**; mobile scroll horizontal mulai minggu terbaru + mask fade, hint “Geser” tetap |
+| `/` | **HeroSorot** (§0.1b; kolom berikut masih mencatat HeroAbstract lama), spec strip (Based in/Fokus/Kontak), ProjectLedger, Tech Stack, **GitHubActivity** | hero entrance/marquee/app float + nav gate 70% + **ClickSpark** SFX (Preact, desktop); spec strip/GitHub tetap | hero full-bleed; cutout portrait + app GIS Sentry; globe tidak dimuat. Spec strip memakai **Fokus: FE · BE · AI · Mobile**; value Based in/Fokus disamakan dengan email (**13px mobile / 15px desktop**). Tech Stack: ikon brand 18px + label 13px (5 kategori; **Language** baris penuh `md:col-span-2` dengan 6 item di `md:grid-cols-3 lg:grid-cols-6`, 4 kategori lain 2×2); tanpa label jumlah kategori; hover ikon ke signal. Heatmap 12 bulan: 5 langkah abu + orange hanya level tertinggi; month labels; **tanpa summary total dan tanpa legend Sedikit/Banyak**; mobile scroll horizontal mulai minggu terbaru + mask fade, hint “Geser” tetap |
 | `/about` | **Record ledger**: pengalaman berindeks; pendidikan/sertifikasi/volunteering grid hairline 2 kolom; header meta plate dari stats profil | reveal (satu per section) | tanpa kartu, gradient, icon chip; section full-width bertumpuk, bukan grid 8/4 |
 | `/projects` | **ProjectLedger** (indeks + thumbnail 72×44 + role line-clamp 2 + stack 2 item + `+N`; placeholder `—` untuk tanpa cover) | reveal grup + **ImageTrail** desktop (Preact) | tanpa carousel; stack hanya ≥lg; detail stack lengkap di halaman project |
 | `/projects/[id]` | Case study: header (judul + deskripsi di kiri — deskripsi mengisi penuh kolom 7/12, pengecualian dari `max-w-[60ch]` narasi — Peran/Stack di kanan, lalu **baris tautan selebar halaman** di bawah keduanya; di ponsel urutannya judul/deskripsi → tautan → Peran/Stack), tautan = **satu tombol** (`signal-strong`, tautan pertama sesuai urutan di admin) + **daftar ringkas** sisanya di sampingnya (di bawahnya pada <1024px) yang membungkus, atau 4 kolom di ≥1024px bila lebih dari 6 (target ≥44px mobile, ≥32px desktop), **banner horizontal 16:9** (cover → gambar galeri **landscape** pertama, yang lalu tidak diulang di slider; tanpa gambar = tanpa banner), narasi `##`, **galeri slider** (snap per kartu, tinggi kartu seragam + lebar mengikuti rasio asli tanpa crop, berhenti di ujung), Hasil, lightbox (hanya jika ada gambar), next-project | reveal + slider + lightbox | project tanpa gambar tidak merender lightbox/dialog kosong; OG jatuh ke `/og.png` |
@@ -195,7 +195,7 @@ Sudah diperbaiki:
 
 Belum:
 - ~~Cover image project (0/13)~~ — per 2026-12-06 cover sudah terpasang di 18 dari 18 project (query baca-saja); OG per-project tetap jatuh ke gambar galeri pertama bila suatu project belum punya cover.
-- ~~`/preview/portfolio/[slug]` layout lama~~ — selesai 2026-12-06 (kode, belum deploy): preview memakai `ProjectDetail.astro` + `ProjectLightbox.astro` yang sama dengan halaman publik.
+- ~~`/preview/portfolio/[slug]` layout lama~~ — selesai 2026-12-06 (deploy `0d72a706`): preview memakai `ProjectDetail.astro` + `ProjectLightbox.astro` yang sama dengan halaman publik.
 
 ### 2.2 Menulis case study (tanpa block editor)
 
