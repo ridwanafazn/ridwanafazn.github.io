@@ -511,6 +511,13 @@ neon projects list
 
 ---
 
+### SELA: persona Raka Pratama dan teks baru (2026-12-18)
+
+- **Database produksi (langsung, bukan migrasi):** record `sela` ditulis ulang: `description`, `long_description` (Masalah, Solusi, Persona demo, Arsitektur, Angka, Status), 12 `highlights`, `seo`, `cover_image_id` (`sela-v3-cover.png`, 1600×900), `gallery` 13 gambar bercaption dan beralt (11 layar HP Raka Pratama + 2 layar web desktop), tautan "Coba versi web (data uji)" (`https://sela-jurnal.pages.dev`, ikon `globe`) setelah Download APK, dan `Ollama` dihapus dari `tech_stack`. Cadangan keadaan sebelumnya: `backups/sela-sebelum-persona-raka-pratama-2026-12-18.json` (lokal, tidak di-commit).
+- **Aset:** 14 gambar diunggah lewat `/admin/assets` dengan nama `sela-v3-*.png` (tag `v3`). Gambar lama tidak dihapus. Sumber dan skrip: repo `sela-mobile`, `assets/portfolio/` (`README.md`, `persona.json`, `v3/sela-page-v3.json`, `v3/sela-narasi-v3.md`).
+- **Fakta yang harus tetap benar:** angka evaluasi (Recall@8 0,552→0,832, P95 ~38 ms, faithfulness 0,931, presisi sitasi 0,912, halusinasi 0,06) berasal dari laporan 23 Nov 2026 saat embedding masih Ollama `nomic-embed-text`. Sejak 8 Des 2026 embedding produksi memakai `openai/text-embedding-3-small` lewat OpenRouter dan **belum diukur ulang**; teks halaman menyebut itu. Jangan menulis angka baru tanpa laporan di `sela-server/test/eval/reports/`.
+- **Tidak ada deploy:** halaman SSR dengan edge cache 60 dtk, jadi perubahan DB langsung tampil.
+
 ## 11. Riwayat singkat keputusan
 
 1. **Astro 7 static + Sanity** → pindah ke **Neon + Cloudinary + Workers**.
