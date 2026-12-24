@@ -18,7 +18,7 @@ function cdn(publicId: string, w = 1600) {
 }
 
 function thumb(publicId: string) {
-  // Thumbnail ledger 112×70 (2× DPR = 224×140): crop pintar, jauh lebih ringan dari w_480.
+  // Thumbnail ledger homepage 72×44 (2× DPR lebih): crop pintar, jauh lebih ringan dari w_480.
   return `https://res.cloudinary.com/${PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload/c_fill,w_240,h_150,g_auto,q_auto,f_auto/${publicId}`;
 }
 
@@ -99,6 +99,7 @@ function toProject(
     category: row.category,
     coverImage: coverPublicId ? cdn(coverPublicId, 1600) : undefined,
     previewImage: sharePublicId ? cdn(sharePublicId, 480) : undefined,
+    previewSrcset: sharePublicId ? srcSet(sharePublicId, [480, 800, 1200]) : undefined,
     thumbImage: sharePublicId ? thumb(sharePublicId) : undefined,
     ogImage: sharePublicId ? ogImage(sharePublicId) : undefined,
     gallery,

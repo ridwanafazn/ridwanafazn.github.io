@@ -74,6 +74,8 @@ export interface Project {
   coverImage?: string;
   /** Gambar kecil untuk hover preview di ledger (w_480). */
   previewImage?: string;
+  /** srcset rasio asli untuk banner di /projects dan "Proyek berikutnya". */
+  previewSrcset?: string;
   /** Thumbnail kecil baris ledger (c_fill 240×150). */
   thumbImage?: string;
   /** Kartu share 1200×630 (cover atau gambar galeri pertama). */

@@ -279,6 +279,16 @@ Dikerjakan di atas Fase 1–2. Isi:
 - Performa (Lighthouse mobile, live): homepage skor 61 → 89–96, TBT 1.580 → 0–20 ms, Speed Index 6,5 → 2,1–2,6 dtk; `/projects` 95 → 98; `/about` 95. Penyebab utama dulu: noise `feTurbulence` seukuran hero (sekarang tile 160px). CSS di-inline, marquee dijeda di luar layar, thumbnail ledger 240×150.
 - **Deploy:** `15338db6-e0dc-47f5-af84-0e2756e9a94b` (commit `ea4ed02`). Live 200: `/`, `/about`, `/projects`, `/projects/sela`, `/sitemap.xml`.
 
+### Bagian proyek: banner didahulukan + lima perbaikan — belum deploy (2026-12-25)
+
+- `ProjectDetail.astro` (halaman publik + preview admin): urutan jadi tautan Arsip proyek → **banner** → judul/deskripsi/tautan/Peran/Stack → narasi. Menggantikan urutan "header lalu banner" dari 2026-12-06 di bawah; aturan sumber banner (cover → galeri landscape pertama) tetap.
+- H1 lebih kecil bila ada banner; project tanpa banner (saat ini Gaspol Steam) memakai ukuran lama. Banner tanpa `reveal` (elemen LCP) dan selebar layar di ponsel.
+- `/projects` (`ProjectLedger variant="archive"`): banner 16:9 (ponsel selebar layar di atas judul), kalimat pertama `description` di tiap baris, ImageTrail dilepas karena menutup deskripsi. Homepage (`compact`) tidak berubah. Field baru `Project.previewSrcset` (480/800/1200).
+- `/projects/[id]`: `highlights` jadi blok **Sorotan** di atas galeri; `caption` galeri tampil di bawah gambar; "Proyek berikutnya" memakai banner.
+- Dicek di dev: 390, 768, 1024, 1366, 1440 px; filter kategori, halaman 2, lightbox, project tanpa banner; tanpa overflow horizontal di ponsel; `tsc` dan `pnpm build` hijau. Lighthouse belum diukur ulang.
+- **Konten yang masih perlu pemilik:** ARTA di urutan pertama tetapi halamannya nyaris kosong dan kalimat pertama deskripsinya berbunyi seperti catatan internal; Orchestrix, Zenithxzn, Maqdis Connect tanpa narasi/galeri/tautan; Gaspol Steam tanpa banner; 10 dari 12 galeri tanpa caption.
+- Saat mengecek perubahan di dev, tambahkan `?v=1` ke URL: cache 60 detik juga aktif di dev.
+
 ### Header halaman proyek — SELESAI + DEPLOY (2026-12-06)
 
 - `/projects/[id]`: deskripsi mengisi kolom 7/12 di samping Peran/Stack; tautan pindah dari meta plate ke **baris selebar halaman** — tautan pertama (urutan di admin) jadi tombol `signal-strong`, sisanya daftar ringkas (4 kolom di ≥1024px bila lebih dari 6). Di ponsel urutannya judul/deskripsi → tautan → Peran/Stack.

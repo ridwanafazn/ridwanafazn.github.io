@@ -58,18 +58,43 @@ const galleryJson = JSON.stringify(
       </a>
 
       <article class="mt-5">
-        {/* Tanpa banner, bagian berikutnya sudah membawa garisnya sendiri. */}
+        {/* Banner membuka halaman. Tanpa `reveal`: ini elemen LCP, jadi langsung terlihat.
+            Di ponsel melebar sampai tepi layar (mengimbangi px-6 di <main>). */}
+        {leadImage && (
+          <figure class="-mx-6 md:mx-0">
+            <img
+              src={leadImage}
+              srcset={leadSrcset}
+              sizes="100vw"
+              alt={`${project.title} — tampilan utama`}
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
+              class="aspect-[16/9] w-full border-y border-outline bg-surface object-cover md:border-x"
+            />
+          </figure>
+        )}
+
+        {/* Tanpa garis bawah: bagian berikutnya sudah membawa garisnya sendiri. */}
         <header
           class:list={[
-            'reveal from-behind grid gap-6 pb-6 md:grid-cols-12 md:gap-x-10',
-            leadImage && 'border-b border-outline-strong',
+            'reveal from-behind grid gap-6 pb-8 md:grid-cols-12 md:gap-x-10 md:pb-10',
+            leadImage && 'pt-7 md:pt-9',
           ]}
         >
           <div class="md:col-span-7">
-            <h1 class="text-[clamp(2.5rem,6.5vw,4.25rem)] leading-[1.02] tracking-tight text-on-background">
+            {/* Banner sudah memuat nama project besar-besar, jadi judul di bawahnya lebih kecil. */}
+            <h1
+              class:list={[
+                'tracking-tight text-on-background',
+                leadImage
+                  ? 'text-[clamp(2rem,4vw,3rem)] leading-[1.08]'
+                  : 'text-[clamp(2.5rem,6.5vw,4.25rem)] leading-[1.02]',
+              ]}
+            >
               {project.title}
             </h1>
-            <p class="mt-5 text-pretty text-[15px] leading-relaxed text-on-surface-variant">
+            <p class="mt-4 text-pretty text-[15px] leading-relaxed text-on-surface-variant">
               {project.description}
             </p>
           </div>
@@ -127,21 +152,6 @@ const galleryJson = JSON.stringify(
           </dl>
         </header>
 
-        {leadImage && (
-          <figure class="reveal mt-5">
-            <img
-              src={leadImage}
-              srcset={leadSrcset}
-              sizes="100vw"
-              alt={`${project.title} — tampilan utama`}
-              loading="eager"
-              fetchpriority="high"
-              decoding="async"
-              class="aspect-[16/9] w-full border border-outline bg-surface object-cover"
-            />
-          </figure>
-        )}
-
         {narrative.map((section) => (
           <section class="reveal grid gap-4 border-t border-outline py-8 md:grid-cols-12 md:gap-8 md:py-10">
             {section.heading ? (
@@ -156,6 +166,19 @@ const galleryJson = JSON.stringify(
             </div>
           </section>
         ))}
+
+        {project.highlights && project.highlights.length > 0 && (
+          <section class="reveal grid gap-4 border-t border-outline py-8 md:grid-cols-12 md:gap-8 md:py-10">
+            <h2 class="text-xl tracking-tight text-on-background md:col-span-3 md:text-2xl">Sorotan</h2>
+            <ul class="md:col-span-8 md:col-start-5">
+              {project.highlights.map((highlight) => (
+                <li class="border-b border-outline py-2.5 text-[14px] leading-snug text-on-background first:pt-0 last:border-b-0">
+                  {highlight}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {gallery.length > 0 && (
           <section class="reveal from-behind border-t border-outline py-8 md:py-10" aria-label="Galeri">
@@ -217,8 +240,10 @@ const galleryJson = JSON.stringify(
                       class="block transition-transform duration-500 ease-out group-hover:scale-[1.02]"
                     />
                   </button>
-                  <figcaption class="mt-2 font-mono text-[12px] tabular-nums text-on-surface-variant">
-                    {pad(index + 1)}
+                  {/* w-0 + min-w-full: keterangan mengikuti lebar gambar, tidak melebarkan kartu. */}
+                  <figcaption class="mt-2 w-0 min-w-full text-[13px] leading-snug text-on-surface-variant">
+                    <span class="font-mono text-[12px] tabular-nums">{pad(index + 1)}</span>
+                    {image.caption && <span class="mt-1 block text-on-background">{image.caption}</span>}
                   </figcaption>
                 </figure>
               ))}
@@ -230,32 +255,40 @@ const galleryJson = JSON.stringify(
           </section>
         )}
 
-        {project.highlights && project.highlights.length > 0 && (
-          <section class="reveal grid gap-3 border-t border-outline py-8 md:grid-cols-12 md:gap-8 md:py-10">
-            <ul class="md:col-span-8 md:col-start-5" aria-label="Hasil">
-              {project.highlights.map((highlight) => (
-                <li class="border-b border-outline py-2.5 text-[14px] leading-snug text-on-background first:pt-0 last:border-b-0">
-                  {highlight}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
         {nextProject && (
           <nav class="reveal from-behind border-t border-outline-strong py-8 md:py-10" aria-label="Proyek berikutnya">
-            <a href={`${projectsLink}/${nextProject.id}`} class="group flex flex-col gap-2">
-              <span class="font-mono text-[12px] uppercase tracking-[0.12em] text-on-surface-variant">
-                Proyek berikutnya
-              </span>
-              <span class="flex items-baseline justify-between gap-6">
-                <span class="font-heading text-3xl leading-tight tracking-tight text-on-background transition-colors group-hover:text-accent md:text-4xl">
-                  {nextProject.title}
+            <a
+              href={`${projectsLink}/${nextProject.id}`}
+              class="group grid items-center gap-5 md:grid-cols-12 md:gap-10"
+            >
+              {nextProject.previewImage && (
+                <span class="block overflow-hidden border border-outline bg-surface md:col-span-5">
+                  <img
+                    src={nextProject.previewImage}
+                    srcset={nextProject.previewSrcset}
+                    sizes="(min-width: 1280px) 470px, (min-width: 768px) 40vw, 100vw"
+                    alt=""
+                    width="480"
+                    height="270"
+                    loading="lazy"
+                    decoding="async"
+                    class="aspect-[16/9] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                  />
                 </span>
-                <Icon
-                  name="arrow-right"
-                  class="h-6 w-6 shrink-0 text-on-surface-variant transition-all duration-200 group-hover:translate-x-1 group-hover:text-accent"
-                />
+              )}
+              <span class:list={['flex flex-col gap-2', nextProject.previewImage ? 'md:col-span-7' : 'md:col-span-12']}>
+                <span class="font-mono text-[12px] uppercase tracking-[0.12em] text-on-surface-variant">
+                  Proyek berikutnya
+                </span>
+                <span class="flex items-baseline justify-between gap-6">
+                  <span class="font-heading text-3xl leading-tight tracking-tight text-on-background transition-colors group-hover:text-accent md:text-4xl">
+                    {nextProject.title}
+                  </span>
+                  <Icon
+                    name="arrow-right"
+                    class="h-6 w-6 shrink-0 text-on-surface-variant transition-all duration-200 group-hover:translate-x-1 group-hover:text-accent"
+                  />
+                </span>
               </span>
             </a>
           </nav>

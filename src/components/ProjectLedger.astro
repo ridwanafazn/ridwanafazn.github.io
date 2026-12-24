@@ -12,8 +12,8 @@ interface Props {
   showStack?: boolean;
   /**
    * `compact` (default, homepage): baris ringkas seperti semula.
-   * `archive` (/projects): baris lebih tinggi, judul & thumbnail lebih besar,
-   * hover membalik baris jadi tinta. Gerak masuk per baris dari motion.ts.
+   * `archive` (/projects): banner 16:9 (di ponsel selebar layar, di atas judul),
+   * satu kalimat deskripsi, dan hover yang membalik baris jadi tinta.
    */
   variant?: 'compact' | 'archive';
 }
@@ -33,9 +33,13 @@ const compactGrid = showIndex
     ? 'grid-cols-[1fr_1.25rem] md:grid-cols-[4.5rem_minmax(0,1fr)_minmax(0,11rem)_1.25rem] lg:grid-cols-[5rem_minmax(0,1fr)_minmax(0,13rem)_minmax(0,14rem)_1.25rem]'
     : 'grid-cols-[1fr_1.25rem] md:grid-cols-[4.5rem_minmax(0,1fr)_minmax(0,11rem)_1.25rem] lg:grid-cols-[5rem_minmax(0,1fr)_minmax(0,13rem)_1.25rem]';
 
-// Arsip: kolom thumbnail lebih lebar (96×60 → 112×70), sisanya sama.
+// Arsip: banner 192px, lalu 224px di xl. Kolom peran mulai lg, stack mulai xl,
+// supaya judul + deskripsi selalu punya ruang.
 const archiveGrid =
-  'grid-cols-[1.75rem_1fr_1.25rem] md:grid-cols-[2.25rem_6rem_minmax(0,1fr)_minmax(0,12rem)_1.25rem] lg:grid-cols-[2.5rem_7rem_minmax(0,1fr)_minmax(0,14rem)_minmax(0,14rem)_1.25rem]';
+  'grid-cols-[1.75rem_minmax(0,1fr)_1.25rem] md:grid-cols-[2.25rem_12rem_minmax(0,1fr)_1.25rem] lg:grid-cols-[2.25rem_12rem_minmax(0,1fr)_minmax(0,11rem)_1.25rem] xl:grid-cols-[2.5rem_14rem_minmax(0,1fr)_minmax(0,11rem)_minmax(0,13rem)_1.25rem]';
+
+// Daftar cukup kalimat pertama; deskripsi lengkap ada di halaman project.
+const firstSentence = (text: string) => text.trim().split(/(?<=[.!?])\s+/)[0];
 
 const rowGrid = archive ? archiveGrid : compactGrid;
 ---
@@ -50,34 +54,45 @@ const rowGrid = archive ? archiveGrid : compactGrid;
       >
         <a
           href={href(project.id)}
-          data-preview={project.previewImage}
+          data-preview={archive ? undefined : project.previewImage}
           class:list={[
-            'group grid items-center gap-x-4 gap-y-1 border-b border-outline transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent md:gap-x-5',
+            'group grid gap-x-4 gap-y-1 border-b border-outline transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent md:gap-x-5',
             archive
-              ? 'ledger-row py-4 md:py-5'
-              : 'py-2.5 hover:bg-surface-hover',
+              ? 'ledger-row items-start pb-6 md:items-center md:py-5'
+              : 'items-center py-2.5 hover:bg-surface-hover',
             rowGrid,
           ]}
         >
           {showIndex && (
-            <span class="ledger-index font-mono text-[12px] tabular-nums text-on-surface-variant" aria-hidden="true">
+            <span
+              class:list={['ledger-index font-mono text-[12px] tabular-nums text-on-surface-variant', archive && 'pt-1 md:pt-0']}
+              aria-hidden="true"
+            >
               {pad(index + 1)}
             </span>
           )}
 
           <span
             class:list={[
-              'ledger-thumb hidden items-center justify-center overflow-hidden border border-outline bg-surface md:flex',
-              archive ? 'h-[60px] w-24 lg:h-[70px] lg:w-28' : 'h-11 w-[4.5rem]',
+              'ledger-thumb items-center justify-center overflow-hidden border-outline bg-surface',
+              archive
+                ? [
+                    'aspect-[16/9] md:order-none md:col-span-1 md:mx-0 md:mb-0 md:flex md:border',
+                    // Ponsel: banner selebar layar di atas judul (mengimbangi px-6 di <main>).
+                    project.previewImage ? 'order-first col-span-3 -mx-6 mb-3 flex' : 'hidden',
+                  ]
+                : 'hidden h-11 w-[4.5rem] border md:flex',
             ]}
             aria-hidden="true"
           >
             {project.previewImage ? (
               <img
-                src={project.thumbImage ?? project.previewImage}
+                src={archive ? project.previewImage : (project.thumbImage ?? project.previewImage)}
+                srcset={archive ? project.previewSrcset : undefined}
+                sizes={archive ? '(min-width: 1280px) 224px, (min-width: 768px) 192px, 100vw' : undefined}
                 alt=""
-                width="240"
-                height="150"
+                width={archive ? 480 : 240}
+                height={archive ? 270 : 150}
                 loading="lazy"
                 decoding="async"
                 class="h-full w-full object-cover"
@@ -98,13 +113,26 @@ const rowGrid = archive ? archiveGrid : compactGrid;
             >
               {project.title}
             </span>
-            <span class="ledger-sub mt-0.5 block text-[12px] leading-snug text-on-surface-variant md:hidden">
+            {archive && (
+              <span class="ledger-sub mt-2 line-clamp-3 text-[14px] leading-relaxed text-on-surface-variant">
+                {firstSentence(project.description)}
+              </span>
+            )}
+            <span
+              class:list={[
+                'ledger-sub block text-[12px] leading-snug text-on-surface-variant',
+                archive ? 'mt-2 lg:hidden' : 'mt-0.5 md:hidden',
+              ]}
+            >
               {project.role}
             </span>
           </span>
 
           <span
-            class="ledger-sub hidden min-w-0 text-[13px] leading-snug text-on-surface-variant md:line-clamp-2"
+            class:list={[
+              'ledger-sub hidden min-w-0 text-[13px] leading-snug text-on-surface-variant',
+              archive ? 'lg:line-clamp-2' : 'md:line-clamp-2',
+            ]}
             title={project.role}
           >
             {project.role}
@@ -112,7 +140,10 @@ const rowGrid = archive ? archiveGrid : compactGrid;
 
           {showStack && (
             <span
-              class="ledger-sub hidden min-w-0 items-baseline gap-1 font-mono text-[12px] text-on-surface-variant lg:flex"
+              class:list={[
+                'ledger-sub hidden min-w-0 items-baseline gap-1 font-mono text-[12px] text-on-surface-variant',
+                archive ? 'xl:flex' : 'lg:flex',
+              ]}
               title={project.techStack.join(' · ')}
             >
               {/* Ringkas: 2 item pertama + jumlah sisanya. Detail lengkap ada di halaman project. */}
@@ -125,7 +156,7 @@ const rowGrid = archive ? archiveGrid : compactGrid;
 
           <Icon
             name="arrow-right"
-            class="ledger-arrow h-4 w-4 justify-self-end text-on-surface-variant transition-all duration-200 group-hover:translate-x-1 group-hover:text-signal"
+            class={`ledger-arrow h-4 w-4 justify-self-end text-on-surface-variant transition-all duration-200 group-hover:translate-x-1 group-hover:text-signal ${archive ? 'mt-1.5 md:mt-0' : ''}`}
           />
         </a>
       </li>
@@ -133,7 +164,8 @@ const rowGrid = archive ? archiveGrid : compactGrid;
   }
 </ul>
 
-<ProjectTrail client:media="(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)" />
+{/* Arsip sudah menampilkan banner besar; gambar yang mengikuti kursor malah menutup deskripsi. */}
+{!archive && <ProjectTrail client:media="(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)" />}
 
 <style>
   /* Arsip: hover/fokus membalik baris jadi bidang tinta. Hanya untuk
