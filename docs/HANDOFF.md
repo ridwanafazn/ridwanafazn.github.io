@@ -282,7 +282,7 @@ Dikerjakan di atas Fase 1–2. Isi:
 ### Bagian proyek: banner didahulukan + lima perbaikan — SELESAI + DEPLOY `8ef53c91` (2026-12-25)
 
 - `ProjectDetail.astro` (halaman publik + preview admin): urutan jadi tautan Arsip proyek → **banner** → judul/deskripsi/tautan/Peran/Stack → narasi. Menggantikan urutan "header lalu banner" dari 2026-12-06 di bawah; aturan sumber banner (cover → galeri landscape pertama) tetap.
-- H1 lebih kecil bila ada banner; project tanpa banner (saat ini Gaspol Steam) memakai ukuran lama. Banner tanpa `reveal` (elemen LCP) dan selebar layar di ponsel.
+- H1 lebih kecil bila ada banner (24–32px, diperkecil lagi 2026-12-25 sesudah deploy `8ef53c91`, belum deploy); project tanpa banner (saat ini Gaspol Steam) memakai ukuran lama. Banner tanpa `reveal` (elemen LCP) dan selebar layar di ponsel.
 - `/projects` (`ProjectLedger variant="archive"`): banner 16:9 (ponsel selebar layar di atas judul), kalimat pertama `description` di tiap baris, ImageTrail dilepas karena menutup deskripsi. Homepage (`compact`) tidak berubah. Field baru `Project.previewSrcset` (480/800/1200).
 - `/projects/[id]`: `highlights` jadi blok **Sorotan** di atas galeri; `caption` galeri tampil di bawah gambar; "Proyek berikutnya" memakai banner.
 - Dicek di dev: 390, 768, 1024, 1366, 1440 px; filter kategori, halaman 2, lightbox, project tanpa banner; tanpa overflow horizontal di ponsel; `tsc` dan `pnpm build` hijau. Lighthouse belum diukur ulang.
