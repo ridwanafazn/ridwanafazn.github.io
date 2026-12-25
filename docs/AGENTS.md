@@ -91,6 +91,7 @@ src/components/ProjectLedger.astro   # daftar proyek + thumbnail + hover preview
 src/components/Icon.astro            # inline SVG
 src/components/HeroGlobe.astro       # globe (≥1024px, dynamic import)
 src/components/ProjectDetail.astro + ProjectLightbox.astro   # isi halaman project, dipakai publik + preview
+src/lib/project-links.ts                                     # kelompok tautan di header project (dari label)
 src/components/admin/{MediaPicker,MediaLibrary,LinksEditor,TagInput,NarrativeEditor}.tsx   # island Preact admin
 src/lib/{media,media-types,narrative}.ts, src/scripts/admin-form.ts # helper client admin (upload, error, guard simpan, error per field)
 src/lib/{asset-purge,cloudinary-sign}.ts, src/lib/validation/errors.ts   # server: hapus asset + Cloudinary, tanda tangan, error API per field

@@ -289,6 +289,12 @@ Dikerjakan di atas Fase 1–2. Isi:
 - **Konten yang masih perlu pemilik:** ARTA di urutan pertama tetapi halamannya nyaris kosong dan kalimat pertama deskripsinya berbunyi seperti catatan internal; Orchestrix, Zenithxzn, Maqdis Connect tanpa narasi/galeri/tautan; Gaspol Steam tanpa banner; 10 dari 12 galeri tanpa caption.
 - Saat mengecek perubahan di dev, tambahkan `?v=1` ke URL: cache 60 detik juga aktif di dev.
 
+### Header halaman proyek ditata ulang — SELESAI, BELUM DEPLOY (2026-12-25)
+
+- `ProjectDetail.astro`: bagian di bawah banner memakai grid yang sama dengan narasi (label kolom 1–3, isi mulai kolom 5). Judul + tombol di kiri, deskripsi di kanan, lalu tabel ringkas bergaris: Peran, Stack, dan tautan per kelompok. Menggantikan tata letak 7/12 + baris tautan 4 kolom dari 2026-12-06 di bawah.
+- `src/lib/project-links.ts` (baru): `groupLinks()` mengelompokkan tautan dari **label** (Dokumentasi dicek lebih dulu, lalu Kode, lalu Aplikasi & API; sisanya Lainnya). Tanpa perubahan skema atau admin; label yang tidak dikenal jatuh ke Lainnya.
+- Dicek di dev: 390, 768, 1024, 1440, 1536 px; SELA (9 tautan lain), Smile Fest, Gaspol Steam (tanpa banner), ARTA (tanpa tautan).
+
 ### Header halaman proyek — SELESAI + DEPLOY (2026-12-06)
 
 - `/projects/[id]`: deskripsi mengisi kolom 7/12 di samping Peran/Stack; tautan pindah dari meta plate ke **baris selebar halaman** — tautan pertama (urutan di admin) jadi tombol `signal-strong`, sisanya daftar ringkas (4 kolom di ≥1024px bila lebih dari 6). Di ponsel urutannya judul/deskripsi → tautan → Peran/Stack.

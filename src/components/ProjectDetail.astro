@@ -6,6 +6,7 @@
 import Icon from './Icon.astro';
 import type { Project } from '../types';
 import { parseNarrative } from '../lib/narrative';
+import { groupLinks } from '../lib/project-links';
 
 interface Props {
   project: Project;
@@ -38,8 +39,13 @@ const leadSrcset = gallery[leadIndex]?.srcset;
 const sliderImages = gallery
   .map((image, index) => ({ image, index }))
   .filter(({ index }) => index !== leadIndex);
-// Tautan pertama (urutan di admin) jadi tombol; sisanya daftar ringkas.
+// Tautan pertama (urutan di admin) jadi tombol; sisanya dikelompokkan menurut jenisnya.
 const [primaryLink, ...otherLinks] = project.links ?? [];
+const linkGroups = groupLinks(otherLinks);
+// Satu sumbu dengan narasi di bawahnya: label kolom 1–3, isi mulai kolom 5.
+const specRow = 'grid gap-1 border-t border-outline py-3.5 md:grid-cols-12 md:gap-8';
+const specLabel = 'font-mono text-[12px] uppercase leading-6 tracking-[0.12em] text-on-surface-variant md:col-span-3';
+const specValue = 'text-[15px] leading-6 text-on-background md:col-span-8 md:col-start-5';
 const galleryJson = JSON.stringify(
   gallery.map((image, index) => ({
     src: image.url,
@@ -76,79 +82,68 @@ const galleryJson = JSON.stringify(
         )}
 
         {/* Tanpa garis bawah: bagian berikutnya sudah membawa garisnya sendiri. */}
-        <header
-          class:list={[
-            'reveal from-behind grid gap-6 pb-8 md:grid-cols-12 md:gap-x-10 md:pb-10',
-            leadImage && 'pt-7 md:pt-9',
-          ]}
-        >
-          <div class="md:col-span-7">
+        <header class:list={['reveal from-behind pb-8 md:pb-10', leadImage && 'pt-7 md:pt-9']}>
+          <div class="grid gap-y-4 md:grid-cols-12 md:grid-rows-[auto_1fr] md:gap-x-8 md:gap-y-5">
             {/* Banner sudah memuat nama project besar-besar, jadi judul di bawahnya lebih kecil. */}
             <h1
               class:list={[
                 'tracking-tight text-on-background',
                 leadImage
-                  ? 'text-[clamp(1.5rem,2.5vw,2rem)] leading-[1.15]'
-                  : 'text-[clamp(2.5rem,6.5vw,4.25rem)] leading-[1.02]',
+                  ? 'text-[clamp(1.5rem,2.5vw,2rem)] leading-[1.15] md:col-span-4'
+                  : 'text-[clamp(2.5rem,6.5vw,4.25rem)] leading-[1.02] md:col-span-12',
               ]}
             >
               {project.title}
             </h1>
-            <p class="mt-3 text-pretty text-[15px] leading-relaxed text-on-surface-variant">
+            <p
+              class:list={[
+                'max-w-[60ch] text-pretty text-[15px] leading-relaxed text-on-surface-variant md:col-span-8 md:col-start-5',
+                leadImage ? 'md:row-span-2 md:row-start-1 md:pt-1' : 'md:row-start-2',
+              ]}
+            >
               {project.description}
             </p>
-          </div>
-
-          {/* Baris selebar halaman di desktop; di ponsel tetap tepat di bawah deskripsi. */}
-          {primaryLink && (
-            <div class="flex flex-col items-start gap-2 md:col-span-12 lg:flex-row lg:items-center lg:gap-6">
+            {primaryLink && (
               <a
                 href={primaryLink.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded bg-signal-strong px-5 py-2 text-[14px] font-semibold text-white transition-colors hover:bg-signal-hover"
+                class="inline-flex min-h-11 items-center gap-2 self-start justify-self-start rounded bg-signal-strong px-5 py-2 text-[14px] font-semibold text-white transition-colors hover:bg-signal-hover md:col-span-4 md:col-start-1 md:row-start-2"
               >
                 {primaryLink.label}
                 <Icon name="external-link" class="h-4 w-4 shrink-0" />
               </a>
+            )}
+          </div>
 
-              {otherLinks.length > 0 && (
-                <ul
-                  class:list={[
-                    'flex min-w-0 flex-wrap gap-x-5 md:gap-y-1',
-                    // Daftar panjang dibuat kolom rata agar tidak menyisakan satu tautan di baris kedua.
-                    otherLinks.length > 6 && 'lg:grid lg:flex-1 lg:grid-cols-4',
-                  ]}
-                  aria-label="Tautan lain"
-                >
-                  {otherLinks.map((link) => (
-                    <li>
-                      <a
-                        href={link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="inline-flex min-h-11 items-center text-[14px] text-on-background underline decoration-outline-strong underline-offset-4 transition-colors hover:text-signal-strong hover:decoration-signal md:min-h-8"
-                      >
-                        {link.label}
-                      </a>
-                    </li>
+          <dl class="mt-8 md:mt-10">
+            <div class={specRow}>
+              <dt class={specLabel}>Peran</dt>
+              <dd class={specValue}>{project.role}</dd>
+            </div>
+            <div class={specRow}>
+              <dt class={specLabel}>Stack</dt>
+              {/* Spasi tak-putus sebelum titik: baris baru tidak pernah diawali titik. */}
+              <dd class:list={[specValue, 'text-balance']}>{project.techStack.join('\u00a0· ')}</dd>
+            </div>
+            {linkGroups.map((group) => (
+              <div class={specRow}>
+                <dt class={specLabel}>{group.name}</dt>
+                {/* Margin negatif: target sentuh tetap 44px (32px di desktop) tanpa meninggikan baris. */}
+                <dd class="-my-2.5 flex flex-wrap gap-x-6 md:col-span-8 md:col-start-5 md:-my-1">
+                  {group.links.map((link) => (
+                    <a
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-flex min-h-11 items-center text-[15px] text-on-background underline decoration-outline-strong underline-offset-4 transition-colors hover:text-signal-strong hover:decoration-signal md:min-h-8"
+                    >
+                      {link.label}
+                    </a>
                   ))}
-                </ul>
-              )}
-            </div>
-          )}
-
-          <dl class="grid content-start gap-5 md:col-span-5 md:col-start-8 md:row-start-1 md:border-l md:border-outline md:pl-10">
-            <div>
-              <dt class="font-mono text-[12px] uppercase tracking-[0.12em] text-on-surface-variant">Peran</dt>
-              <dd class="mt-1 text-[15px] text-on-background">{project.role}</dd>
-            </div>
-            <div>
-              <dt class="font-mono text-[12px] uppercase tracking-[0.12em] text-on-surface-variant">Stack</dt>
-              <dd class="mt-1 text-[15px] leading-relaxed text-on-background">
-                {project.techStack.join(' · ')}
-              </dd>
-            </div>
+                </dd>
+              </div>
+            ))}
           </dl>
         </header>
 
