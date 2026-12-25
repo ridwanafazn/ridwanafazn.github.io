@@ -1,0 +1,44 @@
+---
+// Fakta project: Peran, Stack, tautan per kelompok.
+// `row` = berjajar ke samping (dipakai bila tidak ada narasi di sebelahnya).
+import type { LinkGroup } from '../lib/project-links';
+
+interface Props {
+  role: string;
+  techStack: string[];
+  linkGroups: LinkGroup<{ label: string; url: string }>[];
+  row?: boolean;
+}
+
+const { role, techStack, linkGroups, row = false } = Astro.props;
+const label = 'text-[13px] text-on-surface-variant';
+---
+
+<dl class:list={['grid gap-x-8 gap-y-6', row && 'sm:grid-cols-2 lg:grid-cols-4']}>
+  <div>
+    <dt class={label}>Peran</dt>
+    <dd class="mt-1 text-[16px] font-medium leading-snug text-on-background">{role}</dd>
+  </div>
+  <div>
+    <dt class={label}>Stack</dt>
+    {/* Spasi tak-putus sebelum titik: baris baru tidak pernah diawali titik. */}
+    <dd class="mt-1 text-pretty text-[15px] leading-relaxed text-on-background">{techStack.join('\u00a0· ')}</dd>
+  </div>
+  {linkGroups.map((group) => (
+    <div>
+      <dt class={label}>{group.name}</dt>
+      <dd class="flex flex-wrap gap-x-5 md:mt-0.5">
+        {group.links.map((link) => (
+          <a
+            href={link.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex min-h-11 items-center text-[15px] text-on-background underline decoration-outline-strong underline-offset-4 transition-colors hover:text-signal-strong hover:decoration-signal md:min-h-8"
+          >
+            {link.label}
+          </a>
+        ))}
+      </dd>
+    </div>
+  ))}
+</dl>

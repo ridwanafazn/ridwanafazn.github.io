@@ -289,6 +289,14 @@ Dikerjakan di atas Fase 1–2. Isi:
 - **Konten yang masih perlu pemilik:** ARTA di urutan pertama tetapi halamannya nyaris kosong dan kalimat pertama deskripsinya berbunyi seperti catatan internal; Orchestrix, Zenithxzn, Maqdis Connect tanpa narasi/galeri/tautan; Gaspol Steam tanpa banner; 10 dari 12 galeri tanpa caption.
 - Saat mengecek perubahan di dev, tambahkan `?v=1` ke URL: cache 60 detik juga aktif di dev.
 
+### Halaman proyek disusun ulang (susunan A) — SELESAI, BELUM DEPLOY (2026-12-25)
+
+- Urutan `/projects/[id]`: banner → pengantar + tombol → **galeri besar** → narasi + fakta lengket → Sorotan → proyek berikutnya. Menggantikan tabel ringkas di bagian berikut. Detail: `docs/DESIGN.md`.
+- `ProjectDetail.astro` dipecah: `ProjectGallery.astro` (slider + skrip lightbox) dan `ProjectFacts.astro` (Peran, Stack, tautan). `groupLinks()` tetap dipakai.
+- Tombol kedua muncul otomatis bila ada tautan kelompok Aplikasi & API yang labelnya bukan API/server/service/gateway (SELA: "Coba versi Web"). Label dan urutan di admin tidak diubah.
+- `global.css`: `.gallery` (container query), `.full-band`, `--gallery-card-h` 24rem/34rem. Angka ini juga dipakai `sizes` di `ProjectGallery.astro`; ubah bersamaan.
+- Dicek di dev: 390, 768, 1366, 1440, 1536 px pada SELA, ARTA, Gaspol Steam, Nourishify, GIS Sentry, Khatsphere, Smile Fest, Bakerman; slider, lightbox, papan ketik. Lighthouse belum diukur ulang.
+
 ### Header halaman proyek ditata ulang — SELESAI + DEPLOY `ae3c5753` (2026-12-25)
 
 - `ProjectDetail.astro`: bagian di bawah banner memakai grid yang sama dengan narasi (label kolom 1–3, isi mulai kolom 5). Judul + tombol di kiri, deskripsi di kanan, lalu tabel ringkas bergaris: Peran, Stack, dan tautan per kelompok. Menggantikan tata letak 7/12 + baris tautan 4 kolom dari 2026-12-06 di bawah.

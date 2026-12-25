@@ -243,9 +243,16 @@
   /* =========================================
      PROJECT GALLERY — Play Store style slider
      ========================================= */
+  .gallery { container-type: inline-size; }
   .gallery-track {
+    /* Menerus sampai tepi kanan layar: tanda bahwa galeri bisa digeser. */
+    --bleed: max(0px, (100vw - 100cqw) / 2);
+    margin-right: calc(-1 * var(--bleed));
+    padding-right: var(--bleed);
+    scroll-padding-right: var(--bleed);
     /* Tinggi kartu seragam; lebar tiap kartu mengikuti rasio asli gambar. */
-    --gallery-card-h: clamp(15rem, 28vw, 19rem);
+    /* Angka 24rem/34rem dan 82vw juga dipakai `sizes` di ProjectGallery.astro. */
+    --gallery-card-h: 24rem;
     display: flex;
     align-items: flex-start;
     gap: 0.75rem;
@@ -274,7 +281,8 @@
 
   /* Tanpa crop: tinggi dikunci, lebar mengikuti rasio asli gambar. */
   .gallery-item img {
-    height: var(--gallery-card-h);
+    /* Gambar lebar dibatasi 82vw di ponsel, jadi kartu berikutnya selalu mengintip. */
+    height: min(var(--gallery-card-h), 82vw / var(--ratio, 1.6));
     width: auto;
     max-width: none;
     object-fit: contain;
@@ -285,6 +293,28 @@
     scroll-snap-align: end;
   }
 
+  @media (min-width: 768px) {
+    .gallery-track { --gallery-card-h: 34rem; gap: 1.25rem; }
+    .gallery-item img { height: min(var(--gallery-card-h), 100cqw / var(--ratio, 1.6)); }
+  }
+
+  /* Pita selebar layar tanpa menambah lebar dokumen. */
+  .full-band {
+    box-shadow: 0 0 0 100vmax var(--color-surface-hover);
+    clip-path: inset(0 -100vmax);
+  }
+
+  .gallery-nav {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--color-on-background);
+    color: var(--color-on-background);
+    transition: background-color 150ms, color 150ms;
+  }
+  .gallery-nav:hover { background: var(--color-on-background); color: var(--color-background); }
+  .gallery-nav:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
   .gallery-nav:disabled {
     opacity: 0.35;
     pointer-events: none;
