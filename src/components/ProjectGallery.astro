@@ -35,6 +35,8 @@ const galleryJson = JSON.stringify(
 <div class="gallery">
 <div class="flex items-center justify-between gap-4">
   <h2 class="text-2xl tracking-tight text-on-background md:text-3xl">Galeri</h2>
+  {/* Satu gambar tidak bisa digeser: tanpa panah dan tanpa garis progres. */}
+  {sliderImages.length > 1 && (
   <div class="flex shrink-0 items-center gap-2">
     <button type="button" data-gallery-prev class="gallery-nav" aria-label="Gambar sebelumnya">
       <Icon name="chevron-left" class="h-5 w-5" />
@@ -43,6 +45,7 @@ const galleryJson = JSON.stringify(
       <Icon name="chevron-right" class="h-5 w-5" />
     </button>
   </div>
+  )}
 </div>
 
 <div
@@ -82,9 +85,11 @@ const galleryJson = JSON.stringify(
   ))}
 </div>
 
+{sliderImages.length > 1 && (
 <div class="mt-6 h-0.5 w-full overflow-hidden bg-outline-strong" aria-hidden="true">
   <span data-gallery-progress class="block h-0.5 bg-on-background transition-transform duration-200" style="width: 30%"></span>
 </div>
+)}
 </div>
 
 <script type="application/json" id="gallery-data" set:html={galleryJson} />
