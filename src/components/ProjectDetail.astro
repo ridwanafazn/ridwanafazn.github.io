@@ -1,0 +1,196 @@
+---
+// Isi halaman project. Urutan: banner → pengantar → galeri → narasi + fakta → sorotan → berikutnya.
+// Dipakai halaman publik /projects/[id] dan preview admin supaya tampilannya identik.
+// Lightbox (overlay) ada di ProjectLightbox.astro dan harus ditaruh di slot "overlay" Layout
+// oleh halaman pemanggil, di luar <main>, karena skripnya menjadikan <main> inert saat terbuka.
+import Icon from './Icon.astro';
+import ProjectFacts from './ProjectFacts.astro';
+import ProjectGallery from './ProjectGallery.astro';
+import type { Project } from '../types';
+import { parseNarrative } from '../lib/narrative';
+import { groupLinks } from '../lib/project-links';
+
+interface Props {
+  project: Project;
+  nextProject?: Project | null;
+  projectsLink: string;
+}
+
+const { project, nextProject = null, projectsLink } = Astro.props;
+
+// Kalimat pertama jadi pembuka besar; sisanya teks biasa.
+const [lede, ...restSentences] = project.description.trim().split(/(?<=[.!?])\s+/);
+const rest = restSentences.join(' ');
+
+// Tanpa longDescription tidak ada narasi: description sudah tampil di pengantar.
+const narrative = parseNarrative(project.longDescription?.trim() ?? '');
+const highlights = project.highlights ?? [];
+
+const gallery = project.gallery ?? [];
+// Banner selalu horizontal: cover, atau gambar galeri pertama yang lebih lebar dari tingginya.
+const leadIndex = project.coverImage
+  ? -1
+  : gallery.findIndex((image) => (image.width ?? 0) > (image.height ?? 0));
+const leadImage = project.coverImage ?? gallery[leadIndex]?.url;
+const leadSrcset = gallery[leadIndex]?.srcset;
+const hasSlider = gallery.length > (leadIndex >= 0 ? 1 : 0);
+
+// Tautan pertama (urutan di admin) jadi tombol utama. Aplikasi lain yang bisa langsung
+// dibuka pengunjung (bukan endpoint API) jadi tombol kedua; sisanya masuk fakta per kelompok.
+const [primaryLink, ...otherLinks] = project.links ?? [];
+const secondLink = groupLinks(otherLinks)
+  .find((group) => group.name === 'Aplikasi & API')
+  ?.links.find((link) => !/\b(api|server|service|gateway)\b/i.test(link.label));
+const linkGroups = groupLinks(otherLinks.filter((link) => link !== secondLink));
+const facts = { role: project.role, techStack: project.techStack, linkGroups };
+
+const h1 = [
+  'tracking-tight text-on-background',
+  // Banner sudah memuat nama project besar-besar, jadi judul di bawahnya lebih kecil.
+  leadImage
+    ? 'text-[clamp(1.5rem,2.5vw,2rem)] leading-[1.15]'
+    : 'text-[clamp(2.5rem,6.5vw,4.25rem)] leading-[1.02]',
+];
+const ledeClass = 'text-pretty font-heading text-[clamp(1.25rem,2vw,1.625rem)] leading-[1.35] tracking-tight text-on-background';
+const h2 = 'text-balance text-2xl tracking-tight text-on-background md:text-3xl';
+const button = 'inline-flex min-h-12 items-center gap-2 rounded px-5 py-2 text-[15px] font-semibold transition-colors';
+---
+
+      <a
+        href={projectsLink}
+        class="group inline-flex items-center gap-2 font-mono text-[12px] font-bold uppercase tracking-wider text-on-surface-variant transition-colors hover:text-accent"
+      >
+        <Icon name="arrow-left" class="h-4 w-4 transition-transform group-hover:-translate-x-1" />
+        Arsip proyek
+      </a>
+
+      <article class="mt-5">
+        {/* Banner membuka halaman. Tanpa `reveal`: ini elemen LCP, jadi langsung terlihat.
+            Di ponsel melebar sampai tepi layar (mengimbangi px-6 di <main>). */}
+        {leadImage && (
+          <figure class="-mx-6 md:mx-0">
+            <img
+              src={leadImage}
+              srcset={leadSrcset}
+              sizes="100vw"
+              alt={`${project.title} — tampilan utama`}
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
+              class="aspect-[16/9] w-full border-y border-outline bg-surface object-cover md:border-x"
+            />
+          </figure>
+        )}
+
+        <header class:list={['grid gap-y-6 md:grid-cols-12 md:gap-x-8', leadImage && 'pt-8 md:pt-12']}>
+          <div class="md:col-span-6 lg:col-span-7">
+            <h1 class:list={h1}>{project.title}</h1>
+            <p class:list={[ledeClass, 'mt-3']}>{lede}</p>
+            {primaryLink && (
+              <div class="mt-6 flex flex-wrap gap-3">
+                <a href={primaryLink.url} target="_blank" rel="noopener noreferrer" class:list={[button, 'bg-signal-strong text-white hover:bg-signal-hover']}>
+                  {primaryLink.label}
+                  <Icon name="external-link" class="h-4 w-4 shrink-0" />
+                </a>
+                {secondLink && (
+                  <a href={secondLink.url} target="_blank" rel="noopener noreferrer" class:list={[button, 'border border-on-background text-on-background hover:bg-on-background hover:text-background']}>
+                    {secondLink.label}
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
+          {rest && (
+            <p class="text-pretty text-[15px] leading-relaxed text-on-surface-variant md:col-span-5 md:col-start-8 md:pt-1.5 lg:col-span-4 lg:col-start-9">
+              {rest}
+            </p>
+          )}
+        </header>
+
+        {hasSlider && (
+          <section class="full-band mt-12 bg-surface-hover py-10 md:mt-16 md:py-14" aria-label="Galeri">
+            <ProjectGallery title={project.title} gallery={gallery} leadIndex={leadIndex} />
+          </section>
+        )}
+
+        {/* Kolom utama = narasi; tanpa narasi, Sorotan yang mengisinya supaya fakta tidak berdiri sendiri. */}
+        {narrative.length > 0 || highlights.length > 0 ? (
+          <div class="mt-14 grid gap-y-12 md:mt-20 md:grid-cols-12 md:gap-x-8">
+            <aside class="md:col-span-4 md:col-start-9 md:row-start-1" aria-label="Fakta proyek">
+              <div class="md:sticky md:top-28"><ProjectFacts {...facts} /></div>
+            </aside>
+            <div class="space-y-12 md:col-span-7 md:row-start-1 md:space-y-16">
+              {narrative.map((section) => (
+                <section>
+                  {section.heading ? <h2 class={h2}>{section.heading}</h2> : <h2 class="sr-only">Ringkasan</h2>}
+                  <div class:list={['max-w-[65ch] space-y-4 text-pretty text-[17px] leading-[1.7] text-on-background', section.heading && 'mt-4']}>
+                    {section.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+                  </div>
+                </section>
+              ))}
+              {narrative.length === 0 && (
+                <section>
+                  <h2 class={h2}>Sorotan</h2>
+                  <ul class="mt-4 space-y-3">
+                    {highlights.map((highlight) => (
+                      <li class="max-w-[60ch] text-pretty text-[17px] leading-relaxed text-on-background">{highlight}</li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div class="mt-12 md:mt-16"><ProjectFacts {...facts} row /></div>
+        )}
+
+        {narrative.length > 0 && highlights.length > 0 && (
+          <section class="mt-14 border-t border-on-background pt-8 md:mt-20 md:pt-10">
+            <h2 class={h2}>Sorotan</h2>
+            <ul class="mt-6 grid gap-x-8 gap-y-5 md:grid-cols-2 md:gap-y-6">
+              {highlights.map((highlight) => (
+                <li class="max-w-[60ch] text-pretty text-[16px] leading-relaxed text-on-background">{highlight}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {nextProject && (
+          <nav class="reveal from-behind mt-14 border-t border-on-background pt-8 md:mt-20 md:pt-10" aria-label="Proyek berikutnya">
+            <a
+              href={`${projectsLink}/${nextProject.id}`}
+              class="group grid items-center gap-5 md:grid-cols-12 md:gap-10"
+            >
+              {nextProject.previewImage && (
+                <span class="block overflow-hidden border border-outline bg-surface md:col-span-5">
+                  <img
+                    src={nextProject.previewImage}
+                    srcset={nextProject.previewSrcset}
+                    sizes="(min-width: 1280px) 470px, (min-width: 768px) 40vw, 100vw"
+                    alt=""
+                    width="480"
+                    height="270"
+                    loading="lazy"
+                    decoding="async"
+                    class="aspect-[16/9] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                  />
+                </span>
+              )}
+              <span class:list={['flex flex-col gap-2', nextProject.previewImage ? 'md:col-span-7' : 'md:col-span-12']}>
+                <span class="font-mono text-[12px] uppercase tracking-[0.12em] text-on-surface-variant">
+                  Proyek berikutnya
+                </span>
+                <span class="flex items-baseline justify-between gap-6">
+                  <span class="font-heading text-3xl leading-tight tracking-tight text-on-background transition-colors group-hover:text-accent md:text-4xl">
+                    {nextProject.title}
+                  </span>
+                  <Icon
+                    name="arrow-right"
+                    class="h-6 w-6 shrink-0 text-on-surface-variant transition-all duration-200 group-hover:translate-x-1 group-hover:text-accent"
+                  />
+                </span>
+              </span>
+            </a>
+          </nav>
+        )}
+      </article>

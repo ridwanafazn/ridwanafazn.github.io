@@ -1,0 +1,41 @@
+---
+// src/components/admin/AttentionItem.astro — satu baris "Perlu perhatian" di dashboard:
+// judul project + penanda apa yang kurang. Mengarah ke halaman edit project.
+import type { ProjectAttention } from '../../lib/attention';
+
+interface Props {
+  project: ProjectAttention;
+}
+
+const { project } = Astro.props;
+---
+
+<li>
+  <a
+    href={`/admin/portfolio/${project.id}`}
+    class="group flex flex-wrap items-center gap-x-3 gap-y-1.5 px-5 py-3 transition-colors duration-150 hover:bg-surface-hover/70"
+  >
+    <span class="min-w-0 flex-1 basis-40 truncate text-sm font-semibold text-on-background group-hover:text-accent">
+      {project.title}
+    </span>
+    <span class="flex flex-wrap gap-1.5">
+      {
+        project.issues.map((issue) => (
+          <span
+            class:list={[
+              'border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider',
+              issue.level === 'warn'
+                ? 'border-error/25 bg-error/10 text-error'
+                : 'border-outline bg-surface-hover text-on-surface-variant',
+            ]}
+          >
+            {issue.label}
+          </span>
+        ))
+      }
+    </span>
+    <svg class="h-4 w-4 shrink-0 text-on-surface-variant opacity-0 transition-opacity duration-150 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+    </svg>
+  </a>
+</li>

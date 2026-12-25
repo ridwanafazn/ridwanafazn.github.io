@@ -8,7 +8,9 @@ export default defineConfig({
   base: '/',
   // Astro 7: 'hybrid' sudah dihapus. Default 'static' + per-route prerender=false.
   output: 'static',
-  build: { format: 'file' },
+  // CSS di-inline ke HTML: hilangkan 2 request render-blocking (±0,4–0,8 dtk
+  // FCP di ponsel). HTML sudah di-cache edge; CSS ±17 KB gzip per halaman.
+  build: { format: 'file', inlineStylesheets: 'always' },
   adapter: cloudflare({ imageService: 'passthrough' }),
   vite: {
     plugins: [tailwindcss()],

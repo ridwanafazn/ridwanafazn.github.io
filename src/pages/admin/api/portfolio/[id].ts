@@ -2,6 +2,7 @@
 import type { APIRoute } from 'astro';
 import { getPortfolio, updatePortfolio, softDeletePortfolio } from '../../../../lib/queries';
 import { portfolioUpdateSchema } from '../../../../lib/validation/portfolio';
+import { failureResponse } from '../../../../lib/validation/errors';
 
 export const prerender = false;
 
@@ -33,10 +34,8 @@ export const PATCH: APIRoute = async ({ params, request, locals }) => {
     if (!row) return new Response('Not found', { status: 404 });
     return new Response(JSON.stringify(row), { headers: { 'content-type': 'application/json' } });
   } catch (err) {
-    return new Response(JSON.stringify({ error: err instanceof Error ? err.message : String(err) }), {
-      status: 400,
-      headers: { 'content-type': 'application/json' },
-    });
+    // ZodError → { error, issues, fields } (per field); slug ganda → 409 di field `slug`.
+    return failureResponse(err);
   }
 };
 
