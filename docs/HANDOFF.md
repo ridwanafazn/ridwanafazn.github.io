@@ -537,9 +537,9 @@ neon projects list
 
 ---
 
-### Bingkai halaman publik — SELESAI + DEPLOY `70547212` (2026-12-27)
+### Garis deskripsi `/projects` — KODE SELESAI, BELUM DEPLOY (2026-12-27)
 
-- Beranda (setelah hero), `/about`, `/projects`, 404, dan 500 memakai `.page-frame` + garis baris/kolom yang menyentuh bingkai; aturan di `docs/DESIGN.md` §0.8. `/projects/[id]` tidak disentuh.
+- Bingkai di semua halaman publik (deploy `70547212`) dibatalkan pemilik; tampilan kembali seperti commit `5c08146`. Yang tersisa hanya garis atas dan bawah pada deskripsi `/projects` (`PageHeader ruled`).
 - Cek lokal saat dev: cache publik bisa menyajikan HTML lama; buka dengan `?v=1` (hanya dev) untuk melewatinya.
 
 ### SELA: persona Raka Pratama dan teks baru (2026-12-18)

@@ -56,7 +56,7 @@ const rowGrid = archive ? archiveGrid : compactGrid;
           href={href(project.id)}
           data-preview={archive ? undefined : project.previewImage}
           class:list={[
-            'frame-row group grid gap-x-4 gap-y-1 border-b border-outline-strong transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent md:gap-x-5',
+            'group grid gap-x-4 gap-y-1 border-b border-outline transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent md:gap-x-5',
             archive
               ? 'ledger-row items-start pb-6 md:items-center md:py-5'
               : 'items-center py-2.5 hover:bg-surface-hover',
@@ -128,20 +128,22 @@ const rowGrid = archive ? archiveGrid : compactGrid;
             </span>
           </span>
 
-          {/* Pembatas kolom ada di pembungkus; line-clamp tetap di teksnya. */}
-          <span class:list={['ledger-col hidden min-w-0', archive ? 'lg:flex' : 'md:flex']}>
-            <span
-              class="ledger-sub line-clamp-2 min-w-0 text-[13px] leading-snug text-on-surface-variant"
-              title={project.role}
-            >
-              {project.role}
-            </span>
+          <span
+            class:list={[
+              'ledger-sub hidden min-w-0 text-[13px] leading-snug text-on-surface-variant',
+              archive ? 'lg:line-clamp-2' : 'md:line-clamp-2',
+            ]}
+            title={project.role}
+          >
+            {project.role}
           </span>
 
           {showStack && (
-            <span class:list={['ledger-col hidden min-w-0', archive ? 'xl:flex' : 'lg:flex']}>
             <span
-              class="ledger-sub flex min-w-0 items-baseline gap-1 font-mono text-[12px] text-on-surface-variant"
+              class:list={[
+                'ledger-sub hidden min-w-0 items-baseline gap-1 font-mono text-[12px] text-on-surface-variant',
+                archive ? 'xl:flex' : 'lg:flex',
+              ]}
               title={project.techStack.join(' · ')}
             >
               {/* Ringkas: 2 item pertama + jumlah sisanya. Detail lengkap ada di halaman project. */}
@@ -149,7 +151,6 @@ const rowGrid = archive ? archiveGrid : compactGrid;
               {project.techStack.length > 2 && (
                 <span class="shrink-0 tabular-nums">+{project.techStack.length - 2}</span>
               )}
-            </span>
             </span>
           )}
 
@@ -210,18 +211,14 @@ const rowGrid = archive ? archiveGrid : compactGrid;
     }
   }
 
-  /* Garis tegak antar kolom; margin negatif menembus padding baris (py-2.5 /
-     py-5) supaya garis menyentuh garis atas dan bawah. */
-  .ledger-col {
-    align-self: stretch;
-    align-items: center;
-    margin-block: -0.625rem;
-    padding-left: 1.25rem;
-    border-left: 1px solid var(--color-outline-strong);
-  }
-
-  .ledger-archive .ledger-col {
-    margin-block: -1.25rem;
+  /* Bidang tinta penuh: beri jarak dalam supaya teks tidak menempel tepi. */
+  @media (min-width: 768px) {
+    .ledger-archive :global(.ledger-row) {
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
+      margin-left: -0.75rem;
+      margin-right: -0.75rem;
+    }
   }
 
   /* Baris arsip masuk bergantian lewat CSS (tanpa GSAP): /projects tidak
