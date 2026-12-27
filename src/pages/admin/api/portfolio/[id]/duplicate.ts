@@ -14,6 +14,7 @@ export const POST: APIRoute = async ({ params, locals }) => {
       slug: `${source.slug}-draft-${Date.now()}`,
       title: `${source.title} (Copy)`,
       role: source.role,
+      category: source.category,
       description: source.description,
       longDescription: source.longDescription,
       techStack: source.techStack,

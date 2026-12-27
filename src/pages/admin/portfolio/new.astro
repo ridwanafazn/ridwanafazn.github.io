@@ -3,14 +3,19 @@
 export const prerender = false;
 
 import AdminLayout from '../../../layouts/AdminLayout.astro';
-import AssetPicker from '../../../components/admin/AssetPicker.astro';
-import { listAssets } from '../../../lib/queries';
+import MediaPicker from '../../../components/admin/MediaPicker';
+import LinksEditor from '../../../components/admin/LinksEditor';
+import TagInput from '../../../components/admin/TagInput';
+import NarrativeEditor from '../../../components/admin/NarrativeEditor';
+import { CLOUDINARY_CLOUD_NAME } from 'astro:env/server';
+import { getTechSuggestions } from '../../../lib/queries';
+import { CategoryLabel, PortfolioCategory } from '@db/schema/enums';
 
-let assets: Awaited<ReturnType<typeof listAssets>> = [];
+let techSuggestions: string[] = [];
 try {
-  assets = await listAssets({ limit: null });
+  techSuggestions = await getTechSuggestions();
 } catch {
-  assets = [];
+  // Saran hanya kemudahan; form tetap bisa dipakai tanpa DB.
 }
 ---
 
@@ -28,52 +33,61 @@ try {
       <div class="border border-outline bg-surface p-5 sm:p-6">
         <h3 class="mb-4 text-sm font-bold uppercase tracking-wider text-on-surface-variant">Info utama</h3>
         <div class="space-y-4">
-          <label class="flex flex-col gap-1.5">
+          <label data-field="title" class="flex flex-col gap-1.5">
             <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Title *</span>
-            <input name="title" required maxlength="200" class="border border-outline bg-background px-3 py-2.5 text-sm outline-none focus:border-accent" />
+            <input name="title" required maxlength="200" class="border border-outline bg-background px-3 py-2.5 text-sm outline-none focus:border-accent aria-[invalid=true]:border-error" />
           </label>
           <div class="grid gap-4 sm:grid-cols-2">
-            <label class="flex flex-col gap-1.5">
+            <label data-field="slug" class="flex flex-col gap-1.5">
               <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Slug *</span>
-              <input name="slug" required maxlength="180" pattern="[a-z0-9-]+" placeholder="nama-project" class="border border-outline bg-background px-3 py-2.5 font-mono text-sm outline-none focus:border-accent" />
+              <input name="slug" required maxlength="180" pattern="[a-z0-9-]+" placeholder="nama-project" class="border border-outline bg-background px-3 py-2.5 font-mono text-sm outline-none focus:border-accent aria-[invalid=true]:border-error" />
+              <span class="text-[11px] text-on-surface-variant">Terisi otomatis dari judul. Jadi alamat halaman: /projects/slug.</span>
             </label>
-            <label class="flex flex-col gap-1.5">
+            <label data-field="role" class="flex flex-col gap-1.5">
               <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Role *</span>
-              <input name="role" required maxlength="100" placeholder="Fullstack Developer" class="border border-outline bg-background px-3 py-2.5 text-sm outline-none focus:border-accent" />
+              <input name="role" required maxlength="100" placeholder="Fullstack Developer" class="border border-outline bg-background px-3 py-2.5 text-sm outline-none focus:border-accent aria-[invalid=true]:border-error" />
             </label>
           </div>
-          <label class="flex flex-col gap-1.5">
+          <label data-field="description" class="flex flex-col gap-1.5">
             <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Description *</span>
-            <textarea name="description" required maxlength="500" rows="3" class="border border-outline bg-background px-3 py-2.5 text-sm outline-none focus:border-accent"></textarea>
+            <textarea name="description" required maxlength="500" rows="3" class="border border-outline bg-background px-3 py-2.5 text-sm outline-none focus:border-accent aria-[invalid=true]:border-error"></textarea>
           </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Long Description</span>
-            <textarea name="longDescription" maxlength="5000" rows="6" class="border border-outline bg-background px-3 py-2.5 text-sm outline-none focus:border-accent"></textarea>
-          </label>
+          <div data-field="longDescription">
+            <span class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Narasi (Long Description)</span>
+            <NarrativeEditor client:load initialValue="" />
+          </div>
         </div>
       </div>
 
       <div class="border border-outline bg-surface p-5 sm:p-6">
         <h3 class="mb-4 text-sm font-bold uppercase tracking-wider text-on-surface-variant">Media</h3>
-        <AssetPicker assets={assets} />
+        <div data-field="gallery coverImageId">
+          <MediaPicker
+            client:load
+            cloudName={CLOUDINARY_CLOUD_NAME}
+            initialCoverId={null}
+            initialGallery={[]}
+            initialAssets={[]}
+          />
+        </div>
       </div>
 
       <div class="border border-outline bg-surface p-5 sm:p-6">
         <h3 class="mb-4 text-sm font-bold uppercase tracking-wider text-on-surface-variant">Detail teknis</h3>
         <div class="space-y-4">
-          <label class="flex flex-col gap-1.5">
-            <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Tech Stack *</span>
-            <input name="techStack" placeholder="Pisahkan dengan koma" class="border border-outline bg-background px-3 py-2.5 text-sm outline-none focus:border-accent" />
-          </label>
-          <label class="flex flex-col gap-1.5">
+          <div data-field="techStack">
+            <span class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Tech Stack *</span>
+            <TagInput client:load name="techStack" initialTags={[]} suggestions={techSuggestions} />
+          </div>
+          <label data-field="highlights" class="flex flex-col gap-1.5">
             <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Highlights</span>
-            <textarea name="highlights" rows="3" placeholder="Satu highlight per baris" class="border border-outline bg-background px-3 py-2.5 text-sm outline-none focus:border-accent"></textarea>
+            <textarea name="highlights" rows="3" placeholder="Satu highlight per baris" class="border border-outline bg-background px-3 py-2.5 text-sm outline-none focus:border-accent aria-[invalid=true]:border-error"></textarea>
+            <span class="text-[11px] text-on-surface-variant">Satu hasil per baris, maksimal 200 karakter.</span>
           </label>
-          <label class="flex flex-col gap-1.5">
-            <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Links</span>
-            <textarea name="links" rows="3" placeholder="label | url | icon" class="border border-outline bg-background px-3 py-2.5 font-mono text-xs outline-none focus:border-accent"></textarea>
-            <span class="text-[11px] text-on-surface-variant">Satu link per baris. Format: label | url | icon.</span>
-          </label>
+          <div data-field="links">
+            <span class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Links</span>
+            <LinksEditor client:load initialLinks={[]} />
+          </div>
         </div>
       </div>
     </div>
@@ -81,30 +95,40 @@ try {
     <div class="space-y-5">
       <div class="border border-outline bg-surface p-5">
         <h3 class="mb-4 text-sm font-bold uppercase tracking-wider text-on-surface-variant">Publikasi</h3>
+        <label data-field="category" class="mb-4 flex flex-col gap-1.5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Kategori</span>
+          <select name="category" class="border border-outline bg-background px-3 py-2.5 text-sm outline-none focus:border-accent aria-[invalid=true]:border-error">
+            {PortfolioCategory.map((c) => <option value={c} selected={c === 'exploration'}>{CategoryLabel[c]}</option>)}
+          </select>
+        </label>
         <label class="flex items-center gap-2">
           <input type="checkbox" name="isTopProject" class="h-4 w-4 accent-[var(--color-accent)]" />
           <span class="text-sm text-on-surface-variant">Featured di halaman utama</span>
         </label>
-        <label class="mt-4 flex flex-col gap-1.5">
-          <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Urutan</span>
-          <input name="order" type="number" value="0" class="border border-outline bg-background px-3 py-2.5 text-sm outline-none focus:border-accent" />
-        </label>
+        <p class="mt-4 text-[11px] leading-relaxed text-on-surface-variant">
+          Project baru masuk di urutan terakhir. Ubah urutan dengan menyeret di daftar project.
+        </p>
       </div>
 
       <div class="sticky top-20 space-y-2 border border-outline bg-surface p-5">
+        <p id="save-state" data-state="clean" class="text-center text-[11px] font-semibold text-on-surface-variant data-[state=dirty]:text-accent" aria-live="polite">
+          Semua perubahan tersimpan
+        </p>
         <button type="submit" id="save-draft" class="w-full border border-outline px-4 py-2.5 text-sm font-bold uppercase tracking-wider text-on-background transition-colors duration-150 hover:border-accent hover:text-accent">
           Simpan Draft
         </button>
         <button type="submit" id="save-publish" class="w-full bg-on-background px-4 py-2.5 text-sm font-bold uppercase tracking-wider text-background transition-colors duration-150">
           Simpan dan Publish
         </button>
-        <p class="pt-1 text-center text-[11px] text-on-surface-variant">Preview tersedia setelah disimpan.</p>
+        <p class="pt-1 text-center text-[11px] text-on-surface-variant">Preview tersedia setelah disimpan. Ctrl/Cmd + S = simpan draft.</p>
       </div>
     </div>
   </form>
 </AdminLayout>
 
 <script>
+  import { flushPendingInput, guardUnsaved, readApiFailure, reportFailure } from '../../../scripts/admin-form';
+
   const form = document.getElementById('portfolio-form') as HTMLFormElement | null;
   if (form) {
     const title = form.querySelector<HTMLInputElement>('[name="title"]')!;
@@ -119,66 +143,58 @@ try {
         .replace(/^-+|-+$/g, '');
     });
 
-    let galleryIds: string[] = Array.from(
-      form.querySelectorAll<HTMLInputElement>('[data-gallery-input]:checked'),
-    ).map((i) => i.value);
-    form.querySelectorAll<HTMLInputElement>('[data-gallery-input]').forEach((input) => {
-      input.addEventListener('change', () => {
-        if (input.checked) {
-          if (!galleryIds.includes(input.value)) galleryIds.push(input.value);
-        } else {
-          galleryIds = galleryIds.filter((id) => id !== input.value);
-        }
-      });
-    });
-
-    const parseLinks = (raw: string) =>
-      raw
-        .split('\n')
-        .map((line) => line.split('|').map((s) => s.trim()))
-        .filter((parts) => parts[0] && parts[1])
-        .map(([label, url, icon]) => ({ label, url, icon: icon || 'link' }));
-
     const buildPayload = (status: 'draft' | 'published') => {
       const fd = new FormData(form);
+      // Input hidden island (disabled sampai diubah): tidak ada = kosong.
       return {
         title: fd.get('title'),
         slug: fd.get('slug'),
         role: fd.get('role'),
+        category: fd.get('category'),
         description: fd.get('description'),
         longDescription: fd.get('longDescription') || null,
-        techStack: String(fd.get('techStack') ?? '')
-          .split(',')
-          .map((s) => s.trim())
-          .filter(Boolean),
+        techStack: fd.has('techStack') ? JSON.parse(String(fd.get('techStack'))) : [],
         highlights: String(fd.get('highlights') ?? '')
           .split('\n')
           .map((s) => s.trim())
           .filter(Boolean),
-        links: parseLinks(String(fd.get('links') ?? '')),
-        coverImageId: (fd.get('coverImageId') as string) || null,
-        gallery: galleryIds.map((assetId) => ({ assetId })),
+        links: fd.has('links') ? JSON.parse(String(fd.get('links'))) : [],
+        coverImageId: fd.has('coverImageId') ? String(fd.get('coverImageId')) || null : null,
+        gallery: fd.has('gallery') ? JSON.parse(String(fd.get('gallery'))) : [],
         isTopProject: fd.get('isTopProject') === 'on',
-        order: Number(fd.get('order') ?? 0),
+        // `order` sengaja tidak dikirim: server menaruh project baru di urutan terakhir.
         status,
       };
     };
 
+    let submitting = false;
     const submit = async (status: 'draft' | 'published') => {
+      if (submitting) return;
+      // Tombol dan Ctrl+S melewati validasi submit bawaan; jalankan di sini.
+      if (!form.reportValidity()) return;
+      submitting = true;
       try {
+        await flushPendingInput(form);
         const res = await fetch('/admin/api/portfolio', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify(buildPayload(status)),
         });
-        if (!res.ok) throw new Error(await res.text());
+        if (!res.ok) throw new Error(reportFailure(form, await readApiFailure(res)));
         const row = await res.json();
+        guard.markClean();
         (window as any).toast?.('Project tersimpan');
         setTimeout(() => (location.href = `/admin/portfolio/${row.id}`), 500);
       } catch (err) {
-        (window as any).toast?.(`Gagal: ${err}`, 'error');
+        submitting = false;
+        (window as any).toast?.(`Gagal menyimpan: ${err instanceof Error ? err.message : err}`, 'error');
       }
     };
+
+    const guard = guardUnsaved(form, {
+      onSave: () => void submit('draft'),
+      indicator: document.getElementById('save-state'),
+    });
 
     document.getElementById('save-draft')?.addEventListener('click', (e) => {
       e.preventDefault();

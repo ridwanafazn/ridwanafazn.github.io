@@ -1,6 +1,6 @@
 // db/schema/portfolio.ts — Fase 1: flat + cover + gallery
 import { pgTable, uuid, varchar, text, timestamp, integer, boolean, jsonb, index, pgEnum } from 'drizzle-orm/pg-core';
-import { PortfolioStatus, BlockType } from './enums';
+import { PortfolioStatus, BlockType, type PortfolioCategory } from './enums';
 
 export const statusEnum = pgEnum('portfolio_status', PortfolioStatus);
 export const blockTypeEnum = pgEnum('block_type', BlockType);
@@ -48,6 +48,7 @@ export const portfolios = pgTable('portfolios', {
   }[]>().default([]),
   isTopProject: boolean('is_top_project').default(false).notNull(),
   status: statusEnum('status').default('draft').notNull(),
+  category: varchar('category', { length: 20 }).$type<PortfolioCategory>().default('exploration').notNull(),
   publishedAt: timestamp('published_at', { withTimezone: true }),
   seo: jsonb('seo').$type<{
     title?: string;

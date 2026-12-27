@@ -1,25 +1,63 @@
 ---
-// src/pages/admin/assets/index.astro — asset manager (SSR)
+// src/pages/admin/assets/index.astro — pustaka gambar (SSR, berhalaman + pencarian)
 export const prerender = false;
 
 import AdminLayout from '../../../layouts/AdminLayout.astro';
-import { listAssets } from '../../../lib/queries';
-import { getTransformUrl } from '../../../lib/cloudinary';
+import { CLOUDINARY_CLOUD_NAME } from 'astro:env/server';
+import { searchAssets } from '../../../lib/queries';
+import { dimensionsLabel, displayName, formatBytes, thumbUrl } from '../../../lib/media';
+import type { MediaAsset } from '../../../lib/media-types';
 
-let rows: Awaited<ReturnType<typeof listAssets>> = [];
+const PAGE_SIZE = 48;
+const params = Astro.url.searchParams;
+const q = (params.get('q') ?? '').trim();
+const unusedOnly = params.get('filter') === 'unused';
+const page = Math.max(1, Math.trunc(Number(params.get('page') ?? 1)) || 1);
+
+let rows: MediaAsset[] = [];
+let total = 0;
 let error: string | null = null;
 
 try {
-  rows = await listAssets({});
+  const result = await searchAssets({
+    q,
+    unusedOnly,
+    limit: PAGE_SIZE,
+    offset: (page - 1) * PAGE_SIZE,
+  });
+  rows = result.items;
+  total = result.total;
 } catch (err) {
   error = err instanceof Error ? err.message : String(err);
 }
+
+const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+const href = (next: { page?: number; filter?: string }) => {
+  const query = new URLSearchParams();
+  if (q) query.set('q', q);
+  const filter = next.filter ?? (unusedOnly ? 'unused' : '');
+  if (filter) query.set('filter', filter);
+  if (next.page && next.page > 1) query.set('page', String(next.page));
+  const qs = query.toString();
+  return qs ? `/admin/assets?${qs}` : '/admin/assets';
+};
+
+const tabs = [
+  { label: 'Semua', filter: '' },
+  { label: 'Belum dipakai', filter: 'unused' },
+];
+
+const pageLink =
+  'border border-outline px-3 py-1.5 text-[11px] font-semibold text-on-surface-variant transition-colors duration-150 hover:border-accent hover:text-accent';
 ---
 
 <AdminLayout title="Assets">
   <div class="mb-6">
     <h2 class="text-2xl font-bold tracking-tight text-on-background sm:text-3xl">Assets</h2>
-    <p class="mt-1 text-sm text-on-surface-variant">{rows.length} gambar di Cloudinary</p>
+    <p class="mt-1 text-sm text-on-surface-variant">
+      {total} gambar{q ? ` untuk “${q}”` : ''}{unusedOnly ? ' · belum dipakai project mana pun' : ''}
+    </p>
   </div>
 
   {
@@ -43,7 +81,7 @@ try {
           </svg>
         </span>
         <span class="min-w-0">
-          <span id="file-label" class="block truncate text-sm font-semibold text-on-background">Pilih gambar atau tarik ke sini</span>
+          <span id="file-label" class="block truncate text-sm font-semibold text-on-background">Pilih gambar, tarik, atau tempel (Ctrl+V)</span>
           <span class="block text-[11px] text-on-surface-variant">Bisa banyak file sekaligus · JPG, PNG, WEBP, AVIF · maks 10 MB per file</span>
         </span>
         <input id="asset-file" type="file" name="file" accept="image/*" multiple class="sr-only" />
@@ -62,53 +100,158 @@ try {
       <div class="h-1 w-full bg-outline/60">
         <div id="upload-bar" class="h-full w-0 bg-accent transition-[width] duration-150"></div>
       </div>
-      <p id="upload-status" class="mt-2 text-xs text-on-surface-variant"></p>
+      <p id="upload-status" class="mt-2 text-xs text-on-surface-variant" aria-live="polite"></p>
     </div>
 
     <ul id="upload-errors" class="mt-3 hidden space-y-1 text-xs text-error"></ul>
   </form>
 
+  <div class="mb-5 flex flex-wrap items-center gap-3">
+    <div class="inline-flex gap-1 border border-outline bg-surface p-1">
+      {
+        tabs.map((t) => (
+          <a
+            href={href({ filter: t.filter, page: 1 })}
+            class:list={[
+              'px-3.5 py-1.5 text-[11px] font-semibold transition-colors duration-150',
+              unusedOnly === (t.filter === 'unused')
+                ? 'bg-on-background text-background'
+                : 'text-on-surface-variant hover:text-on-background',
+            ]}
+          >
+            {t.label}
+          </a>
+        ))
+      }
+    </div>
+
+    <form method="get" action="/admin/assets" class="flex min-w-[14rem] flex-1 gap-2" role="search">
+      {unusedOnly && <input type="hidden" name="filter" value="unused" />}
+      <input
+        type="search"
+        name="q"
+        value={q}
+        placeholder="Cari nama file…"
+        aria-label="Cari nama file"
+        class="min-w-0 flex-1 border border-outline bg-background px-3 py-2 text-sm outline-none focus:border-accent"
+      />
+      <button type="submit" class={pageLink}>Cari</button>
+      {q && <a href={unusedOnly ? '/admin/assets?filter=unused' : '/admin/assets'} class={pageLink}>Reset</a>}
+    </form>
+
+    {
+      rows.some((a) => a.usedIn.length === 0) && (
+        <button type="button" id="select-unused" class={pageLink}>
+          Pilih yang belum dipakai
+        </button>
+      )
+    }
+  </div>
+
+  {/* Muncul saat ada asset terpilih. Hapus massal hanya untuk yang belum dipakai project. */}
+  <div
+    id="bulk-bar"
+    hidden
+    class="sticky top-16 z-20 mb-4 flex flex-wrap items-center gap-3 border border-accent bg-surface px-4 py-2.5 shadow-sm"
+    role="region"
+    aria-label="Aksi untuk asset terpilih"
+  >
+    <span id="bulk-count" class="text-sm font-semibold text-on-background" aria-live="polite"></span>
+    <button type="button" id="bulk-clear" class={pageLink}>Batal pilih</button>
+    <button
+      type="button"
+      id="bulk-delete"
+      class="ml-auto border border-error bg-error px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white transition-opacity duration-150 hover:opacity-90 disabled:opacity-50"
+    >
+      Hapus permanen
+    </button>
+  </div>
+
   {
     rows.length === 0 && !error && (
       <div class="border border-dashed border-outline p-10 text-center text-sm text-on-surface-variant">
-        Belum ada asset. Upload gambar pertama di atas.
+        {q
+          ? `Tidak ada gambar untuk “${q}”.`
+          : unusedOnly
+            ? 'Semua gambar sudah dipakai project.'
+            : 'Belum ada asset. Upload gambar pertama di atas.'}
       </div>
     )
   }
 
   {rows.length > 0 && (
-    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-      {rows.map((a) => (
-        <figure class="group relative overflow-hidden border border-outline bg-surface">
-          <img
-            src={getTransformUrl(a.cloudinaryPublicId, { w: 400, c: 'fill', h: 300 })}
-            alt={a.originalName ?? a.cloudinaryPublicId}
-            loading="lazy"
-            decoding="async"
-            class="aspect-[4/3] w-full object-cover"
-          />
-          <figcaption class="truncate border-t border-outline px-2.5 py-1.5 text-[10px] text-on-surface-variant">
-            {a.originalName ?? a.cloudinaryPublicId}
-          </figcaption>
-          <div class="absolute inset-0 flex items-end justify-center gap-1.5 bg-gradient-to-t from-black/60 via-transparent to-transparent p-2 opacity-0 transition-opacity duration-150 group-hover:opacity-100">
-            <button
-              type="button"
-              data-action="delete-asset"
-              data-id={a.id}
-              class="bg-error px-2 py-1 text-[10px] font-bold uppercase text-white"
-            >
-              Delete
-            </button>
-          </div>
-        </figure>
-      ))}
-    </div>
+    <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+      {rows.map((a) => {
+        const meta = [dimensionsLabel(a), formatBytes(a.bytes)].filter(Boolean).join(' · ');
+        return (
+          <li class="flex flex-col border border-outline bg-surface has-[:checked]:border-accent has-[:checked]:ring-2 has-[:checked]:ring-accent">
+            <div class="relative aspect-[4/3] bg-surface-hover">
+              <img
+                src={thumbUrl(CLOUDINARY_CLOUD_NAME, a.publicId)}
+                alt={displayName(a)}
+                loading="lazy"
+                decoding="async"
+                class="h-full w-full object-contain"
+              />
+              {/* Asset yang dipakai project tidak bisa dipilih untuk hapus massal. */}
+              <input
+                type="checkbox"
+                data-select={a.id}
+                disabled={a.usedIn.length > 0}
+                aria-label={`Pilih ${displayName(a)}`}
+                title={a.usedIn.length > 0 ? 'Dipakai project: lepas dulu dari project untuk menghapus' : 'Pilih'}
+                class="absolute left-1.5 top-1.5 h-5 w-5 cursor-pointer accent-[var(--color-accent)] disabled:cursor-not-allowed disabled:opacity-30"
+              />
+            </div>
+            <div class="flex-1 space-y-0.5 border-t border-outline px-2.5 py-2">
+              <span class="block truncate text-[11px] font-semibold text-on-background" title={displayName(a)}>
+                {displayName(a)}
+              </span>
+              <span class="block truncate text-[10px] text-on-surface-variant">{meta || '—'}</span>
+              <span
+                class:list={[
+                  'block text-[10px]',
+                  a.usedIn.length > 0 ? 'text-on-surface-variant' : 'text-on-surface-variant/70',
+                ]}
+                title={a.usedIn.map((u) => u.title).join(', ')}
+              >
+                {a.usedIn.length > 0
+                  ? `dipakai: ${a.usedIn.map((u) => u.title).join(', ')}`
+                  : 'belum dipakai'}
+              </span>
+            </div>
+            <div class="border-t border-outline p-1.5">
+              <button
+                type="button"
+                data-action="delete-asset"
+                data-id={a.id}
+                data-used={a.usedIn.map((u) => u.title).join(', ')}
+                class="w-full border border-error/25 py-1.5 text-[11px] font-semibold text-error transition-colors duration-150 hover:bg-error/10"
+              >
+                Hapus
+              </button>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   )}
+
+  {
+    pages > 1 && (
+      <nav class="mt-6 flex items-center justify-between gap-3" aria-label="Halaman asset">
+        {page > 1 ? <a href={href({ page: page - 1 })} class={pageLink}>← Sebelumnya</a> : <span />}
+        <span class="text-[11px] text-on-surface-variant">
+          Halaman {page} dari {pages}
+        </span>
+        {page < pages ? <a href={href({ page: page + 1 })} class={pageLink}>Berikutnya →</a> : <span />}
+      </nav>
+    )
+  }
 </AdminLayout>
 
 <script>
-  const MAX_BYTES = 10 * 1024 * 1024;
-  const CONCURRENCY = 3;
+  import { readApiError, uploadImages } from '../../../lib/media';
 
   const statusEl = document.getElementById('upload-status');
   const progressEl = document.getElementById('upload-progress');
@@ -120,15 +263,14 @@ try {
   const dropZone = document.getElementById('drop-zone');
   const submitBtn = document.getElementById('upload') as HTMLButtonElement | null;
 
-  const notify = (m: string, t: 'success' | 'error' = 'success') =>
-    (window as any).toast?.(m, t);
-
+  const IDLE_LABEL = 'Pilih gambar, tarik, atau tempel (Ctrl+V)';
+  const notify = (m: string, t: 'success' | 'error' = 'success') => (window as any).toast?.(m, t);
   const selectedFiles = () => Array.from(fileInput?.files ?? []);
 
   const refreshLabel = () => {
     if (!fileLabel) return;
     const files = selectedFiles();
-    if (files.length === 0) fileLabel.textContent = 'Pilih gambar atau tarik ke sini';
+    if (files.length === 0) fileLabel.textContent = IDLE_LABEL;
     else if (files.length === 1) fileLabel.textContent = files[0].name;
     else fileLabel.textContent = `${files.length} gambar dipilih`;
   };
@@ -142,19 +284,32 @@ try {
   const showErrors = (failures: { name: string; message: string }[]) => {
     if (!errorsEl) return;
     errorsEl.innerHTML = '';
-    if (failures.length === 0) {
-      errorsEl.classList.add('hidden');
-      return;
-    }
+    errorsEl.classList.toggle('hidden', failures.length === 0);
     for (const failure of failures) {
       const li = document.createElement('li');
       li.textContent = `${failure.name}: ${failure.message}`;
       errorsEl.appendChild(li);
     }
-    errorsEl.classList.remove('hidden');
+  };
+
+  const setFiles = (files: File[]) => {
+    if (!fileInput || files.length === 0) return;
+    const transfer = new DataTransfer();
+    files.forEach((file) => transfer.items.add(file));
+    fileInput.files = transfer.files;
+    refreshLabel();
   };
 
   fileInput?.addEventListener('change', refreshLabel);
+
+  // Tempel screenshot dari clipboard (Ctrl+V) langsung ke daftar upload.
+  window.addEventListener('paste', (event) => {
+    const files = Array.from(event.clipboardData?.files ?? []).filter((f) => f.type.startsWith('image/'));
+    if (files.length === 0) return;
+    event.preventDefault();
+    setFiles(files);
+    notify(`${files.length} gambar siap diupload. Klik Upload.`);
+  });
 
   // Drag & drop ke area upload
   if (dropZone && fileInput) {
@@ -162,157 +317,170 @@ try {
       dropZone.classList.toggle('border-accent', on);
       dropZone.classList.toggle('bg-accent/5', on);
     };
-
-    for (const event of ['dragenter', 'dragover']) {
-      dropZone.addEventListener(event, (e) => {
+    for (const name of ['dragenter', 'dragover']) {
+      dropZone.addEventListener(name, (e) => {
         e.preventDefault();
         setDragging(true);
       });
     }
-
-    for (const event of ['dragleave', 'dragend']) {
-      dropZone.addEventListener(event, () => setDragging(false));
+    for (const name of ['dragleave', 'dragend']) {
+      dropZone.addEventListener(name, () => setDragging(false));
     }
-
     dropZone.addEventListener('drop', (e) => {
       e.preventDefault();
       setDragging(false);
       const dropped = (e as DragEvent).dataTransfer?.files;
-      if (dropped && dropped.length > 0) {
-        fileInput.files = dropped;
-        fileInput.dispatchEvent(new Event('change'));
-      }
+      if (dropped && dropped.length > 0) setFiles(Array.from(dropped));
     });
   }
 
-  const uploadOne = async (
-    file: File,
-    sign: Record<string, string | number>,
-  ): Promise<void> => {
-    const fd = new FormData();
-    for (const [key, value] of Object.entries(sign)) fd.append(key, String(value));
-    fd.append('file', file);
-
-    const cloudName = import.meta.env.PUBLIC_CLOUDINARY_CLOUD_NAME;
-    const cloudRes = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`, {
-      method: 'POST',
-      body: fd,
-    });
-    if (!cloudRes.ok) throw new Error((await cloudRes.text()).slice(0, 180));
-
-    const uploaded = await cloudRes.json();
-    const saveRes = await fetch('/admin/api/assets', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        cloudinaryPublicId: uploaded.public_id,
-        originalName: file.name,
-        mimeType: uploaded.resource_type === 'image' ? `image/${uploaded.format}` : undefined,
-        width: uploaded.width,
-        height: uploaded.height,
-        bytes: uploaded.bytes,
-        format: uploaded.format,
-        folder: 'portfolio',
-      }),
-    });
-    if (!saveRes.ok) throw new Error(await saveRes.text());
-  };
-
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
-
     const picked = selectedFiles();
     if (picked.length === 0) {
       notify('Pilih minimal satu gambar', 'error');
       return;
     }
 
-    const valid = picked.filter((file) => file.type.startsWith('image/') && file.size <= MAX_BYTES);
-    const skipped = picked
-      .filter((file) => !valid.includes(file))
-      .map((file) => ({
-        name: file.name,
-        message: file.size > MAX_BYTES ? 'lebih dari 10 MB' : 'bukan file gambar',
-      }));
-
-    if (valid.length === 0) {
-      showErrors(skipped);
-      notify('Tidak ada file yang bisa diupload', 'error');
-      return;
-    }
-
     if (submitBtn) submitBtn.disabled = true;
-    showErrors([...skipped]);
-    setProgress(0, valid.length, 'Meminta signature…');
-
-    const failures: { name: string; message: string }[] = [...skipped];
-    let succeeded = 0;
+    showErrors([]);
     let completed = 0;
+    setProgress(0, picked.length, 'Meminta signature…');
+
+    const tick = () => {
+      completed++;
+      setProgress(completed, picked.length, `Mengunggah ${completed} dari ${picked.length}…`);
+    };
 
     try {
-      const signRes = await fetch('/admin/api/assets/sign-upload', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ folder: 'portfolio' }),
+      const { assets, failures } = await uploadImages(picked, import.meta.env.PUBLIC_CLOUDINARY_CLOUD_NAME, {
+        onDone: tick,
+        onError: tick,
       });
-      if (!signRes.ok) throw new Error(await signRes.text());
-      const sign = await signRes.json();
-
-      let cursor = 0;
-      const worker = async () => {
-        while (cursor < valid.length) {
-          const file = valid[cursor++];
-          try {
-            await uploadOne(file, sign);
-            succeeded++;
-          } catch (err) {
-            failures.push({
-              name: file.name,
-              message: err instanceof Error ? err.message : String(err),
-            });
-          } finally {
-            completed++;
-            setProgress(completed, valid.length, `Mengunggah ${completed} dari ${valid.length}…`);
-          }
-        }
-      };
-
-      await Promise.all(
-        Array.from({ length: Math.min(CONCURRENCY, valid.length) }, () => worker()),
+      showErrors(failures);
+      setProgress(
+        picked.length,
+        picked.length,
+        failures.length === 0
+          ? `Selesai. ${assets.length} asset diunggah.`
+          : `Selesai. ${assets.length} berhasil, ${failures.length} gagal.`,
       );
-
       if (failures.length === 0) {
-        setProgress(valid.length, valid.length, `Selesai. ${succeeded} asset diunggah.`);
-        notify(`${succeeded} asset berhasil diupload`);
+        notify(`${assets.length} asset berhasil diupload`);
         setTimeout(() => location.reload(), 700);
       } else {
-        showErrors(failures);
-        setProgress(
-          valid.length,
-          valid.length,
-          `Selesai. ${succeeded} berhasil, ${failures.length} gagal.`,
-        );
-        notify(`${succeeded} berhasil, ${failures.length} gagal`, 'error');
-        if (succeeded > 0) setTimeout(() => location.reload(), 1800);
+        notify(`${assets.length} berhasil, ${failures.length} gagal`, 'error');
+        if (assets.length > 0) setTimeout(() => location.reload(), 1800);
       }
-    } catch (err) {
-      setProgress(completed, valid.length, 'Upload gagal.');
-      notify(`Gagal upload: ${err}`, 'error');
     } finally {
       if (submitBtn) submitBtn.disabled = false;
     }
   });
 
+  // Hapus asset: yang tidak dipakai dihapus permanen (termasuk file di Cloudinary);
+  // yang masih dipakai ditolak server (409) kecuali dikonfirmasi, lalu hanya
+  // disembunyikan (file Cloudinary tetap ada).
   document.querySelectorAll<HTMLButtonElement>('[data-action="delete-asset"]').forEach((btn) => {
     btn.addEventListener('click', async () => {
-      if (!confirm('Hapus asset ini?')) return;
-      const res = await fetch(`/admin/api/assets/${btn.dataset.id}`, { method: 'DELETE' });
+      const id = btn.dataset.id;
+      if (!id) return;
+      const used = btn.dataset.used;
+      const message = used
+        ? `Gambar ini dipakai di: ${used}.\n\nHapus tetap? Gambar akan hilang dari project tersebut (file di Cloudinary tetap tersimpan).`
+        : 'Hapus gambar ini permanen?\n\nFile di Cloudinary ikut dihapus dan tidak bisa dikembalikan.';
+      if (!confirm(message)) return;
+
+      btn.disabled = true;
+      const res = await fetch(`/admin/api/assets/${id}${used ? '?force=1' : ''}`, { method: 'DELETE' });
       if (res.ok) {
-        (window as any).toast?.('Asset dihapus');
-        setTimeout(() => location.reload(), 400);
-      } else {
-        (window as any).toast?.(`Gagal: ${await res.text()}`, 'error');
+        const body = (await res.json().catch(() => ({}))) as { purged?: boolean; purgeError?: string };
+        if (!used && body.purged === false) {
+          notify(`Dihapus dari pustaka, tapi file di Cloudinary gagal dihapus: ${body.purgeError ?? 'tidak diketahui'}`, 'error');
+          setTimeout(() => location.reload(), 2200);
+        } else {
+          notify('Asset dihapus');
+          setTimeout(() => location.reload(), 400);
+        }
+        return;
       }
+      btn.disabled = false;
+      if (res.status === 409) {
+        // Dipakai project sejak halaman dimuat: muat ulang agar info terbaru tampil.
+        notify('Asset baru saja dipakai project. Memuat ulang…', 'error');
+        setTimeout(() => location.reload(), 900);
+        return;
+      }
+      notify(`Gagal: ${await readApiError(res)}`, 'error');
     });
+  });
+
+  // Pilih banyak lalu hapus permanen. Server hanya menghapus yang tidak dipakai project.
+  const bar = document.getElementById('bulk-bar');
+  const countEl = document.getElementById('bulk-count');
+  const bulkDelete = document.getElementById('bulk-delete') as HTMLButtonElement | null;
+  const boxes = Array.from(document.querySelectorAll<HTMLInputElement>('input[data-select]'));
+  const selectedIds = () => boxes.filter((box) => box.checked).map((box) => box.dataset.select!);
+
+  const syncBar = () => {
+    const n = selectedIds().length;
+    if (bar) bar.hidden = n === 0;
+    if (countEl) countEl.textContent = `${n} gambar dipilih`;
+  };
+
+  boxes.forEach((box) => box.addEventListener('change', syncBar));
+  syncBar(); // kotak centang bisa dipulihkan browser saat kembali/muat ulang
+
+  document.getElementById('select-unused')?.addEventListener('click', () => {
+    boxes.forEach((box) => {
+      if (!box.disabled) box.checked = true;
+    });
+    syncBar();
+  });
+
+  document.getElementById('bulk-clear')?.addEventListener('click', () => {
+    boxes.forEach((box) => (box.checked = false));
+    syncBar();
+  });
+
+  bulkDelete?.addEventListener('click', async () => {
+    const ids = selectedIds();
+    if (ids.length === 0) return;
+    if (
+      !confirm(
+        `Hapus permanen ${ids.length} gambar?\n\nFile di Cloudinary ikut dihapus dan tidak bisa dikembalikan. Gambar yang dipakai project tidak ikut dihapus.`,
+      )
+    ) {
+      return;
+    }
+
+    bulkDelete.disabled = true;
+    try {
+      const res = await fetch('/admin/api/assets/bulk-delete', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ ids }),
+      });
+      if (!res.ok) {
+        notify(`Gagal: ${await readApiError(res)}`, 'error');
+        return;
+      }
+      const result = (await res.json()) as {
+        deleted: number;
+        purged: number;
+        skipped: unknown[];
+        missing: string[];
+        failed: { id: string; error: string }[];
+      };
+
+      const parts = [`${result.deleted} gambar dihapus`];
+      if (result.skipped.length) parts.push(`${result.skipped.length} dilewati karena dipakai project`);
+      if (result.failed.length) parts.push(`${result.failed.length} file Cloudinary gagal dihapus`);
+      notify(parts.join(', '), result.failed.length || result.skipped.length ? 'error' : 'success');
+      setTimeout(() => location.reload(), result.failed.length || result.skipped.length ? 2200 : 500);
+    } catch (err) {
+      notify(`Gagal: ${err instanceof Error ? err.message : String(err)}`, 'error');
+    } finally {
+      bulkDelete.disabled = false;
+    }
   });
 </script>
