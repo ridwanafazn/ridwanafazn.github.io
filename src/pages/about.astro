@@ -39,6 +39,7 @@ const headerStats = (profileData.stats ?? []).slice(0, 4).map((stat) => ({
   description="Latar belakang, pengalaman, pendidikan, sertifikasi, dan kegiatan Ridwan Afazn."
   image="/og.png"
 >
+  <div class="page-frame page-frame-top">
   <PageHeader
     class="relative z-10"
     title="The Engineer Behind the Code"
@@ -57,7 +58,7 @@ const headerStats = (profileData.stats ?? []).slice(0, 4).map((stat) => ({
     )}
   </PageHeader>
 
-  <section aria-labelledby="pengalaman" class="about-section">
+  <section aria-labelledby="pengalaman" class="about-section frame-section">
     <SectionHeader id="pengalaman" title="Pengalaman" />
 
     {experience.length > 0 ? (
@@ -91,17 +92,17 @@ const headerStats = (profileData.stats ?? []).slice(0, 4).map((stat) => ({
         </ol>
       </div>
     ) : (
-      <p class="border-b border-outline py-6 text-[14px] text-on-surface-variant">
+      <p class="frame-row border-b border-outline py-6 text-[14px] text-on-surface-variant">
         Belum ada pengalaman yang dipublikasikan.
       </p>
     )}
   </section>
 
-  <section aria-labelledby="pendidikan" class="about-section">
+  <section aria-labelledby="pendidikan" class="about-section frame-section">
     <SectionHeader id="pendidikan" title="Pendidikan" />
 
     {education.length > 0 ? (
-      <div class="mt-8 grid gap-x-10 gap-y-8 md:grid-cols-2">
+      <div class="about-grid">
         {education.map((edu) => (
           <article class="about-card" data-item>
             <span class="land-cross about-card-cross" aria-hidden="true"></span>
@@ -128,17 +129,17 @@ const headerStats = (profileData.stats ?? []).slice(0, 4).map((stat) => ({
         ))}
       </div>
     ) : (
-      <p class="border-b border-outline py-6 text-[14px] text-on-surface-variant">
+      <p class="frame-row border-b border-outline py-6 text-[14px] text-on-surface-variant">
         Belum ada data pendidikan.
       </p>
     )}
   </section>
 
-  <section aria-labelledby="sertifikasi" class="about-section">
+  <section aria-labelledby="sertifikasi" class="about-section frame-section">
     <SectionHeader id="sertifikasi" title="Sertifikasi" />
 
     {certifications.length > 0 ? (
-      <ul class="mt-6 grid gap-x-10 md:grid-cols-2">
+      <ul class="about-grid">
         {certifications.map((cert) => (
           <li class="about-cert" data-item>
             <span class="land-cross about-card-cross" aria-hidden="true"></span>
@@ -148,17 +149,17 @@ const headerStats = (profileData.stats ?? []).slice(0, 4).map((stat) => ({
         ))}
       </ul>
     ) : (
-      <p class="border-b border-outline py-6 text-[14px] text-on-surface-variant">
+      <p class="frame-row border-b border-outline py-6 text-[14px] text-on-surface-variant">
         Belum ada sertifikasi.
       </p>
     )}
   </section>
 
-  <section aria-labelledby="volunteering" class="about-section about-section-last">
+  <section aria-labelledby="volunteering" class="about-section frame-section">
     <SectionHeader id="volunteering" title="Volunteering" />
 
     {activitiesData.length > 0 ? (
-      <div class="mt-8 grid gap-x-10 gap-y-10 md:grid-cols-2">
+      <div class="about-grid">
         {activitiesData.map((activity) => (
           <article class="about-card" data-item>
             <span class="land-cross about-card-cross" aria-hidden="true"></span>
@@ -185,11 +186,14 @@ const headerStats = (profileData.stats ?? []).slice(0, 4).map((stat) => ({
         ))}
       </div>
     ) : (
-      <p class="border-b border-outline py-6 text-[14px] text-on-surface-variant">
+      <p class="frame-row border-b border-outline py-6 text-[14px] text-on-surface-variant">
         Belum ada kegiatan yang dipublikasikan.
       </p>
     )}
   </section>
+  {/* Garis penutup bingkai: diam, tidak menunggu animasi kartu. */}
+  <div class="frame-section" aria-hidden="true"></div>
+  </div>
 </Layout>
 
 <script>
@@ -225,30 +229,23 @@ const headerStats = (profileData.stats ?? []).slice(0, 4).map((stat) => ({
   .about-section {
     position: relative;
     z-index: 10;
-    margin-bottom: 5rem;
-  }
-
-  .about-section-last {
-    margin-bottom: 0;
   }
 
   /* Meta header: gaya spec strip landing (label mono, nilai display). */
   .about-meta {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    border-top: 1px solid var(--color-on-background);
-    border-bottom: 1px solid var(--color-on-background);
+    height: 100%;
   }
 
   .about-meta-cell {
     position: relative;
     min-width: 0;
-    padding: 1.1rem 1rem 1.3rem;
+    padding: 1.1rem var(--frame-pad) 1.3rem;
     border-left: 1px solid var(--color-outline-strong);
   }
 
   .about-meta-cell:nth-child(odd) {
-    padding-left: 0;
     border-left: 0;
   }
 
@@ -289,8 +286,9 @@ const headerStats = (profileData.stats ?? []).slice(0, 4).map((stat) => ({
   /* Pengalaman: garis tinta vertikal + penanda per peran. */
   .exp-list {
     position: relative;
-    margin-top: 0.5rem;
-    padding-left: 1.5rem;
+    margin-right: calc(-1 * var(--frame-pad));
+    --exp-pad: 1.5rem;
+    padding-left: var(--exp-pad);
   }
 
   .exp-line {
@@ -304,13 +302,17 @@ const headerStats = (profileData.stats ?? []).slice(0, 4).map((stat) => ({
   }
 
   .exp-item {
+    /* Garis baris sampai ke bingkai; teks tetap di kanan garis tinta. */
     position: relative;
-    border-bottom: 1px solid var(--color-outline);
+    margin-left: calc(-1 * (var(--frame-pad) + var(--exp-pad)));
+    padding-left: calc(var(--frame-pad) + var(--exp-pad));
+    padding-right: var(--frame-pad);
+    border-bottom: 1px solid var(--color-outline-strong);
   }
 
   .exp-mark {
     position: absolute;
-    left: calc(-1.5rem - 4px);
+    left: calc(var(--frame-pad) - 4px);
     top: 2.05rem;
     width: 10px;
     height: 10px;
@@ -335,10 +337,16 @@ const headerStats = (profileData.stats ?? []).slice(0, 4).map((stat) => ({
   }
 
   /* Kartu pendidikan / sertifikasi / volunteering: garis tinta + crosshair. */
+  .about-grid {
+    position: relative;
+    display: grid;
+    margin-inline: calc(-1 * var(--frame-pad));
+  }
+
   .about-card {
     position: relative;
-    padding-bottom: 1.75rem;
-    border-bottom: 1px solid var(--color-on-background);
+    padding: 1.75rem var(--frame-pad);
+    border-bottom: 1px solid var(--color-outline-strong);
   }
 
   .about-card-cross {
@@ -362,25 +370,29 @@ const headerStats = (profileData.stats ?? []).slice(0, 4).map((stat) => ({
     align-items: baseline;
     justify-content: space-between;
     gap: 0.25rem 1rem;
-    padding: 1.1rem 0;
-    border-bottom: 1px solid var(--color-on-background);
+    padding: 1.1rem var(--frame-pad);
+    border-bottom: 1px solid var(--color-outline-strong);
   }
 
   @media (min-width: 768px) {
-    .about-section {
-      margin-bottom: 7rem;
+    .about-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .about-section-last {
-      margin-bottom: 0;
+    /* Garis tengah di pembungkus, supaya tidak ikut animasi masuk kartu. */
+    .about-grid::before {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 50%;
+      width: 1px;
+      background: var(--color-outline-strong);
     }
 
     .exp-list {
-      padding-left: 2rem;
+      --exp-pad: 2rem;
     }
 
     .exp-mark {
-      left: calc(-2rem - 4px);
       top: 2.6rem;
     }
   }

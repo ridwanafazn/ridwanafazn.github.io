@@ -1,5 +1,5 @@
 # HANDOFF — Current State Snapshot
-> **Terakhir diperbarui:** 2026-12-25
+> **Terakhir diperbarui:** 2026-12-27
 > **Tujuan:** agar sesi/agent baru bisa lanjut tanpa menggali ulang.
 > **Jangan taruh secret di file ini.** Semua kredensial ada di `.env.local` (gitignored) / Cloudflare secrets.
 
@@ -536,6 +536,11 @@ neon projects list
 ```
 
 ---
+
+### Bingkai halaman publik — KODE SELESAI, BELUM DEPLOY (2026-12-27)
+
+- Beranda (setelah hero), `/about`, `/projects`, 404, dan 500 memakai `.page-frame` + garis baris/kolom yang menyentuh bingkai; aturan di `docs/DESIGN.md` §0.8. `/projects/[id]` tidak disentuh.
+- Cek lokal saat dev: cache publik bisa menyajikan HTML lama; buka dengan `?v=1` (hanya dev) untuk melewatinya.
 
 ### SELA: persona Raka Pratama dan teks baru (2026-12-18)
 

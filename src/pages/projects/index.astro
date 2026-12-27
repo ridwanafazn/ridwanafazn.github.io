@@ -25,13 +25,15 @@ const tabs = [
   description={`Arsip ${allProjects.length} proyek: backend, fullstack, mobile, dan AI.`}
   image="/og.png"
 >
+  <div class="page-frame page-frame-top">
   <PageHeader
     title="Portofolio Proyek"
     description="Sistem dan aplikasi yang sudah saya bangun: LMS dan sistem tiket yang dipakai pengguna nyata, ledger double-entry, RAG, sampai GIS. Status tiap proyek (produksi, beta, atau demo) dijelaskan di halamannya."
   />
 
   {/* Tab tersembunyi sampai JS jalan: tanpa JS semua project tetap tampil. */}
-  <div id="project-filter" class="flex scroll-mt-28 flex-col gap-3 border-b border-on-background pb-3 md:flex-row md:items-center land-intro-fade" style="--intro-delay: 0.42s">
+  <div id="project-filter" class="frame-row scroll-mt-28 border-b border-on-background py-4">
+    <div class="flex flex-col gap-3 md:flex-row md:items-center land-intro-fade" style="--intro-delay: 0.42s">
     {/* Ponsel: 3 tombol di baris atas, sisanya membagi rata baris bawah. */}
     <div id="category-tabs" role="group" aria-label="Filter kategori" hidden class="grid grid-cols-6 gap-2 md:flex md:flex-wrap">
       {tabs.map((tab, i) => (
@@ -51,15 +53,17 @@ const tabs = [
     <span id="project-count" aria-live="polite" class="self-end font-mono text-[12px] tabular-nums text-on-surface-variant md:ml-auto md:self-center">
       {allProjects.length} proyek
     </span>
+    </div>
   </div>
 
   <ProjectLedger projects={allProjects} variant="archive" />
-  <nav id="pager" aria-label="Halaman daftar proyek" hidden class="mt-8 flex flex-wrap items-center justify-center gap-2"></nav>
+  <nav id="pager" aria-label="Halaman daftar proyek" hidden class="frame-row flex flex-wrap items-center justify-center gap-2 border-b border-outline-strong py-6"></nav>
   {allProjects.length === 0 && (
-    <p class="border-b border-outline py-10 text-[14px] text-on-surface-variant">
+    <p class="frame-row border-b border-outline py-10 text-[14px] text-on-surface-variant">
       Belum ada proyek yang dipublikasikan. Kembali lagi nanti.
     </p>
   )}
+  </div>
 </Layout>
 
 <script>

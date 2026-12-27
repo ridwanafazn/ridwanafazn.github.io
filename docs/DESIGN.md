@@ -81,7 +81,7 @@ Isi tetap sama (teks, urutan, data). Yang berubah hanya tata letak dan motion.
 - **`ProjectLedger variant="archive"`** (khusus `/projects`; homepage tetap `compact`): banner 16:9 dari `previewSrcset` (192px, 224px di ≥1280px; di ponsel **selebar layar di atas judul**, project tanpa gambar tidak menampilkan kotaknya), **kalimat pertama deskripsi** di bawah judul (maks 3 baris), kolom peran mulai ≥1024px dan stack mulai ≥1280px, tanpa ImageTrail karena menutup deskripsi, judul `2xl → 2rem`. Saat hover (pointer presisi) atau `focus-visible`, baris berubah jadi tinta: judul kertas, sub `#c9cbc2`, nomor lime. Baris masuk bergantian lewat animasi CSS (`.ledger-enter`, delay `--i`), jadi **`/projects` tidak memuat GSAP sama sekali**.
 - **`/about` meta header:** gaya spec strip, yaitu 2×2, garis tinta atas-bawah, label mono 12px, nilai Bricolage `clamp(1.15rem, 2vw, 1.5rem)`, crosshair di persimpangan; masuk lewat `.land-intro-fade` (CSS).
 - **`/about` Pengalaman:** garis tinta vertikal 2px di kiri (`[data-exp-line]`) tergambar `scaleY` mengikuti scroll (`scrub: true`). Tiap peran punya penanda kotak 10px (jadi `signal` saat hover). Jabatan memakai Bricolage `clamp(1.4rem, 2.6vw, 2rem)`, periode tetap mono.
-- **Pendidikan / Sertifikasi / Volunteering:** garis bawah tinta + crosshair di sudut kiri bawah, judul kartu Bricolage `clamp(1.25rem, 2vw, 1.6rem)`. Item masuk bergantian (`[data-item]`).
+- **Pendidikan / Sertifikasi / Volunteering:** garis bawah `outline-strong` + crosshair di sudut kiri bawah (mulai 768px), judul kartu Bricolage `clamp(1.25rem, 2vw, 1.6rem)`. Item masuk bergantian (`[data-item]`).
 - **Motion bersama:** `src/scripts/motion.ts` (`runMotion`, `inView`, `animateTitles`, `animateValues`, `animateBatch`, `animateCrosses`) dipakai landing dan `/about`. GSAP selalu dimuat setelah `load` + idle. Elemen yang **sudah terlihat** saat GSAP siap dilewati (`inView`), jadi tidak ada kedip tampil → hilang → muncul; garis pengalaman hanya digambar kalau daftarnya masih di bawah layar.
 - **Tidak dibuat:** header kolom ledger yang sticky, karena bertabrakan dengan navbar floating.
 
@@ -105,6 +105,15 @@ Isi tetap sama (teks, urutan, data). Yang berubah hanya tata letak dan motion.
 ## 0.7 Scrollbar — 2026-12-12
 
 Garis tinta 4px tanpa panah dan tanpa lintasan; hover/seret jadi oranye (`--color-signal`) 6px. `scrollbar-width`/`scrollbar-color` hanya di dalam `@supports not selector(::-webkit-scrollbar)` (Firefox), karena di Chrome/Edge keduanya mematikan gaya `::-webkit-scrollbar`.
+
+---
+
+## 0.8 Bingkai halaman — 2026-12-27
+
+- Halaman publik selain `/projects/[id]` memakai satu bingkai: `.page-frame` (garis tegak kiri-kanan `outline-strong`, mulai 768px). Di beranda bingkai mulai setelah hero. Ponsel: hanya garis datar selebar layar.
+- Semua garis datar menyentuh bingkai lewat `.frame-row` / `.frame-section` / `.land-head`, yang memakai satu jarak dalam: `--frame-pad` (1.5rem). Jangan memberi margin sendiri pada baris di dalam bingkai.
+- Antar section tidak ada ruang kosong tanpa pemilik: jarak lama (5–9rem) jadi padding atas sel judul. Garis tinta = batas section; `outline-strong` = baris dan kolom.
+- `PageHeader`: judul, lalu deskripsi (di `/about` berdampingan dengan data ringkas), masing-masing satu sel. `ProjectLedger`: garis tegak sebelum kolom peran dan stack (`.ledger-col`). Tech Stack dan kartu `/about`: garis tengah antar kolom.
 
 ---
 
@@ -367,3 +376,4 @@ Sudah dikerjakan di Fase B:
 | 2026-12-25 | **Judul di bawah banner diperkecil** (`/projects/[id]`): 32–48px → 24–32px atas permintaan pemilik; project tanpa banner tetap memakai judul besar. | live, deploy `4ba4f08b` |
 | 2026-12-25 | **Header proyek ditata ulang** (`/projects/[id]`): pemilik menilai bagian di bawah banner tidak jelas batas, kelompok, dan keseimbangannya. Pembagian 7/5 + baris tautan 4 kolom diganti satu sumbu dengan narasi dan tabel ringkas bergaris; tautan dikelompokkan menurut jenis. | live, deploy `ae3c5753` |
 | 2026-12-25 | **Halaman proyek disusun ulang, galeri di atas** (`/projects/[id]`): pemilik menolak tabel ringkas dari header sebelumnya. Penyebab: ±3.400px teks kecil di antara banner dan galeri SELA, semua bagian setara. Dari dua purwarupa (A: pita galeri + fakta lengket di kanan; B: info lengket di kiri) pemilik memilih A. Referensi susunan: App Store (screenshot sebelum teks), Linear customers (pembuka besar). | live, deploy `9f452723` |
+| 2026-12-27 | **Bingkai halaman** (beranda setelah hero, `/about`, `/projects`, 404, 500): pemilik menilai teks mengambang tanpa batas letak. Satu bingkai + garis baris dan kolom, bukan kotak per teks (§0.8). `/projects/[id]` tidak berubah. | kode selesai, belum deploy |

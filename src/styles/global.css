@@ -592,13 +592,44 @@ html {
    (src/scripts/landing-motion.ts) hanya menambah keadaan awal saat jalan.
    ========================================= */
 
+/* Bingkai halaman publik (kecuali /projects/[id]): garis tegak kiri-kanan,
+   dan semua garis datar di dalamnya menyentuh bingkai lewat .frame-row.
+   Ponsel: hanya garis datar selebar layar (tepi layar jadi batas sampingnya). */
+:root { --frame-pad: 1.5rem; }
+
+.page-frame,
+.frame-row {
+  margin-inline: calc(-1 * var(--frame-pad));
+  padding-inline: var(--frame-pad);
+}
+
+.page-frame-top { border-top: 1px solid var(--color-on-background); }
+
+/* Di ponsel tanda + di tepi kiri akan terpotong tepi layar. */
+@media (max-width: 767px) {
+  .page-frame :is(.land-spec-cross, .stack-cross, .about-card-cross) { display: none; }
+}
+
+@media (min-width: 768px) {
+  .page-frame { border-inline: 1px solid var(--color-outline-strong); }
+}
+
+/* Bagian baru: garis tinta menimpa garis bawah baris terakhir sebelumnya. */
+.frame-section {
+  margin-inline: calc(-1 * var(--frame-pad));
+  margin-top: -1px;
+  padding-inline: var(--frame-pad);
+  border-top: 1px solid var(--color-on-background);
+}
+
 .land-head {
+  margin-inline: calc(-1 * var(--frame-pad));
+  padding: clamp(3rem, 6vw, 5rem) var(--frame-pad) 1.25rem;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: 1.5rem;
-  padding-bottom: 1.25rem;
   border-bottom: 1px solid var(--color-on-background);
 }
 
