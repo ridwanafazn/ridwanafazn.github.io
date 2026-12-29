@@ -1,48 +1,91 @@
 ---
+// Penutup semua halaman publik: ajakan kontak + baris hak cipta.
+import { getProfile } from '../lib/content';
 import BrandIcon from './BrandIcon.astro';
 import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
 
 const currentYear = new Date().getFullYear();
-const saweria = 'https://saweria.co/seihitsuyu';
+let cvUrl = '';
+let tagline = '';
+try {
+  const profile = await getProfile();
+  cvUrl = profile.cvUrl ?? '';
+  tagline = profile.tagline;
+} catch {
+  // Footer juga dipakai halaman 500: tanpa data profil, tautan CV cukup tidak tampil.
+}
 
-// Kotak bersudut tegas (bahasa visual hero/spec strip): copyright dan tiap
-// tautan sosial memakai bingkai yang sama.
-const box =
-  'inline-flex min-h-[36px] items-center gap-1.5 border border-outline-strong px-3 font-mono text-[12px]';
-// Di bawah 768px tautan mengisi sel grid dua kolom.
-const link = `${box} max-md:justify-center max-sm:min-h-[32px] max-sm:gap-1 max-sm:px-2 max-sm:text-[11px]`;
-const kopi = 'font-semibold !border-signal text-on-background hover:!border-on-background';
+const isHome = Astro.url.pathname === import.meta.env.BASE_URL;
+const channels = [
+  { label: 'Email', value: 'ridwanafzn@gmail.com', href: 'mailto:ridwanafzn@gmail.com' },
+  { label: 'LinkedIn', value: 'in/ridwanafazn', href: 'https://www.linkedin.com/in/ridwanafazn/' },
+  { label: 'GitHub', value: 'ridwanafazn', href: 'https://github.com/ridwanafazn' },
+  { label: 'Instagram', value: '@ridwanafazn', href: 'https://www.instagram.com/ridwanafazn/' },
+];
 ---
 
-<footer class="mt-auto w-full relative z-20 bg-background">
-  {/* Di bawah 768px: grid 1-2-2; pembungkus kelompok jadi `contents`. */}
-  <div class="max-w-7xl mx-auto px-6 md:px-12 py-8 grid grid-cols-2 gap-2 md:flex md:flex-row md:items-center md:justify-between md:gap-4 border-t border-on-background">
+<footer id="contact" class="relative mt-auto w-full overflow-hidden border-t border-outline" style="background:#0a0a0a">
+  <p class="wordmark" aria-hidden="true">ridwanafazn</p>
+    <div class="relative mx-auto max-w-7xl px-6 md:px-12">
+    <div class="grid grid-cols-1 gap-x-16 gap-y-12 py-20 md:grid-cols-2 md:py-32">
+      <div class="self-center">
+        <SectionHead
+          id="contact-heading"
+          number={isHome ? '03' : undefined}
+          label="Contact"
+          title="Let's work together"
+          text="Saya terbuka untuk peran backend, fullstack, dan AI engineer. Berbasis di Subang, siap relokasi."
+        />
+        <div class="mt-9 flex flex-wrap gap-3" lang="en">
+          <a href="mailto:ridwanafzn@gmail.com" class="btn btn-primary">Email me</a>
+          {cvUrl && <a href={cvUrl} target="_blank" rel="noopener noreferrer" class="btn btn-secondary">View CV</a>}
+        </div>
+      </div>
+      <ul class="min-w-0 border-t border-outline">
+        {channels.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              target={item.href.startsWith('http') ? '_blank' : undefined}
+              rel="noopener noreferrer"
+              class="group flex items-center gap-4 border-b border-outline py-5 transition-colors hover:border-outline-strong md:gap-5 md:py-6"
+            >
+              <span class="round">
+                {item.label === 'Email' ? <Icon name="mail" class="h-4 w-4" /> : <BrandIcon name={item.label} class="h-4 w-4" />}
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="label block">{item.label}</span>
+                <span class="mt-0.5 block break-words text-[min(4.6vw,1.125rem)] font-light md:text-[clamp(1.125rem,2vw,1.625rem)] tracking-tight text-white">{item.value}</span>
+              </span>
+              <Icon name="arrow-right" class="h-5 w-5 shrink-0 -rotate-45 text-on-surface-variant transition-colors group-hover:text-white" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
 
-    <div class="contents md:flex md:flex-wrap md:items-center md:gap-2 text-on-surface-variant">
-      <p class={`${box} col-span-2 justify-center text-center font-medium text-on-surface-variant`}>
-        © {currentYear} Ridwan. All rights reserved.<span class="hidden md:inline">&nbsp;Built with Astro</span>
+    <div class="flex flex-col gap-x-8 gap-y-4 border-t border-outline py-8 md:flex-row md:items-center md:justify-between" lang="en">
+      <p class="font-heading text-[14px] uppercase tracking-widest text-white">
+        Ridwan Ahmad Fauzan
       </p>
-      {/* Donasi sengaja dipisah dari tautan sosial. */}
-      <a href={saweria} target="_blank" rel="noopener noreferrer" class={`${link} ${kopi} transition-colors duration-200`}>
-        <Icon name="coffee" class="h-4 w-4 text-signal" />
-        Traktir kopi
-      </a>
+      {tagline && <p class="label !normal-case !tracking-normal">{tagline}</p>}
+      <div class="label flex flex-wrap items-center gap-x-6 gap-y-1">
+        <a href="https://saweria.co/seihitsuyu" target="_blank" rel="noopener noreferrer" class="text-link inline-flex min-h-11 items-center hover:text-white">Buy me a coffee</a>
+        <p data-copyright>© {currentYear}</p>
+      </div>
     </div>
-
-    <div class="contents md:flex md:flex-nowrap md:justify-center md:gap-2 uppercase tracking-normal sm:tracking-widest font-semibold text-on-surface-variant">
-      <a href="https://www.linkedin.com/in/ridwanafazn/" target="_blank" rel="noopener noreferrer" class={`${link} group transition-colors duration-200 hover:border-on-background hover:text-on-background`}>
-        <BrandIcon name="LinkedIn" class="h-3.5 w-3.5 transition-colors group-hover:text-signal" />
-        LinkedIn
-      </a>
-      <a href="https://github.com/ridwanafazn" target="_blank" rel="noopener noreferrer" class={`${link} group transition-colors duration-200 hover:border-on-background hover:text-on-background`}>
-        <BrandIcon name="GitHub" class="h-3.5 w-3.5 transition-colors group-hover:text-signal" />
-        GitHub
-      </a>
-      <a href="https://www.instagram.com/ridwanafazn/" target="_blank" rel="noopener noreferrer" class={`${link} group transition-colors duration-200 hover:border-on-background hover:text-on-background`}>
-        <BrandIcon name="Instagram" class="h-3.5 w-3.5 transition-colors group-hover:text-signal" />
-        Instagram
-      </a>
-    </div>
-
   </div>
 </footer>
+
+<script>
+  // Pintu admin: tiga klik/ketuk cepat di teks hak cipta membuka /admin (tetap wajib login).
+  let taps = 0;
+  let lastAt = 0;
+  document.querySelector('[data-copyright]')?.addEventListener('click', () => {
+    const now = performance.now();
+    taps = now - lastAt <= 700 ? taps + 1 : 1;
+    lastAt = now;
+    if (taps >= 3) location.assign('/admin');
+  });
+</script>

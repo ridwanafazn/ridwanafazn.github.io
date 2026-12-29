@@ -1,0 +1,23 @@
+---
+// Kepala bagian besar: label bernomor, judul Syncopate, satu kalimat penjelas.
+interface Props {
+  id: string;
+  title: string;
+  label: string;
+  number?: string;
+  text?: string;
+  as?: 'h1' | 'h2';
+}
+
+const { id, title, label, number, text, as: Heading = 'h2' } = Astro.props;
+---
+
+<div>
+  <p class="label flex items-center gap-3" lang="en">
+    {number && <b>{number}</b>}
+    <span class="h-0.5 w-8 bg-accent" aria-hidden="true"></span>
+    {label}
+  </p>
+  <Heading id={id} class="t-page mt-5" lang="en">{title}</Heading>
+  {text && <p class="mt-5 max-w-[62ch] text-pretty text-[16px] leading-relaxed text-on-surface-variant">{text}</p>}
+</div>

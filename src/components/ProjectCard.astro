@@ -1,0 +1,65 @@
+---
+// Kartu proyek untuk beranda, /projects, dan "Next project": cover, judul, ringkasan, stack.
+import type { Project } from '../types';
+import { CategoryLabel } from '@db/schema/enums';
+import BrandIcon from './BrandIcon.astro';
+import Icon from './Icon.astro';
+import { brandKey } from './brand';
+
+interface Props {
+  project: Project;
+  sizes: string;
+  number?: string;
+  eager?: boolean;
+  heading?: 'h2' | 'h3';
+}
+
+const { project, sizes, number, eager = false, heading: Heading = 'h3' } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const href = `${base.endsWith('/') ? base : base + '/'}projects/${project.id}`;
+// Dua baris cukup: gambar yang bercerita, sisanya ada di halaman proyek.
+const summary = project.description.trim();
+// Satu ikon per brand (React dan React 19 tidak tampil dua kali).
+const stack = [...new Map(project.techStack.flatMap((tech) => {
+  const key = brandKey(tech);
+  return key ? [[key, tech] as const] : [];
+})).values()].slice(0, 6);
+---
+
+<a href={href} class="card group flex h-full flex-col overflow-hidden transition-colors hover:border-outline-strong">
+  <span class="block overflow-hidden border-b border-outline bg-surface-hover">
+    {project.previewImage ? (
+      <img
+        src={project.previewImage}
+        srcset={project.previewSrcset}
+        sizes={sizes}
+        alt=""
+        width="480"
+        height="270"
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        class="aspect-[16/9] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+      />
+    ) : (
+      <span class="flex aspect-[16/9] w-full items-center justify-center px-6 text-center font-heading text-2xl uppercase tracking-widest text-on-surface-variant" aria-hidden="true">
+        {project.title}
+      </span>
+    )}
+  </span>
+  <span class="flex flex-1 flex-col p-5 md:p-6">
+    <span class="flex items-center justify-between gap-4">
+      <span class="label" lang="en">{number && <><b>{number}</b> · </>}{CategoryLabel[project.category]}</span>
+      <span class="round"><Icon name="arrow-right" class="h-4 w-4 -rotate-45" /></span>
+    </span>
+    <Heading class="t-item mt-3 text-on-background">{project.title}</Heading>
+    <span class="mb-6 mt-2 line-clamp-2 text-[15px] leading-relaxed text-on-surface-variant">{summary}</span>
+    <span class="mt-auto flex min-h-11 flex-wrap items-center gap-2" lang="en">
+      {stack.map((tech) => (
+        <span class="grid h-10 w-10 place-items-center rounded-xl border border-outline bg-surface-hover" title={tech}>
+          <BrandIcon name={tech} class="h-[18px] w-[18px]" /><span class="sr-only">{tech}</span>
+        </span>
+      ))}
+      {stack.length === 0 && <span class="font-mono text-[12px] text-on-surface-variant">{project.techStack.slice(0, 3).join(' · ')}</span>}
+    </span>
+  </span>
+</a>

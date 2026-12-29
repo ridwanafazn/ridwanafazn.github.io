@@ -30,25 +30,25 @@ Situs ini sendiri adalah bukti backend: Astro SSR di Cloudflare Workers dengan e
 
 ## Capabilities and Constraints
 
-- **Bahasa publik: full English** (keputusan 2026-12-06). Saat ini copy masih campuran (hero Inggris, halaman lain Indonesia, `lang="id"`); migrasi ke Inggris termasuk label UI dan konten di admin. Dokumentasi internal (`docs/`) tetap berbahasa Indonesia.
+- **Bahasa publik** (keputusan pemilik 2026-12-29, menggantikan "full English"): label, judul, dan tombol berbahasa Inggris; penjelasan tetap Indonesia. Dokumentasi internal (`docs/`) tetap berbahasa Indonesia.
 - Stack dan aturan teknis: lihat `AGENTS.md` (Astro 7 SSR, tanpa `output: 'hybrid'`, Workers via `wrangler deploy`, Preact compat untuk island — bukan React penuh).
 - Anggaran performa yang sudah dicapai dan harus dijaga: Lighthouse perf 0.99, a11y/BP/SEO 100, LCP 2.2s, CLS 0; target JS publik < 60 KB di luar efek berat. Island interaktif hanya di-load sesuai media query; mobile tidak mengunduh runtime yang tidak dipakai.
 - Konten harus tetap terlihat tanpa JS dan dengan `prefers-reduced-motion`.
 - Case study ditulis sebagai teks `##` di admin (Masalah/Keputusan/Hasil); tidak ada block editor.
-- CV: field `cvUrl` di profil, dipakai tombol Resume di navbar. Hero sengaja tanpa tautan (keputusan pemilik 2026-12-10).
-- **Belum diputuskan:** apakah easter egg Rengoku + SFX dipertahankan di arah baru.
+- CV: field `cvUrl` di profil, dipakai tombol Resume di navbar. Beranda tidak memuat ringkasan About/Projects (2026-12-29), jadi hero punya dua tombol: Projects dan About me.
+- Easter egg Rengoku/Chrollo dan SFX tidak dipakai lagi di desain "Hitam".
 
 ## Brand Commitments
 
 - Nama tampil: Ridwan (`ridwanafazn`), domain https://ridwanafazn.my.id.
-- Tagline “Keep it simple, make it scale.” dan baris peran “AI · Backend · Fullstack” dipakai di hero.
-- Foto cutout `public/images/ridwan-cutout*.webp` adalah aset identitas utama.
+- Tagline “Keep it simple, make it scale.” dan baris peran “AI · Backend · Fullstack” dipakai di hero (setelah nama, "Software Engineer // AI · Backend · Fullstack"); tagline di kanan bawah hero dan di footer.
+- Foto identitas utama: kemeja hitam `public/images/hero-sorot/ridwan*.webp` (hero) dan batik `public/images/ridwan-batik*.webp` (`/about`).
 - Kontak: email `mailto:` di homepage, LinkedIn `https://www.linkedin.com/in/ridwanafazn/`, GitHub, Instagram (footer).
-- Dukungan: “Traktir kopi” → `https://saweria.co/seihitsuyu`, hanya di footer, terpisah dari tautan sosial (tanpa tombol melayang).
+- Dukungan: “Buy me a coffee” → `https://saweria.co/seihitsuyu`, hanya di footer, terpisah dari tautan sosial (tanpa tombol melayang).
 
 ## Evidence on Hand
 
-- 18 project published di Neon, semuanya punya cover (per 2026-12-06).
+- 20 project published di Neon, 19 punya cover (per 2026-12-29).
 - Angka nyata di case study (contoh: GIS Sentry, metrik model di halaman project). Hanya angka yang ada di konten boleh dipakai; jangan mengarang metrik, klien, atau testimoni.
 - Riwayat pengalaman, pendidikan, sertifikasi, volunteering di profil (`/about`).
 - Heatmap kontribusi GitHub 12 bulan (endpoint publik, cache 6 jam).

@@ -1,6 +1,6 @@
 ---
 // Overlay lightbox galeri project. Taruh di <Fragment slot="overlay"> milik Layout.
-// Skripnya ada di ProjectDetail.astro.
+// Skripnya ada di ProjectGallery.astro.
 import Icon from './Icon.astro';
 import type { Project } from '../types';
 
@@ -14,24 +14,24 @@ const { gallery = [] } = Astro.props;
 {gallery.length > 0 && (
   <div
     id="lightbox"
-    class="fixed inset-0 z-[100] hidden items-center justify-center bg-on-background/95 p-4"
+    class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/95 p-4"
     role="dialog"
     aria-modal="true"
-    aria-label="Gambar diperbesar"
+    aria-label="Enlarged image"
     tabindex="-1"
   >
     <div class="absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-3 p-4 md:p-6">
       <span
         id="lightbox-counter"
-        class="border border-white/20 px-3 py-1 font-mono text-[12px] tabular-nums tracking-[0.12em] text-white"
+        class="text-[15px] tabular-nums text-white"
       >
         1 / 1
       </span>
       <button
         type="button"
         id="lightbox-close"
-        class="grid h-10 w-10 place-items-center border border-white/25 text-white transition-colors duration-150 hover:bg-white hover:text-on-background"
-        aria-label="Tutup gambar"
+        class="grid h-11 w-11 place-items-center rounded-full border border-white/25 text-white transition-colors duration-150 hover:bg-white hover:text-black"
+        aria-label="Close image"
       >
         <Icon name="close" class="h-5 w-5" />
       </button>
@@ -40,16 +40,16 @@ const { gallery = [] } = Astro.props;
     <button
       type="button"
       data-lightbox-prev
-      class="absolute left-2 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center border border-white/25 bg-on-background/60 text-white transition-colors duration-150 hover:bg-white hover:text-on-background md:left-6"
-      aria-label="Gambar sebelumnya"
+      class="absolute left-2 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/25 bg-black/60 text-white transition-colors duration-150 hover:bg-white hover:text-black md:left-6"
+      aria-label="Previous image"
     >
       <Icon name="chevron-left" class="h-5 w-5" />
     </button>
     <button
       type="button"
       data-lightbox-next
-      class="absolute right-2 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center border border-white/25 bg-on-background/60 text-white transition-colors duration-150 hover:bg-white hover:text-on-background md:right-6"
-      aria-label="Gambar berikutnya"
+      class="absolute right-2 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/25 bg-black/60 text-white transition-colors duration-150 hover:bg-white hover:text-black md:right-6"
+      aria-label="Next image"
     >
       <Icon name="chevron-right" class="h-5 w-5" />
     </button>
@@ -64,7 +64,7 @@ const { gallery = [] } = Astro.props;
       />
       <figcaption
         id="lightbox-caption"
-        class="max-w-full truncate text-center font-mono text-[12px] uppercase tracking-[0.12em] text-white/70"
+        class="max-w-[60ch] text-pretty text-center text-[15px] leading-snug text-white/85"
       >
       </figcaption>
     </figure>

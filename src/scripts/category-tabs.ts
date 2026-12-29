@@ -2,8 +2,7 @@
 // Dikerjakan di browser karena cache edge mengabaikan query string.
 
 const PER_PAGE = 10;
-const PAGE_BUTTON =
-  'min-w-10 cursor-pointer border border-outline px-3 py-2 font-mono text-[12px] uppercase tabular-nums text-on-surface-variant transition-colors hover:border-on-background hover:text-on-background focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-default disabled:opacity-40 disabled:hover:border-outline aria-[current=page]:border-on-background aria-[current=page]:bg-on-background aria-[current=page]:text-background';
+const PAGE_BUTTON = 'page-btn';
 
 export function initCategoryTabs() {
   const tabs = document.getElementById('category-tabs');
@@ -27,14 +26,14 @@ export function initCategoryTabs() {
       return el;
     };
     const numbers = Array.from({ length: pages }, (_, i) => {
-      const el = button(String(i + 1), i + 1, `Halaman ${i + 1}`);
+      const el = button(String(i + 1), i + 1, `Page ${i + 1}`);
       if (i + 1 === page) el.setAttribute('aria-current', 'page');
       return el;
     });
     pager.replaceChildren(
-      button('←', page - 1, 'Halaman sebelumnya'),
+      button('Prev', page - 1, 'Previous page'),
       ...numbers,
-      button('→', page + 1, 'Halaman berikutnya'),
+      button('Next', page + 1, 'Next page'),
     );
     pager.hidden = pages < 2;
   };
@@ -45,20 +44,14 @@ export function initCategoryTabs() {
     page = Math.min(Math.max(page, 1), pages);
     const start = (page - 1) * PER_PAGE;
     for (const row of rows) row.hidden = true;
-    matches.slice(start, start + PER_PAGE).forEach((row, i) => {
-      row.hidden = false;
-      // Nomor berlanjut antar halaman: halaman 2 mulai dari 11.
-      const index = row.querySelector('.ledger-index');
-      if (index) index.textContent = String(start + i + 1).padStart(2, '0');
-    });
+    for (const row of matches.slice(start, start + PER_PAGE)) row.hidden = false;
     for (const el of buttons) el.setAttribute('aria-pressed', String(el.dataset.filter === filter));
-    if (count) count.textContent = `${matches.length} proyek`;
+    if (count) count.textContent = `${matches.length} projects`;
     renderPager(pages);
   };
 
-  // Sesudah klik: animasi masuk hanya untuk muat pertama, dan URL ikut diperbarui.
+  // Sesudah klik, URL ikut diperbarui supaya bisa dibagikan.
   const update = () => {
-    for (const row of rows) row.classList.remove('ledger-enter');
     render();
     const url = new URL(location.href);
     if (filter) url.searchParams.set('kategori', filter);

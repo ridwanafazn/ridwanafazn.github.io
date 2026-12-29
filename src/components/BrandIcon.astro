@@ -1,6 +1,7 @@
 ---
 // Ikon brand (Simple Icons) + fallback garis untuk konsep non-brand.
 // Dekoratif: selalu aria-hidden. Ukuran diatur lewat class.
+import { brandColor, brandKey } from './brand';
 import { brandIconPaths } from './brand-icons';
 
 interface Props {
@@ -9,43 +10,6 @@ interface Props {
 }
 
 const { name, class: className = 'h-4 w-4' } = Astro.props;
-
-const keyByName: Record<string, string> = {
-  rust: 'rust',
-  golang: 'go',
-  'node.js': 'nodedotjs',
-  laravel: 'laravel',
-  python: 'python',
-  java: 'openjdk',
-  'google cloud platform': 'googlecloud',
-  gcp: 'googlecloud',
-  docker: 'docker',
-  rabbitmq: 'rabbitmq',
-  'next.js': 'nextdotjs',
-  'nuxt.js': 'nuxt',
-  astro: 'astro',
-  'tailwind css': 'tailwindcss',
-  react: 'react',
-  vue: 'vuedotjs',
-  'vue.js': 'vuedotjs',
-  svelte: 'svelte',
-  'express.js': 'express',
-  'go gin': 'gin',
-  'spring boot': 'springboot',
-  'actix web': 'actix',
-  'asp.net core': 'dotnet',
-  'alpine.js': 'alpinedotjs',
-  aws: 'amazonwebservices',
-  linkedin: 'linkedin',
-  github: 'github',
-  instagram: 'instagram',
-  postgresql: 'postgresql',
-  mysql: 'mysql',
-  redis: 'redis',
-  'apache kafka': 'apachekafka',
-  mongodb: 'mongodb',
-  livewire: 'livewire',
-};
 
 const generic: Record<string, string> = {
   spark:
@@ -60,8 +24,8 @@ const generic: Record<string, string> = {
   code: '<path d="M9 7l-4 5 4 5"/><path d="M15 7l4 5-4 5"/>',
 };
 
-const key = keyByName[name.toLowerCase()] ?? name.toLowerCase();
-const brand = brandIconPaths[key];
+const key = brandKey(name);
+const brand = key && brandIconPaths[key];
 
 const genericKey = /\bai\b|llm|\b(rag|cag|kag)\b|cnn|vision/i.test(name)
   ? 'spark'
@@ -81,7 +45,8 @@ const genericKey = /\bai\b|llm|\b(rag|cag|kag)\b|cnn|vision/i.test(name)
 {
   brand ? (
     <svg
-      class={className}
+      class={`brand-icon ${className}`}
+      style={`--brand:${brandColor(key)}`}
       viewBox="0 0 24 24"
       fill="currentColor"
       aria-hidden="true"
@@ -90,7 +55,8 @@ const genericKey = /\bai\b|llm|\b(rag|cag|kag)\b|cnn|vision/i.test(name)
     />
   ) : (
     <svg
-      class={className}
+      class={`brand-icon ${className}`}
+      style={`--brand:${brandColor(key)}`}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"

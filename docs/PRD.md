@@ -44,10 +44,10 @@
 ### 3.1 Public Website (SSR + edge cache 60s)
 | Feature | Description | Priority |
 |---|---|---|
-| **Home (/)** | HeroSorot, spec strip Based in/Fokus/Kontak, Featured Projects (ledger), Tech Stack, GitHub heatmap | P0 |
-| **About (/about)** | Record ledger: experience berindeks, Education, Certifications, Volunteering/Activities | P0 |
-| **Projects List (/projects)** | ProjectLedger (indeks + thumbnail + role + stack) + ImageTrail desktop; filter belum ada | P0 |
-| **Project Detail (/projects/[id])** | Meta plate, lead image, narasi `##`, Hasil, galeri slider, next project | P0 |
+| **Home (/)** | Hero (foto + nama + tombol Projects/About me), Technologies, GitHub heatmap, Contact | P0 |
+| **About (/about)** | Bio, angka, foto, Experience berlogo organisasi, Education, Certifications, Volunteering | P0 |
+| **Projects List (/projects)** | Grid kartu dua kolom, tab kategori, 10 per halaman | P0 |
+| **Project Detail (/projects/[id])** | Banner, judul + kartu fakta, galeri + lightbox, narasi dan Highlights terlipat, next project | P0 |
 | **SEO & Social** | ✅ sitemap (tahan DB kosong), robots, meta description, OG/Twitter (default `/og.png`), canonical hanya halaman indexable, JSON-LD Person (home), 404 + 500 khusus | P0 |
 | **Performance** | Lighthouse a11y/BP/SEO **100** di seluruh halaman publik. LCP/CLS belum diukur formal; globe lazy desktop-only | P0 |
 

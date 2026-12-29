@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import '../styles/site.css';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 
@@ -9,12 +10,6 @@ interface Props {
   /** OG image (absolut/path). Default `/og.png` 1200×630. */
   image?: string;
   noindex?: boolean;
-  /** Homepage: sembunyikan navbar sampai 70% hero discroll. */
-  gateNav?: boolean;
-  /** Homepage: hero full-bleed mulai dari atas viewport. */
-  bareHero?: boolean;
-  /** Preload potret HeroAbstract (hanya relevan bila bareHero). Matikan untuk hero lain. */
-  heroPreload?: boolean;
 }
 
 const {
@@ -22,9 +17,6 @@ const {
   description = 'Portofolio Ridwan Afazn — software engineer yang membangun sistem produksi: LMS dengan pembayaran & sertifikat terverifikasi, ledger double-entry, dan platform event real-time.',
   image,
   noindex = false,
-  gateNav = false,
-  bareHero = false,
-  heroPreload = true,
 } = Astro.props;
 
 const base = import.meta.env.BASE_URL;
@@ -39,7 +31,7 @@ const ogImage = new URL(image ?? '/og.png', Astro.site ?? Astro.url.origin).href
 ---
 
 <!doctype html>
-<html lang="id" class={bareHero ? 'page-home' : undefined}>
+<html lang="id" class="site">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width" />
@@ -49,7 +41,7 @@ const ogImage = new URL(image ?? '/og.png', Astro.site ?? Astro.url.origin).href
         <title>{title}</title>
         <meta name="description" content={description} />
         {canonical && <link rel="canonical" href={canonical} />}
-        <meta name="theme-color" content="#F8F7F4" />
+        <meta name="theme-color" content="#101010" />
         {noindex && <meta name="robots" content="noindex, nofollow" />}
 
         <!-- Open Graph / Twitter -->
@@ -66,39 +58,27 @@ const ogImage = new URL(image ?? '/og.png', Astro.site ?? Astro.url.origin).href
         <meta name="twitter:description" content={description} />
         <meta name="twitter:image" content={ogImage} />
 
-        <!-- Font self-host: preload hanya judul (Bricolage) + teks (Public Sans).
-             JetBrains Mono (label kecil) dimuat biasa lewat @font-face supaya
-             tidak berebut bandwidth dengan foto hero / H1. -->
-        <link rel="preload" href="/fonts/bricolage-grotesque-normal-var.woff2" as="font" type="font/woff2" crossorigin />
-        <link rel="preload" href="/fonts/public-sans-normal-var.woff2" as="font" type="font/woff2" crossorigin />
+        <!-- Font self-host: teks (Space Grotesk) dan judul (Syncopate). -->
+        <link rel="preload" href="/fonts/space-grotesk-normal-var.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="preload" href="/fonts/syncopate-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
         <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
-        {bareHero && heroPreload && (
-          <link
-            rel="preload"
-            as="image"
-            href="/images/ridwan-cutout.webp"
-            imagesrcset="/images/ridwan-cutout-720.webp 720w, /images/ridwan-cutout-900.webp 900w, /images/ridwan-cutout.webp 1086w"
-            imagesizes="(max-width: 640px) 372px, (max-width: 980px) 55vw, 470px"
-            type="image/webp"
-            fetchpriority="high"
-          />
-        )}
+        <slot name="head" />
 
         <script is:inline>
-          // Hanya sembunyikan elemen .reveal kalau JS benar-benar jalan.
+          // Penanda JS aktif: menu ponsel hanya tampil bila skripnya bisa jalan.
           document.documentElement.classList.add('js');
         </script>
     </head>
     
     <body class="flex flex-col min-h-screen relative overflow-x-hidden">
 
-        <a href="#main" class="skip-link">Langsung ke konten</a>
+        <a href="#main" class="skip-link" lang="en">Skip to content</a>
 
-        <Navbar gateNav={gateNav} />
+        <Navbar />
         
-        <main id="main" class={`flex-grow ${bareHero ? 'pt-0' : 'pt-24 md:pt-28'} pb-24 px-6 md:px-12 max-w-7xl mx-auto w-full relative z-10`}>
+        <main id="main" class="mx-auto w-full max-w-7xl flex-grow px-6 pb-24 md:px-12 md:pb-40">
             <noscript>
-                <nav class="no-js-nav" aria-label="Navigasi">
+                <nav class="no-js-nav" aria-label="Navigation" lang="en">
                     <a href={base}>Home</a>
                     <a href={`${base}about`}>About</a>
                     <a href={`${base}projects`}>Projects</a>
@@ -111,76 +91,5 @@ const ogImage = new URL(image ?? '/og.png', Astro.site ?? Astro.url.origin).href
         <Footer />
 
         <slot name="overlay" />
-
-        <script>
-          let revealObserver: IntersectionObserver | null = null;
-          const pending = new Set<HTMLElement>();
-          let ioDelivered = false;
-          let fallbackTimer = 0;
-
-          const revealNow = (el: Element) => {
-            el.classList.add('visible');
-            pending.delete(el as HTMLElement);
-          };
-
-          const initReveal = () => {
-            const elements = Array.from(document.querySelectorAll<HTMLElement>('.reveal:not(.visible)'));
-            if (!elements.length) return;
-
-            if (!revealObserver) {
-              revealObserver = new IntersectionObserver(
-                (entries) => {
-                  ioDelivered = true;
-                  entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                      revealNow(entry.target);
-                      revealObserver?.unobserve(entry.target);
-                    }
-                  });
-                },
-                { threshold: 0.05, rootMargin: '0px 0px -2% 0px' },
-              );
-            }
-
-            const viewport = window.innerHeight;
-            elements.forEach((el) => {
-              // Satu layar pertama (plus sedikit) langsung dianimasikan tanpa
-              // menunggu IntersectionObserver — konten tidak boleh tertahan.
-              if (el.getBoundingClientRect().top < viewport * 1.05) {
-                revealNow(el);
-              } else {
-                pending.add(el);
-                revealObserver!.observe(el);
-              }
-            });
-
-            // Jaring pengaman: kalau IO tidak pernah mengirim callback
-            // (mis. renderer tanpa frame), tampilkan semua.
-            window.clearTimeout(fallbackTimer);
-            fallbackTimer = window.setTimeout(() => {
-              if (ioDelivered) return;
-              pending.forEach((el) => el.classList.add('visible'));
-              pending.clear();
-            }, 2500);
-          };
-
-          document.addEventListener('astro:page-load', initReveal);
-          document.addEventListener('astro:before-swap', () => {
-            revealObserver?.disconnect();
-            revealObserver = null;
-            pending.clear();
-            ioDelivered = false;
-            window.clearTimeout(fallbackTimer);
-          });
-
-          if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', initReveal);
-          } else {
-            initReveal();
-          }
-
-          // Fallback kalau ClientRouter tidak menyala.
-          window.setTimeout(initReveal, 400);
-        </script>
     </body>
 </html>

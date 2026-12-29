@@ -34,14 +34,14 @@ const galleryJson = JSON.stringify(
 
 <div class="gallery">
 <div class="flex items-center justify-between gap-4">
-  <h2 class="text-2xl tracking-tight text-on-background md:text-3xl">Galeri</h2>
+  <h2 class="t-section" lang="en">Gallery</h2>
   {/* Satu gambar tidak bisa digeser: tanpa panah dan tanpa garis progres. */}
   {sliderImages.length > 1 && (
   <div class="flex shrink-0 items-center gap-2">
-    <button type="button" data-gallery-prev class="gallery-nav" aria-label="Gambar sebelumnya">
+    <button type="button" data-gallery-prev class="gallery-nav" aria-label="Previous image">
       <Icon name="chevron-left" class="h-5 w-5" />
     </button>
-    <button type="button" data-gallery-next class="gallery-nav" aria-label="Gambar berikutnya">
+    <button type="button" data-gallery-next class="gallery-nav" aria-label="Next image">
       <Icon name="chevron-right" class="h-5 w-5" />
     </button>
   </div>
@@ -53,15 +53,15 @@ const galleryJson = JSON.stringify(
   data-gallery
   tabindex="0"
   role="region"
-  aria-label="Galeri proyek, geser ke samping"
+  aria-label="Project gallery, scroll sideways"
 >
   {sliderImages.map(({ image, index }) => (
     <figure class="gallery-item group" style={`--ratio:${ratioOf(image).toFixed(4)}`}>
       <button
         type="button"
         data-lightbox={index}
-        class="relative block cursor-zoom-in overflow-hidden border border-outline bg-background transition-colors hover:border-on-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        aria-label={`Perbesar gambar ${index + 1}`}
+        class="relative block cursor-zoom-in overflow-hidden rounded-md border border-outline bg-background transition-colors hover:border-outline-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        aria-label={`Enlarge image ${index + 1}`}
       >
         <img
           src={image.url}
@@ -77,7 +77,7 @@ const galleryJson = JSON.stringify(
       </button>
       {/* w-0 + min-w-full: keterangan mengikuti lebar gambar, tidak melebarkan kartu. */}
       {image.caption && (
-        <figcaption class="mt-3 w-0 min-w-full max-w-[60ch] text-pretty text-[14px] leading-snug text-on-background">
+        <figcaption class="mt-3 w-0 min-w-full max-w-[60ch] text-pretty text-[15px] leading-snug text-on-surface-variant">
           {image.caption}
         </figcaption>
       )}
@@ -132,7 +132,7 @@ const galleryJson = JSON.stringify(
     const item = items[current];
     lightboxImg.src = item.src;
     lightboxImg.alt = item.alt;
-    if (lightboxCaption) lightboxCaption.textContent = item.caption || `${current + 1} / ${total}`;
+    if (lightboxCaption) lightboxCaption.textContent = item.caption;
     if (lightboxCounter) lightboxCounter.textContent = `${current + 1} / ${total}`;
   };
 

@@ -2,7 +2,6 @@
 export const prerender = false;
 
 import Layout from '../../layouts/Layout.astro';
-import Icon from '../../components/Icon.astro';
 import ProjectDetail from '../../components/ProjectDetail.astro';
 import ProjectLightbox from '../../components/ProjectLightbox.astro';
 import { getProjectById, getAllProjects } from '../../lib/content';
@@ -27,16 +26,9 @@ const nextProject =
 {
   notFound || !project ? (
     <Layout title="404 · Ridwan Pages" noindex>
-      <div class="mx-auto max-w-xl py-20">
-        <p class="font-mono text-[12px] font-bold uppercase tracking-[0.12em] text-accent">404</p>
-        <h1 class="mt-4 text-4xl tracking-tight text-on-background">Project tidak ditemukan</h1>
-        <a
-          href={projectsLink}
-          class="group mt-8 inline-flex items-center gap-2 font-mono text-[12px] font-bold uppercase tracking-wider text-on-background underline decoration-outline-strong underline-offset-[6px] transition-colors hover:text-accent"
-        >
-          <Icon name="arrow-left" class="h-4 w-4" />
-          Kembali ke arsip
-        </a>
+      <div class="py-20 md:py-32">
+        <h1 class="t-page" lang="en">Project not found</h1>
+        <a href={projectsLink} class="btn btn-primary mt-8" lang="en">View all projects</a>
       </div>
     </Layout>
   ) : (

@@ -1,0 +1,23 @@
+---
+// Kartu terlipat berikon: judul selalu tampil, teks panjang dibuka bila perlu (tanpa JS).
+import type { ComponentProps } from 'astro/types';
+import Icon from './Icon.astro';
+
+interface Props {
+  title: string;
+  icon: ComponentProps<typeof Icon>['name'];
+}
+
+const { title, icon } = Astro.props;
+---
+
+<details class="card group/fold">
+  <summary class="flex min-h-16 cursor-pointer list-none items-center gap-4 p-4 md:p-5 [&::-webkit-details-marker]:hidden">
+    <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-outline bg-surface-hover text-accent-hover">
+      <Icon name={icon} class="h-5 w-5" />
+    </span>
+    <span class="min-w-0 flex-1 font-heading text-[14px] uppercase leading-snug tracking-[0.08em]" lang="en">{title}</span>
+    <Icon name="chevron-down" class="h-5 w-5 shrink-0 text-on-surface-variant transition-transform group-open/fold:rotate-180" />
+  </summary>
+  <div class="space-y-4 border-t border-outline p-5 text-pretty text-[16px] leading-relaxed text-on-surface-variant md:p-6"><slot /></div>
+</details>

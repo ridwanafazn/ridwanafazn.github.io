@@ -1,0 +1,257 @@
+/* site.css — tampilan halaman publik (desain "Hitam", 2026-12-29).
+   Hanya berlaku di bawah `html.site` (Layout.astro). Admin & login memakai
+   token bawaan global.css, jadi tidak ikut berubah. Acuan: docs/DESIGN.md §0.0. */
+
+html.site {
+  color-scheme: dark;
+
+  --font-sans: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: 'Syncopate', 'Space Grotesk', ui-sans-serif, sans-serif;
+
+  --color-background: #101010;
+  --color-surface: #191919;
+  --color-surface-hover: #222222;
+  --color-on-background: #ffffff;
+  --color-on-surface-variant: #c2c2bf;
+  --color-outline: #303030;
+  --color-outline-strong: #5a5a58;
+
+  --color-accent: #d9652b;
+  --color-accent-hover: #e8834f;
+  --color-signal: #d9652b;
+  --color-signal-strong: #e8834f;
+  --color-signal-hover: #e8834f;
+
+  --radius-md: 1rem;
+
+  scroll-padding-top: 6rem;
+}
+
+@layer base {
+  html.site :where(h1, h2, h3) {
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    overflow-wrap: break-word;
+  }
+}
+
+html.site .skip-link,
+html.site .no-js-nav {
+  border-radius: 999px;
+}
+html.site .no-js-nav {
+  margin-top: 1.5rem;
+}
+/* Tanpa JS navbar tidak tahu halaman digulir: selalu pekat. */
+html.site:not(.js) .nav-shell {
+  background: var(--color-background);
+}
+
+/* Navbar tembus pandang di atas hero, hitam pekat setelah digulir. */
+html.site .nav-shell[data-scrolled='true'] {
+  border-color: var(--color-outline);
+  box-shadow: none;
+}
+
+html.site ::selection {
+  background: var(--color-accent);
+  color: #000000;
+}
+
+/* Di layer components supaya utility Tailwind di markup tetap bisa menimpa. */
+@layer components {
+/* Judul Syncopate sangat lebar: ukurannya lebih kecil daripada huruf biasa. */
+.t-page {
+  /* Batas ponsel dari kata terpanjang ("NEUROPLASTISISM"): harus muat satu baris. */
+  font-size: max(min(5.9vw, 1.625rem), min(4.2vw, 3.5rem));
+  line-height: 1.12;
+}
+.t-section {
+  font-size: clamp(1.125rem, 1.7vw, 1.5rem);
+  line-height: 1.3;
+}
+.t-item {
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+
+/* Label pendek: nomor bagian, kategori, periode, stack. */
+.label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-on-surface-variant);
+}
+.label b {
+  font-weight: 500;
+  color: var(--color-accent-hover);
+}
+.label > svg {
+  color: var(--color-accent);
+}
+
+/* Warna asli merek; di dalam tombol bulat mengikuti warna tombol saat disorot. */
+.brand-icon {
+  color: var(--brand);
+}
+.group:hover .round .brand-icon {
+  color: inherit;
+}
+
+.card {
+  border: 1px solid var(--color-outline);
+  border-radius: 1rem;
+  background: var(--color-surface);
+}
+
+/* Nama selebar layar, latar samar di balik isi footer. */
+.wordmark {
+  position: absolute;
+  inset: auto 0 1.5rem;
+  font-family: var(--font-heading);
+  font-size: 9.6vw;
+  font-weight: 700;
+  line-height: 0.9;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #161616;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Kartu pengalaman: warna rata yang diberi sedikit warna organisasinya (`--org`). */
+.org {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--org) 17%, var(--color-surface));
+}
+
+.round {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--color-outline-strong);
+  border-radius: 999px;
+  color: var(--color-on-background);
+  transition: background-color 160ms ease-out, border-color 160ms ease-out, color 160ms ease-out;
+}
+button.round {
+  cursor: pointer;
+}
+button.round:hover:not(:disabled),
+.group:hover .round {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: #000000;
+}
+.round:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Tombol pil. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  min-height: 2.875rem;
+  padding: 0.5rem 1.5rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.16em;
+  text-align: center;
+  text-transform: uppercase;
+  transition: background-color 160ms ease-out, border-color 160ms ease-out, color 160ms ease-out;
+}
+.btn-primary {
+  background: var(--color-accent);
+  color: #000000;
+}
+.btn-primary:hover {
+  background: var(--color-accent-hover);
+}
+.btn-solid {
+  background: #ecebe8;
+  color: #000000;
+}
+.btn-solid:hover {
+  background: var(--color-accent);
+}
+.btn-secondary {
+  border-color: var(--color-outline-strong);
+  color: var(--color-on-background);
+}
+.btn-secondary:hover {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: #000000;
+}
+
+.text-link {
+  text-decoration: underline;
+  text-decoration-color: var(--color-outline-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color 160ms ease-out;
+}
+.text-link:hover {
+  text-decoration-color: var(--color-accent);
+}
+
+/* Filter kategori dan nomor halaman di /projects. */
+.tab,
+.page-btn {
+  min-height: 2.75rem;
+  border: 1px solid var(--color-outline-strong);
+  border-radius: 999px;
+  color: var(--color-on-surface-variant);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 160ms ease-out, color 160ms ease-out, background-color 160ms ease-out;
+}
+.tab {
+  padding: 0 1.125rem;
+}
+.page-btn {
+  min-width: 2.75rem;
+  padding: 0 0.875rem;
+}
+.tab:hover,
+.page-btn:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  color: #ffffff;
+}
+.tab[aria-pressed='true'],
+.page-btn[aria-current='page'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: #000000;
+}
+.page-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+}
+
+/* Pita galeri satu warna dari tepi ke tepi. */
+html.site .full-band {
+  box-shadow: 0 0 0 100vmax var(--color-surface);
+}
+
+html.site .gallery-nav {
+  border-color: var(--color-outline-strong);
+  border-radius: 999px;
+}

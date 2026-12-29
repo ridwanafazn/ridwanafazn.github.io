@@ -4,14 +4,14 @@
 
 export type LinkGroup<T> = { name: string; links: T[] };
 
-// Urutan aturan penting: "API Docs" dan "Backend Docs" harus kena Dokumentasi lebih dulu.
+// Urutan aturan penting: "API Docs" dan "Backend Docs" harus kena Docs lebih dulu.
 const RULES: [name: string, pattern: RegExp][] = [
-  ['Dokumentasi', /\b(docs?|dokumentasi|swagger|laporan|report|research|riset|article|artikel|architecture|arsitektur)\b/i],
-  ['Kode', /\b(repo|repository|source|kode)\b/i],
-  ['Aplikasi & API', /\b(app|aplikasi|web|website|demo|live|apk|api|server|service|gateway)\b/i],
+  ['Docs', /\b(docs?|dokumentasi|swagger|laporan|report|research|riset|article|artikel|architecture|arsitektur)\b/i],
+  ['Code', /\b(repo|repository|source|kode)\b/i],
+  ['App & API', /\b(app|aplikasi|web|website|demo|live|apk|api|server|service|gateway)\b/i],
 ];
-const FALLBACK = 'Lainnya';
-const DISPLAY_ORDER = ['Aplikasi & API', 'Kode', 'Dokumentasi', FALLBACK];
+const FALLBACK = 'Other';
+const DISPLAY_ORDER = ['App & API', 'Code', 'Docs', FALLBACK];
 
 /** Kelompok kosong tidak ikut; urutan tautan di dalam kelompok mengikuti urutan admin. */
 export function groupLinks<T extends { label: string }>(links: T[]): LinkGroup<T>[] {

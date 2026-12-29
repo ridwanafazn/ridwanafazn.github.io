@@ -1,39 +1,47 @@
 ---
 // Fakta project: Peran, Stack, tautan per kelompok.
-// `row` = berjajar ke samping (dipakai bila tidak ada narasi di sebelahnya).
+import BrandIcon from './BrandIcon.astro';
+import Icon from './Icon.astro';
 import type { LinkGroup } from '../lib/project-links';
 
 interface Props {
   role: string;
   techStack: string[];
   linkGroups: LinkGroup<{ label: string; url: string }>[];
-  row?: boolean;
 }
 
-const { role, techStack, linkGroups, row = false } = Astro.props;
-const label = 'text-[13px] text-on-surface-variant';
+const { role, techStack, linkGroups } = Astro.props;
+const label = 'label flex items-center gap-2.5';
+const groupIcon = (name: string) => (name === 'Code' ? 'code' : name === 'Docs' ? 'book' : 'external-link');
 ---
 
-<dl class:list={['grid gap-x-8 gap-y-6', row && 'sm:grid-cols-2 lg:grid-cols-4']}>
+<dl class="card grid gap-y-6 p-6" lang="en">
   <div>
-    <dt class={label}>Peran</dt>
-    <dd class="mt-1 text-[16px] font-medium leading-snug text-on-background">{role}</dd>
+    <dt class={label}><Icon name="briefcase" class="h-4 w-4" />Role</dt>
+    <dd class="mt-2 text-[16px] font-medium leading-snug text-on-background">{role}</dd>
   </div>
   <div>
-    <dt class={label}>Stack</dt>
-    {/* Spasi tak-putus sebelum titik: baris baru tidak pernah diawali titik. */}
-    <dd class="mt-1 text-pretty text-[15px] leading-relaxed text-on-background">{techStack.join('\u00a0· ')}</dd>
+    <dt class={label}><Icon name="layers" class="h-4 w-4" />Stack</dt>
+    <dd class="mt-3">
+      <ul class="flex flex-wrap gap-2">
+        {techStack.map((tech) => (
+          <li class="inline-flex min-h-9 items-center gap-2 rounded-lg border border-outline bg-surface-hover px-2.5 text-[14px]">
+            <BrandIcon name={tech} class="h-4 w-4 shrink-0" />{tech}
+          </li>
+        ))}
+      </ul>
+    </dd>
   </div>
   {linkGroups.map((group) => (
     <div>
-      <dt class={label}>{group.name}</dt>
+      <dt class={label}><Icon name={groupIcon(group.name)} class="h-4 w-4" />{group.name}</dt>
       <dd class="flex flex-wrap gap-x-5 md:mt-0.5">
         {group.links.map((link) => (
           <a
             href={link.url}
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex min-h-11 items-center text-[15px] text-on-background underline decoration-outline-strong underline-offset-4 transition-colors hover:text-signal-strong hover:decoration-signal md:min-h-8"
+            class="text-link inline-flex min-h-11 items-center text-[16px] md:min-h-8"
           >
             {link.label}
           </a>

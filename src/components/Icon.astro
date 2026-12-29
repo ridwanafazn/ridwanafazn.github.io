@@ -21,7 +21,19 @@ interface Props {
     | 'graduation-cap'
     | 'briefcase'
     | 'coffee'
-    | 'external-link';
+    | 'external-link'
+    | 'chevron-down'
+    | 'map-pin'
+    | 'plane'
+    | 'calendar'
+    | 'layers'
+    | 'leaf'
+    | 'code'
+    | 'book'
+    | 'alert'
+    | 'bulb'
+    | 'chart'
+    | 'star';
   class?: string;
 }
 
@@ -49,6 +61,18 @@ const inner: Record<string, string> = {
     '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5.5A1.5 1.5 0 0 1 9.5 4h5A1.5 1.5 0 0 1 16 5.5V7"/>',
   coffee:
     '<path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M16 10.5h1.5a3 3 0 0 1 0 6H15.5"/><path d="M7.5 3v2.5"/><path d="M11.5 3v2.5"/>',
+  'chevron-down': '<path d="M6 9l6 6 6-6"/>',
+  'map-pin': '<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  plane: '<path d="M21 4L3 11l6.5 3L13 20.5 21 4z"/><path d="M9.5 14L21 4"/>',
+  calendar: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16"/><path d="M8 3v4"/><path d="M16 3v4"/>',
+  layers: '<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/>',
+  leaf: '<path d="M5 19C4 10 10 4 20 4c0 10-6 16-15 15z"/><path d="M5 19l8-8"/>',
+  code: '<path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M14 4l-4 16"/>',
+  book: '<path d="M12 6c-2-1.6-5-2-8-2v14c3 0 6 .4 8 2 2-1.6 5-2 8-2V4c-3 0-6 .4-8 2z"/><path d="M12 6v14"/>',
+  alert: '<path d="M12 4l9 16H3L12 4z"/><path d="M12 10v4"/><path d="M12 17v.2"/>',
+  bulb: '<path d="M9 17.5h6"/><path d="M10 21h4"/><path d="M12 3a6.5 6.5 0 0 0-4 11.6c.7.6 1 1.4 1 2.4v.5h6V17c0-1 .3-1.800 1-2.400A6.500 6.500 0 0 0 12 3z"/>',
+  chart: '<path d="M4 20h16"/><path d="M7 20v-6"/><path d="M12 20V6"/><path d="M17 20v-9"/>',
+  star: '<path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900L3.500 9.700l5.900-.8L12 3.500z"/>',
   'external-link':
     '<path d="M14 4h6v6"/><path d="M20 4l-8.5 8.5"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/>',
 };

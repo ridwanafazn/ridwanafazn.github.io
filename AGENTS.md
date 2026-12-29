@@ -24,18 +24,19 @@
 
 ## Status
 
+- **Desain publik "Hitam"** (2026-12-29, **live**): latar gelap doff, label Inggris, penjelasan Indonesia. Beranda = hero foto kemeja hitam + Technologies + GitHub + Contact; About dan Projects hanya di path sendiri; navigasi About · Projects · Contact · Resume; logo teks `ridwanafazn.`. Token publik di `src/styles/site.css` (`html.site`); admin tetap memakai `global.css`. Pintu admin = tiga klik cepat di teks hak cipta footer. Detail: `docs/DESIGN.md` §0.0. ID deploy: `docs/HANDOFF.md` §2.
 - Migrasi Sanity → Neon **selesai** (project, asset, profile, skills, activities).
 - Admin panel + galeri gambar **selesai**; public **SSR + cache**.
 - **Live**: https://ridwanafazn.my.id (`www` → 301 apex) · fallback https://portofx-v2.ridwanafzn.workers.dev
-- **Hero homepage = HeroSorot** (2026-12-10, **live**, deploy `8ea6f1bb`): "Software Engineer" di belakang sosok + outline "Engineer" di depan badan (HP: judul di atas kepala), diam, sorot mengganti potret jadi Chrollo + quote (tanpa suara), scroll huruf membuyar → Ridwan berubah wujud jadi Chrollo → terbakar jadi serpihan; hero = snap dua arah: sedikit scroll turun → diantar otomatis (tween, animasi ikut terputar) sampai hero habis, sedikit naik dari situ → diantar kembali ke atas (tanpa lembar profil di hero); Lighthouse lokal desktop 97–100, mobile 61–96 (mesin lokal bising; cek ulang di PageSpeed setelah deploy); pintu admin = tiga klik di katakana kiri. HeroAbstract masih di repo untuk rollback. Baris peran "AI · Backend · Fullstack" (hero tanpa tautan), serta tampilan baru **matahari oranye** tidak bulat sempurna (latar krem berkisi dan berarsir, judul tinta): **live** sejak 2026-12-10. Detail: `docs/HANDOFF.md`.
+- **Tampilan lama** (HeroSorot, HeroAbstract, ledger, motion GSAP): **tidak dirender lagi**; kodenya masih di repo untuk rollback sampai pemilik setuju dihapus.
 - **Admin UX Fase 1** (2026-12-06, **kode selesai, deploy `0d72a706`**): Media Picker v2 (island Preact `MediaPicker`/`MediaLibrary`), pustaka gambar berhalaman + cari + hapus aman, penanda "belum disimpan" + Ctrl+S, dan pintu admin triple-klik di jendela GIS Sentry hero. Detail: `docs/HANDOFF.md`.
 - **Admin UX Fase 2** (2026-12-06, **kode selesai, deploy `0d72a706`**): error per field, editor Links/Tech stack/narasi (`##`), slug terkunci + urutan tanpa input, hapus asset permanen ke Cloudinary + hapus massal, preview memakai komponen yang sama dengan halaman publik. `destroyImage` sudah teruji (konfirmasi pemilik, 2026-12-16); `pnpm build` sudah dijalankan setelah Fase 3 (hijau). Detail: `docs/HANDOFF.md`.
 - **Admin UX Fase 3** (2026-12-06, **kode selesai, deploy `0d72a706`**): dashboard "Perlu perhatian", cari + ▲▼ ponsel di daftar project, Urungkan hapus project (`restore`), palet `Ctrl+K`. `pnpm build` hijau setelah Fase 1–3 (2026-12-06). Detail: `docs/HANDOFF.md`.
-- **Bagian proyek, banner didahulukan** (2026-12-25, **live**, deploy `9f452723`): `/projects/[id]` = banner → pengantar + tombol → galeri besar → narasi + fakta lengket di kanan (tautan berkelompok), banner besar + satu kalimat deskripsi di `/projects`, blok Sorotan, keterangan galeri. Detail: `docs/HANDOFF.md`.
-- **Garis deskripsi `/projects`** (2026-12-27, **live**, deploy `5ecfb93f`): bingkai semua halaman (deploy `70547212`) dibatalkan pemilik; garis hanya di deskripsi `/projects`. Detail: `docs/DESIGN.md` §0.8.
-- **Kategori project + tab `/projects`** (2026-12-12, **live**, deploy `2142aae3`): Professional 4 · Client 3 · Exploration 7 · College 4, pagination 10 per halaman. Detail: `docs/HANDOFF.md`.
-- **Data** (diverifikasi 2026-12-06): 18 project (semua published), cover terpasang di semua project, 111 asset.
-- **Branch**: `main` (`feat/landing-motion` di-merge ke `main` 2026-12-16; `migrate/astro-ssr-neon` sudah selesai).
+- **Halaman proyek** (susunan banner → judul + fakta → galeri → cerita, sejak 2026-12-25): dipertahankan di desain "Hitam", narasi dan Highlights kini terlipat.
+- **SEO per proyek**: jalan di produksi sejak deploy `f44db898` (2026-12-27), tetapi kodenya **belum di-commit** (keputusan pemilik): `src/lib/content.ts`, `src/types/index.ts`, `src/pages/sitemap.xml.ts`, dan sebagian `src/pages/projects/[id].astro`. Deploy dari checkout bersih akan menghilangkannya.
+- **Kategori project + tab `/projects`** (2026-12-12, **live**, deploy `2142aae3`): tab dan pagination 10 per halaman. Detail: `docs/HANDOFF.md`.
+- **Data** (query baca-saja 2026-12-29): **20 project** (semua `published`; Professional 4 · Client 4 · Exploration 8 · College 4), 19 punya cover (tanpa cover: `gaspol-steam`), 185 asset.
+- **Branch**: `redesign/tenang` (sumber versi produksi, dari `feat/landing-motion`). `origin/main` tertinggal dan belum memuat perubahan sejak 2026-12-25.
 
 ## Dokumen
 
@@ -55,4 +56,4 @@
 
 ## Konteks untuk agent baru
 
-> "Baca `docs/HANDOFF.md` dulu. Project: portfolio Astro 7 SSR di Cloudflare Workers, DB Neon, auth Better Auth, asset Cloudinary. Sanity sudah dihapus. Admin panel & galeri sudah jalan; live di https://ridwanafazn.my.id (www → 301 apex). Data per 2026-12-06: 18 project published, semua punya cover. Jangan pakai `output:'hybrid'`, Lucia, argon2, atau `wrangler pages deploy`. Public site **bukan** zero-JS (reveal + ledger + slider galeri + menu). Hero homepage = HeroSorot (live); HeroAbstract hanya disimpan untuk rollback."
+> "Baca `docs/HANDOFF.md` dulu. Project: portfolio Astro 7 SSR di Cloudflare Workers, DB Neon, auth Better Auth, asset Cloudinary. Sanity sudah dihapus. Admin panel & galeri sudah jalan; live di https://ridwanafazn.my.id (www → 301 apex). Data per 2026-12-29: 20 project published. Jangan pakai `output:'hybrid'`, Lucia, argon2, atau `wrangler pages deploy`. Public site **bukan** zero-JS (tab kategori, galeri, lightbox, menu ponsel). Desain publik = "Hitam" (`docs/DESIGN.md` §0.0); HeroSorot/HeroAbstract hanya disimpan untuk rollback."

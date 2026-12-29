@@ -2,392 +2,220 @@
 export const prerender = false;
 
 import Layout from '../layouts/Layout.astro';
-import PageHeader from '../components/PageHeader.astro';
-import SectionHeader from '../components/SectionHeader.astro';
-import Tag from '../components/Tag.astro';
-import { getProfile, getActivities } from '../lib/content';
+import BrandIcon from '../components/BrandIcon.astro';
+import Icon from '../components/Icon.astro';
+import PortraitCard from '../components/PortraitCard.astro';
+import SectionHead from '../components/SectionHead.astro';
+import { getActivities, getAllProjects, getProfile } from '../lib/content';
+import { formatPeriod, splitRole } from '../lib/experience';
+import { orgLogo } from '../lib/org-logos';
 
-const profileData = await getProfile();
-const activitiesData = await getActivities();
+const [profileData, activitiesData, projects] = await Promise.all([getProfile(), getActivities(), getAllProjects()]);
 
 const experience = profileData.experience ?? [];
 const education = profileData.education ?? [];
 const certifications = profileData.certifications ?? [];
 
-const pad = (n: number) => String(n).padStart(2, '0');
-const formatPeriod = (period: string) => period.replace(/\s+-\s+/g, ' — ');
-
-// Stat dari DB dipetakan ke label UI Indonesia; fallback ke label asli.
-const headerStats = (profileData.stats ?? []).slice(0, 4).map((stat) => ({
-  label: /professional/i.test(stat.label)
-    ? 'Aktif Sejak'
-    : /intern/i.test(stat.label)
-      ? 'Magang Industri'
-      : /role/i.test(stat.label)
-      ? 'Peran'
-      : /project/i.test(stat.label)
-        ? 'Proyek'
-        : /cert/i.test(stat.label)
-          ? 'Sertifikasi'
-          : stat.label,
-  value: stat.value,
+// Jumlah proyek dihitung dari yang benar-benar tayang, bukan angka ketikan di admin.
+const statIcon = (label: string) =>
+  /project/i.test(label) ? 'layers' : /intern/i.test(label) ? 'briefcase' : /cert/i.test(label) ? 'award' : 'calendar';
+const stats = (profileData.stats ?? []).slice(0, 4).map((stat) => ({
+  ...stat,
+  value: /project/i.test(stat.label) ? String(projects.length) : stat.value,
+  icon: statIcon(stat.label),
 }));
+
+/** "3.71 dari 4.00" → nilai, skala, dan porsinya untuk cincin; null bila formatnya lain. */
+const scoreOf = (gpa: string) => {
+  const match = gpa.match(/([\d.]+)\D+([\d.]+)/);
+  return match ? { value: match[1], scale: match[2], ratio: Math.min(1, Number(match[1]) / Number(match[2])) } : null;
+};
+const RING = 2 * Math.PI * 42;
 ---
 
 <Layout
-  title="Tentang · Ridwan Pages"
+  title="About · Ridwan Pages"
   description="Latar belakang, pengalaman, pendidikan, sertifikasi, dan kegiatan Ridwan Afazn."
   image="/og.png"
 >
-  <PageHeader
-    class="relative z-10"
-    title="The Engineer Behind the Code"
-    description="Fondasi akademis, sertifikasi, dan pengalaman lapangan yang membentuk cara saya membangun sistem. Berbasis di Subang, siap relokasi dan WFO di mana pun di Indonesia."
-  >
-    {headerStats.length > 0 && (
-      <dl slot="meta" class="about-meta land-intro-fade" style="--intro-delay: 0.42s">
-        {headerStats.map((stat) => (
-          <div class="about-meta-cell">
-            <span class="land-cross about-meta-cross" aria-hidden="true"></span>
-            <dt>{stat.label}</dt>
-            <dd>{stat.value}</dd>
-          </div>
-        ))}
-      </dl>
-    )}
-  </PageHeader>
-
-  <section aria-labelledby="pengalaman" class="about-section">
-    <SectionHeader id="pengalaman" title="Pengalaman" />
-
-    {experience.length > 0 ? (
-      <div class="exp-list" data-exp>
-        <span class="exp-line" data-exp-line aria-hidden="true"></span>
-        <ol>
-        {experience.map((exp, index) => (
-          <li class="exp-item" data-item>
-            <span class="exp-mark" aria-hidden="true"></span>
-            <div class="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-4 gap-y-2 py-7 md:grid-cols-[2.5rem_11rem_minmax(0,1fr)] md:gap-x-6 md:py-9">
-              <span class="font-mono text-[12px] tabular-nums text-signal-strong md:pt-2">
-                {pad(index + 1)}
-              </span>
-              <span class="font-mono text-[12px] uppercase tracking-[0.08em] text-on-surface-variant md:pt-2">
-                {formatPeriod(exp.period)}
-              </span>
-              <div class="col-start-2 md:col-start-3 md:row-start-1">
-                <h3 class="exp-role">{exp.role}</h3>
-                <p class="mt-2 font-mono text-[12px] font-semibold text-on-surface-variant">
-                  {exp.organization}
-                </p>
-                {exp.description && (
-                  <p class="mt-3 max-w-[60ch] text-[14px] leading-relaxed text-on-surface-variant md:text-[15px]">
-                    {exp.description}
-                  </p>
-                )}
+  <header class="pt-14 md:pt-24">
+    <SectionHead as="h1" id="about-heading" label="Profile" title="About me" />
+    <div class="mt-10 grid items-center gap-x-16 gap-y-12 md:mt-14 md:grid-cols-2">
+      <div>
+        <p class="text-pretty text-[18px] leading-[1.65] md:text-[19px]">{profileData.bio}</p>
+        <ul class="mt-6 flex flex-wrap gap-2.5 text-[14px]" lang="en">
+          <li class="inline-flex min-h-10 items-center gap-2 rounded-full border border-outline-strong px-4"><Icon name="map-pin" class="h-4 w-4 text-accent" />Subang, Indonesia</li>
+          <li class="inline-flex min-h-10 items-center gap-2 rounded-full border border-outline-strong px-4"><Icon name="plane" class="h-4 w-4 text-accent" />Open to relocation</li>
+        </ul>
+        {stats.length > 0 && (
+          <dl class="mt-8 grid grid-cols-2 gap-3 md:gap-4" lang="en">
+            {stats.map((stat) => (
+              <div class="card relative flex flex-col-reverse justify-end p-4 lg:p-6">
+                <dt class="label mt-2 max-lg:tracking-[0.02em] max-[359px]:text-[11px] max-[359px]:tracking-normal">{stat.label}</dt>
+                <dd class="text-3xl lg:text-4xl font-bold tabular-nums tracking-tight">{stat.value}</dd>
+                <Icon name={stat.icon} class="absolute right-4 top-4 h-5 w-5 lg:h-6 lg:w-6 text-accent lg:right-6 lg:top-6" />
               </div>
-            </div>
-          </li>
-        ))}
+            ))}
+          </dl>
+        )}
+      </div>
+      <PortraitCard
+        src="/images/ridwan-batik.webp"
+        srcset="/images/ridwan-batik-720.webp 720w, /images/ridwan-batik-900.webp 900w, /images/ridwan-batik.webp 1086w"
+        alt="Ridwan mengenakan kemeja batik hitam bermotif merah"
+        role={profileData.role}
+        note="Subang, ID"
+        position="50% 12%"
+        priority
+      />
+    </div>
+  </header>
+
+  <div class="mt-24 space-y-24 md:mt-36 md:space-y-36">
+    {experience.length > 0 && (
+      <section id="career" aria-labelledby="career-heading">
+        <SectionHead id="career-heading" number="01" label="Career" title="Experience" />
+        <ol class="mt-10 grid items-start gap-4 md:mt-14 lg:grid-cols-2">
+          {experience.map((exp, index) => {
+            const { title, kind } = splitRole(exp.role);
+            const logo = orgLogo(exp.organization);
+            return (
+              <li class="card org overflow-hidden" style={`--org:${logo?.color ?? 'var(--color-accent)'}`}>
+                <div class="p-6 md:p-8">
+                  <div class="flex items-start justify-between gap-4">
+                    <p class="label" lang="en"><b class="block">{formatPeriod(exp.period)}</b>{kind && <span class="mt-2 block">{kind}</span>}</p>
+                    {/* Angka, lalu logo organisasi tepat di bawahnya. */}
+                    <div class="flex shrink-0 flex-col items-end">
+                      <span class="font-heading text-5xl font-bold leading-none md:text-6xl" style="color:var(--org)" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                      <span class="mt-5 flex h-20 w-28 items-center justify-end min-[360px]:w-36 md:h-24 md:w-44">
+                        {logo ? (
+                          <img src={logo.src} alt={`Logo ${exp.organization.split(',')[0]}`} loading="lazy" decoding="async" class="max-h-full max-w-full object-contain" />
+                        ) : (
+                          <Icon name="briefcase" class="h-12 w-12" />
+                        )}
+                      </span>
+                    </div>
+                  </div>
+                  <h3 class="t-item mt-6 lg:max-xl:min-h-[2lh]">{title}</h3>
+                  <p class="mt-2 text-[16px] font-medium">{exp.organization}</p>
+                </div>
+                {exp.description && (
+                  <details class="group/fold border-t border-outline">
+                    <summary class="label flex min-h-12 cursor-pointer list-none items-center justify-between px-6 transition-colors hover:text-white md:px-8 [&::-webkit-details-marker]:hidden" lang="en">
+                      What I did
+                      <Icon name="chevron-down" class="h-4 w-4 transition-transform group-open/fold:rotate-180" />
+                    </summary>
+                    <p class="px-6 pb-6 text-pretty text-[15px] leading-relaxed text-on-surface-variant md:px-8">{exp.description}</p>
+                  </details>
+                )}
+              </li>
+            );
+          })}
         </ol>
-      </div>
-    ) : (
-      <p class="border-b border-outline py-6 text-[14px] text-on-surface-variant">
-        Belum ada pengalaman yang dipublikasikan.
-      </p>
+      </section>
     )}
-  </section>
 
-  <section aria-labelledby="pendidikan" class="about-section">
-    <SectionHeader id="pendidikan" title="Pendidikan" />
+    {education.length > 0 && (
+      <section id="education" aria-labelledby="education-heading">
+        <SectionHead id="education-heading" number="02" label="Study" title="Education" />
+        <ul class="mt-10 grid items-start gap-4 md:mt-14 lg:grid-cols-2">
+          {education.map((edu) => {
+            const score = scoreOf(edu.gpa);
+            return (
+              <li class="card overflow-hidden">
+                <div class="flex items-center gap-5 p-5 md:gap-7 md:p-7">
+                  {score ? (
+                    <div class="relative h-24 w-24 shrink-0 md:h-32 md:w-32" role="img" aria-label={`Score ${score.value} out of ${score.scale}`}>
+                      <svg viewBox="0 0 100 100" class="h-full w-full -rotate-90" aria-hidden="true">
+                        <circle cx="50" cy="50" r="42" fill="none" stroke="var(--color-outline)" stroke-width="7" />
+                        <circle cx="50" cy="50" r="42" fill="none" stroke="var(--color-accent)" stroke-width="7" stroke-linecap="round" stroke-dasharray={`${RING * score.ratio} ${RING}`} />
+                      </svg>
+                      <span class="absolute inset-0 grid place-content-center text-center" aria-hidden="true">
+                        <span class="text-xl font-bold leading-none tabular-nums md:text-2xl">{score.value}</span>
+                        <span class="mt-1 font-mono text-[12px] leading-none text-on-surface-variant">/ {score.scale}</span>
+                      </span>
+                    </div>
+                  ) : (
+                    <Icon name="graduation-cap" class="h-12 w-12 shrink-0" />
+                  )}
+                  <div class="min-w-0">
+                    <h3 class="t-item">{edu.institution}</h3>
+                    <p class="mt-2 flex items-start gap-2 text-[15px] leading-snug text-on-surface-variant"><Icon name="graduation-cap" class="mt-px h-[18px] w-[18px] shrink-0" />{edu.degree}</p>
+                  </div>
+                </div>
+                {edu.highlights.length > 0 && (
+                  <details class="group/fold border-t border-outline">
+                    <summary class="label flex min-h-12 cursor-pointer list-none items-center justify-between px-5 transition-colors hover:text-white md:px-7 [&::-webkit-details-marker]:hidden" lang="en">
+                      Highlights
+                      <Icon name="chevron-down" class="h-4 w-4 transition-transform group-open/fold:rotate-180" />
+                    </summary>
+                    <ul class="list-disc space-y-1.5 px-5 pb-6 pl-10 text-[15px] leading-relaxed text-on-surface-variant md:px-7 md:pl-12">
+                      {edu.highlights.map((highlight) => <li>{highlight}</li>)}
+                    </ul>
+                  </details>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    )}
 
-    {education.length > 0 ? (
-      <div class="mt-8 grid gap-x-10 gap-y-8 md:grid-cols-2">
-        {education.map((edu) => (
-          <article class="about-card" data-item>
-            <span class="land-cross about-card-cross" aria-hidden="true"></span>
-            <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <h3 class="about-card-title">{edu.degree}</h3>
-              <span class="font-mono text-[12px] tabular-nums text-on-surface-variant">
-                GPA {edu.gpa}
+    {certifications.length > 0 && (
+      <section id="certifications" aria-labelledby="certifications-heading">
+        <SectionHead id="certifications-heading" number="03" label="Proof" title="Certifications" />
+        <ul class="mt-10 grid gap-4 sm:grid-cols-2 md:mt-14 lg:grid-cols-4">
+          {certifications.map((cert) => (
+            <li class="card flex flex-col p-5 md:p-6">
+              <span class:list={['grid h-14 w-14 place-items-center rounded-2xl text-black', /google cloud/i.test(`${cert.name} ${cert.issuer}`) ? 'bg-white' : 'bg-accent']}>
+                {/google cloud/i.test(`${cert.name} ${cert.issuer}`) ? <BrandIcon name="GCP" class="h-7 w-7" /> : <Icon name="award" class="h-7 w-7" />}
               </span>
-            </div>
-            <p class="mt-2 font-mono text-[12px] font-semibold text-on-surface-variant">
-              {edu.institution}
-            </p>
-            {edu.highlights.length > 0 && (
-              <ul class="mt-4 space-y-2.5">
-                {edu.highlights.map((highlight) => (
-                  <li class="flex items-start gap-3 text-[13px] leading-relaxed text-on-surface-variant md:text-[14px]">
-                    <span class="mt-[9px] h-px w-3 shrink-0 bg-on-background" aria-hidden="true"></span>
-                    <span>{highlight}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </article>
-        ))}
-      </div>
-    ) : (
-      <p class="border-b border-outline py-6 text-[14px] text-on-surface-variant">
-        Belum ada data pendidikan.
-      </p>
+              <h3 class="mb-4 mt-6 font-sans text-[16px] font-medium normal-case leading-snug tracking-normal">{cert.name}</h3>
+              <p class="label mt-auto">{cert.issuer}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
     )}
-  </section>
 
-  <section aria-labelledby="sertifikasi" class="about-section">
-    <SectionHeader id="sertifikasi" title="Sertifikasi" />
-
-    {certifications.length > 0 ? (
-      <ul class="mt-6 grid gap-x-10 md:grid-cols-2">
-        {certifications.map((cert) => (
-          <li class="about-cert" data-item>
-            <span class="land-cross about-card-cross" aria-hidden="true"></span>
-            <span class="text-[15px] font-semibold text-on-background">{cert.name}</span>
-            <span class="shrink-0 font-mono text-[12px] text-on-surface-variant">{cert.issuer}</span>
-          </li>
-        ))}
-      </ul>
-    ) : (
-      <p class="border-b border-outline py-6 text-[14px] text-on-surface-variant">
-        Belum ada sertifikasi.
-      </p>
+    {activitiesData.length > 0 && (
+      <section id="volunteering" aria-labelledby="volunteering-heading">
+        <SectionHead id="volunteering-heading" number="04" label="Community" title="Volunteering" />
+        <ul class="mt-10 grid items-start gap-4 md:mt-14 lg:grid-cols-2">
+          {activitiesData.map((activity) => {
+            const logo = orgLogo(activity.organization);
+            return (
+              <li class="card overflow-hidden">
+                <div class="flex items-center gap-5 p-5 md:p-7">
+                  <span class="grid h-20 w-20 shrink-0 place-items-center rounded-2xl border border-outline bg-surface-hover p-3">
+                    {logo ? <img src={logo.src} alt={`Logo ${activity.organization}`} loading="lazy" class="h-14 w-14 object-contain" /> : <Icon name="leaf" class="h-9 w-9 text-[#6bbb7a]" />}
+                  </span>
+                  <div class="min-w-0">
+                    <h3 class="t-item">{activity.title}</h3>
+                    <p class="mt-1.5 text-[15px] text-on-surface-variant">{activity.organization}</p>
+                  </div>
+                </div>
+                {activity.highlights.length > 0 && (
+                  <ul class="flex flex-wrap gap-2 px-5 pb-5 md:px-7 md:pb-7">
+                    {activity.highlights.map((highlight) => (
+                      <li class="rounded-full border border-outline-strong px-3.5 py-1.5 text-[13px]">{highlight}</li>
+                    ))}
+                  </ul>
+                )}
+                {activity.description && (
+                  <details class="group/fold border-t border-outline">
+                    <summary class="label flex min-h-12 cursor-pointer list-none items-center justify-between px-5 transition-colors hover:text-white md:px-7 [&::-webkit-details-marker]:hidden" lang="en">
+                      What I did
+                      <Icon name="chevron-down" class="h-4 w-4 transition-transform group-open/fold:rotate-180" />
+                    </summary>
+                    <p class="px-5 pb-6 text-pretty text-[15px] leading-relaxed text-on-surface-variant md:px-7">{activity.description}</p>
+                  </details>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
     )}
-  </section>
-
-  <section aria-labelledby="volunteering" class="about-section about-section-last">
-    <SectionHeader id="volunteering" title="Volunteering" />
-
-    {activitiesData.length > 0 ? (
-      <div class="mt-8 grid gap-x-10 gap-y-10 md:grid-cols-2">
-        {activitiesData.map((activity) => (
-          <article class="about-card" data-item>
-            <span class="land-cross about-card-cross" aria-hidden="true"></span>
-            <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-              <h3 class="about-card-title">{activity.title}</h3>
-              <Tag>{activity.type}</Tag>
-            </div>
-            <p class="mt-2 font-mono text-[12px] font-semibold text-on-surface-variant">
-              {activity.organization}
-            </p>
-            <p class="mt-3 max-w-[60ch] text-[13px] leading-relaxed text-on-surface-variant md:text-[14px]">
-              {activity.description}
-            </p>
-            {activity.highlights.length > 0 && (
-              <ul class="mt-4 flex flex-wrap gap-2">
-                {activity.highlights.map((highlight) => (
-                  <li>
-                    <Tag>{highlight}</Tag>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </article>
-        ))}
-      </div>
-    ) : (
-      <p class="border-b border-outline py-6 text-[14px] text-on-surface-variant">
-        Belum ada kegiatan yang dipublikasikan.
-      </p>
-    )}
-  </section>
+  </div>
 </Layout>
-
-<script>
-  import { animateBatch, animateTitles, inView, runMotion } from '../scripts/motion';
-
-  // Header (judul, deskripsi, meta) sudah dianimasikan CSS di layar pertama;
-  // GSAP dimuat setelah idle hanya untuk bagian di bawahnya.
-  runMotion((kit) => {
-      const { gsap } = kit;
-      animateTitles(kit);
-
-      // Garis tinta pengalaman tergambar mengikuti scroll (native, tanpa lag).
-      // Kalau daftar sudah terlihat saat motion siap, garis dibiarkan utuh.
-      const line = document.querySelector<HTMLElement>('[data-exp-line]');
-      const list = document.querySelector<HTMLElement>('[data-exp]');
-      if (line && list && !inView(list)) {
-        gsap.fromTo(
-          line,
-          { scaleY: 0 },
-          {
-            scaleY: 1,
-            ease: 'none',
-            scrollTrigger: { trigger: list, start: 'top 75%', end: 'bottom 60%', scrub: true },
-          },
-        );
-      }
-
-      animateBatch(kit, '[data-item]');
-  });
-</script>
-
-<style>
-  .about-section {
-    position: relative;
-    z-index: 10;
-    margin-bottom: 5rem;
-  }
-
-  .about-section-last {
-    margin-bottom: 0;
-  }
-
-  /* Meta header: gaya spec strip landing (label mono, nilai display). */
-  .about-meta {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    border-top: 1px solid var(--color-on-background);
-    border-bottom: 1px solid var(--color-on-background);
-  }
-
-  .about-meta-cell {
-    position: relative;
-    min-width: 0;
-    padding: 1.1rem 1rem 1.3rem;
-    border-left: 1px solid var(--color-outline-strong);
-  }
-
-  .about-meta-cell:nth-child(odd) {
-    padding-left: 0;
-    border-left: 0;
-  }
-
-  .about-meta-cell:nth-child(n + 3) {
-    border-top: 1px solid var(--color-outline-strong);
-  }
-
-  .about-meta-cross {
-    right: -7px;
-    bottom: -7px;
-  }
-
-  .about-meta-cell:nth-child(even) .about-meta-cross,
-  .about-meta-cell:nth-child(n + 3) .about-meta-cross {
-    display: none;
-  }
-
-  .about-meta-cell dt {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--color-on-surface-variant);
-  }
-
-  .about-meta-cell dd {
-    margin-top: 0.5rem;
-    font-family: var(--font-heading);
-    font-size: clamp(1.15rem, 2vw, 1.5rem);
-    font-weight: 500;
-    line-height: 1.05;
-    letter-spacing: -0.03em;
-    font-variant-numeric: tabular-nums;
-    color: var(--color-on-background);
-    overflow-wrap: break-word;
-  }
-
-  /* Pengalaman: garis tinta vertikal + penanda per peran. */
-  .exp-list {
-    position: relative;
-    margin-top: 0.5rem;
-    padding-left: 1.5rem;
-  }
-
-  .exp-line {
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 2px;
-    background: var(--color-on-background);
-    transform-origin: 50% 0;
-  }
-
-  .exp-item {
-    position: relative;
-    border-bottom: 1px solid var(--color-outline);
-  }
-
-  .exp-mark {
-    position: absolute;
-    left: calc(-1.5rem - 4px);
-    top: 2.05rem;
-    width: 10px;
-    height: 10px;
-    background: var(--color-background);
-    border: 2px solid var(--color-on-background);
-    transition: background-color 200ms ease-out;
-  }
-
-  .exp-role {
-    font-family: var(--font-heading);
-    font-size: clamp(1.4rem, 2.6vw, 2rem);
-    font-weight: 500;
-    line-height: 1.08;
-    letter-spacing: -0.03em;
-    color: var(--color-on-background);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .exp-item:hover .exp-mark {
-      background: var(--color-signal);
-    }
-  }
-
-  /* Kartu pendidikan / sertifikasi / volunteering: garis tinta + crosshair. */
-  .about-card {
-    position: relative;
-    padding-bottom: 1.75rem;
-    border-bottom: 1px solid var(--color-on-background);
-  }
-
-  .about-card-cross {
-    left: -6px;
-    bottom: -7px;
-  }
-
-  .about-card-title {
-    font-family: var(--font-heading);
-    font-size: clamp(1.25rem, 2vw, 1.6rem);
-    font-weight: 500;
-    line-height: 1.1;
-    letter-spacing: -0.03em;
-    color: var(--color-on-background);
-  }
-
-  .about-cert {
-    position: relative;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.25rem 1rem;
-    padding: 1.1rem 0;
-    border-bottom: 1px solid var(--color-on-background);
-  }
-
-  @media (min-width: 768px) {
-    .about-section {
-      margin-bottom: 7rem;
-    }
-
-    .about-section-last {
-      margin-bottom: 0;
-    }
-
-    .exp-list {
-      padding-left: 2rem;
-    }
-
-    .exp-mark {
-      left: calc(-2rem - 4px);
-      top: 2.6rem;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .exp-mark {
-      transition: none;
-    }
-  }
-</style>

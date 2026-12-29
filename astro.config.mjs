@@ -1,7 +1,33 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig, envField } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
 import preact from '@astrojs/preact';
 import tailwindcss from '@tailwindcss/vite';
+
+// Khusus dev: tab lama masih meminta <style> komponen yang sudah dihapus. Tanpa
+// ini Astro melempar "No Astro CSS at index N" dan Vite menyiarkannya ke SEMUA
+// tab yang terbuka. Jawab dengan isi kosong sebelum masuk ke Vite.
+const removedStyles = {
+  name: 'dev-removed-astro-styles',
+  apply: 'serve',
+  configureServer(server) {
+    server.middlewares.use((req, res, next) => {
+      const match = /^(\/src\/[^?]+\.astro)\?astro&type=style&index=(\d+)/.exec(req.url ?? '');
+      if (!match || match[1].includes('..')) return next();
+      let count;
+      try {
+        count = readFileSync(server.config.root + decodeURI(match[1]), 'utf8').match(/<style[\s>]/g)?.length ?? 0;
+      } catch {
+        count = 0; // komponennya sudah dihapus
+      }
+      if (Number(match[2]) < count) return next();
+      const asCss = req.headers['sec-fetch-dest'] === 'style';
+      res.setHeader('Content-Type', asCss ? 'text/css' : 'text/javascript');
+      res.setHeader('Cache-Control', 'no-store');
+      res.end(asCss ? '' : 'export default "";');
+    });
+  },
+};
 
 export default defineConfig({
   site: 'https://ridwanafazn.my.id',
@@ -13,7 +39,7 @@ export default defineConfig({
   build: { format: 'file', inlineStylesheets: 'always' },
   adapter: cloudflare({ imageService: 'passthrough' }),
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [removedStyles, tailwindcss()],
     optimizeDeps: {
       // better-auth subpath adapters (sqlite/mongodb/memory) tidak kompatibel
       // dengan dep optimizer workerd — exclude dari pre-bundle.

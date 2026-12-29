@@ -2,14 +2,15 @@
 // Heatmap kontribusi 12 bulan. Data datang dari src/lib/github.ts (SSR,
 // cache 6 jam). Tidak ada script client; kalau data null, section tidak
 // dirender oleh halaman.
-import Icon from './Icon.astro';
 import type { GitHubContributions } from '../lib/github';
+import SectionHead from './SectionHead.astro';
 
 interface Props {
   data: GitHubContributions;
+  number?: string;
 }
 
-const { data } = Astro.props;
+const { data, number } = Astro.props;
 const total = new Intl.NumberFormat('id-ID').format(data.total);
 
 const cell = 10;
@@ -17,16 +18,10 @@ const gap = 2;
 const width = data.weeks.length * (cell + gap) - gap;
 const height = 7 * (cell + gap) - gap;
 
-// 0 = kosong, 4 = tersibuk. Hanya level tertinggi yang memakai orange.
-const fills = [
-  'var(--color-outline)',
-  'var(--color-outline-strong)',
-  'var(--color-on-surface-variant)',
-  'var(--color-on-background)',
-  'var(--color-signal)',
-];
+// 0 = kosong, 4 = tersibuk. Hijau khas GitHub.
+const fills = ['#262626', '#24482f', '#2f6b41', '#459257', '#6bbb7a'];
 
-const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const fromDate = new Date(`${data.from}T00:00:00Z`);
 const toDate = new Date(`${data.to}T00:00:00Z`);
 const rawMonths: { label: string; left: number }[] = [];
@@ -63,32 +58,19 @@ const monthLabels = rawMonths.filter(
 );
 ---
 
-<section id="github" aria-labelledby="github-heading" class="relative z-10 mb-0 scroll-mt-32">
-  <div class="land-head">
-    <h2 id="github-heading" class="land-title" data-split>
-      <span class="land-hl" data-hl>GitHub</span>
-    </h2>
-    <a
-      href="https://github.com/ridwanafazn"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="land-link group normal-case tracking-wider"
-    >
-      @ridwanafazn
-      <Icon
-        name="external-link"
-        class="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-      />
-    </a>
+<section id="github" aria-labelledby="github-heading" class="scroll-mt-24">
+  <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-6">
+    <SectionHead id="github-heading" number={number} label="Last 12 months" title="GitHub" text={`${total} kontribusi dalam setahun terakhir.`} />
+    <a href="https://github.com/ridwanafazn" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" lang="en">Open GitHub</a>
   </div>
 
-  <div class="mt-8" data-heatmap>
+  <div class="card mt-10 p-5 md:mt-14 md:p-8" data-heatmap>
     <div class="github-scroll no-scrollbar w-full overflow-x-auto" style="direction: rtl">
       <div class="w-[640px] sm:w-full" style="direction: ltr">
         <div class="relative h-4" aria-hidden="true">
           {monthLabels.map((month) => (
             <span
-              class="absolute top-0 font-mono text-[12px] leading-none text-on-surface-variant"
+              class="absolute top-0 text-[13px] leading-none text-on-surface-variant"
               style={`left:${month.left}%`}
             >
               {month.label}
@@ -102,7 +84,7 @@ const monthLabels = rawMonths.filter(
           height={height}
           class="mt-1 h-auto w-full"
           role="img"
-          aria-label={`${total} kontribusi GitHub dalam 12 bulan terakhir`}
+          aria-label={`${data.total} GitHub contributions in the last 12 months`}
           shape-rendering="crispEdges"
         >
           {data.weeks.map((week, x) =>
@@ -121,31 +103,8 @@ const monthLabels = rawMonths.filter(
           )}
         </svg>
 
-        <p class="mt-3 font-mono text-[12px] text-on-surface-variant sm:hidden">Geser</p>
+        <p class="mt-3 text-[13px] text-on-surface-variant sm:hidden">Swipe for other months</p>
       </div>
     </div>
   </div>
 </section>
-
-<style>
-  /* Mobile: tepi kiri/kanan heatmap dibuat fade supaya sel tidak terlihat
-     terpotong mentah saat di-scroll. */
-  @media (max-width: 639px) {
-    .github-scroll {
-      -webkit-mask-image: linear-gradient(
-        to right,
-        transparent 0,
-        #000 14px,
-        #000 calc(100% - 14px),
-        transparent 100%
-      );
-      mask-image: linear-gradient(
-        to right,
-        transparent 0,
-        #000 14px,
-        #000 calc(100% - 14px),
-        transparent 100%
-      );
-    }
-  }
-</style>

@@ -5,7 +5,6 @@
 export const prerender = false;
 
 import Layout from '../../../layouts/Layout.astro';
-import Icon from '../../../components/Icon.astro';
 import ProjectDetail from '../../../components/ProjectDetail.astro';
 import ProjectLightbox from '../../../components/ProjectLightbox.astro';
 import { getAllProjects, getProjectForPreview } from '../../../lib/content';
@@ -44,16 +43,9 @@ const statusLabel: Record<string, string> = {
 <Layout title={preview ? `${preview.project.title} · Preview · Ridwan Pages` : 'Preview · Ridwan Pages'} noindex>
   {
     error && (
-      <div class="mx-auto max-w-xl py-20">
-        <p class="font-mono text-[12px] font-bold uppercase tracking-[0.12em] text-accent">Preview</p>
-        <h1 class="mt-4 text-3xl tracking-tight text-on-background">{error}</h1>
-        <a
-          href="/admin/portfolio"
-          class="group mt-8 inline-flex items-center gap-2 font-mono text-[12px] font-bold uppercase tracking-wider text-on-background underline decoration-outline-strong underline-offset-[6px] transition-colors hover:text-accent"
-        >
-          <Icon name="arrow-left" class="h-4 w-4" />
-          Kembali ke daftar project
-        </a>
+      <div class="py-20">
+        <h1 class="t-page">{error}</h1>
+        <a href="/admin/portfolio" class="btn btn-primary mt-8">Kembali ke daftar project</a>
       </div>
     )
   }
@@ -65,8 +57,8 @@ const statusLabel: Record<string, string> = {
       <>
         {/* Melayang di bawah agar tata letak halaman tidak bergeser dari versi publik. */}
         <div class="pointer-events-none fixed inset-x-0 bottom-4 z-[60] flex justify-center px-4">
-          <div class="pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-x-4 gap-y-1 border border-outline-strong bg-on-background px-4 py-2 text-[12px] text-background shadow-lg">
-            <span class="font-mono font-bold uppercase tracking-[0.12em]">Preview</span>
+          <div class="pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-2xl bg-on-background px-4 py-2 text-[14px] text-background shadow-lg">
+            <span class="font-semibold">Preview</span>
             <span class="text-background/80">{statusLabel[preview.status] ?? preview.status}</span>
             <a href={`/admin/portfolio/${preview.id}`} class="font-semibold underline underline-offset-4">
               ← Kembali ke Edit

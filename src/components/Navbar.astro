@@ -2,12 +2,6 @@
 import { getProfile } from '../lib/content';
 import Icon from './Icon.astro';
 
-interface Props {
-  gateNav?: boolean;
-}
-
-const { gateNav = false } = Astro.props;
-
 const base = import.meta.env.BASE_URL;
 const currentPath = Astro.url.pathname;
 
@@ -34,93 +28,59 @@ const isCurrent = (targetPath: string) => {
   if (normalizedTarget === '/') return normalizedCurrent === '/';
   return normalizedCurrent.startsWith(normalizedTarget);
 };
+
+// Contact ada di footer setiap halaman.
+const items = [
+  { label: 'About', href: joinPath('/about'), current: isCurrent('/about') },
+  { label: 'Projects', href: joinPath('/projects'), current: isCurrent('/projects') },
+  { label: 'Contact', href: '#contact', current: false },
+];
 ---
 
-<header data-nav-gate={gateNav ? 'true' : 'false'} class="fixed top-0 w-full z-50 flex justify-center mt-0 md:mt-4 pointer-events-none">
-  
-  <div data-nav-shell data-scrolled="false" class="nav-shell relative z-50 pointer-events-auto bg-background/70 backdrop-blur-md supports-[backdrop-filter]:bg-background/60 border-b md:border border-outline w-full md:w-auto md:rounded-md px-6 md:px-8 h-16 flex items-center justify-between gap-6 md:gap-16 transition-all duration-300">
-    
-    <a href={joinPath('/')} class="flex items-center gap-2 group shrink-0">
-      <span class="font-mono font-bold text-on-background group-hover:text-accent transition-colors tracking-tight text-[15px]">
-        ridwanafazn
-      </span>
-      <span class="w-1.5 h-3.5 bg-on-background"></span>
-    </a>
+<header class="sticky top-0 z-50 w-full" lang="en">
+  <div data-nav-shell data-scrolled="false" class="nav-shell relative z-50 border-b border-transparent transition-colors">
+    <div class="flex h-16 items-center justify-between gap-6 px-6 md:grid md:h-[4.5rem] md:grid-cols-[1fr_auto_1fr] md:px-8 lg:px-12">
+      <a href={joinPath('/')} aria-label="ridwanafazn, home" class="inline-flex min-h-11 items-center justify-self-start text-[20px] font-bold tracking-tight text-white lg:text-[22px]">
+        ridwanafazn.
+      </a>
 
-    <nav class="hidden md:flex items-center gap-8 pt-1">
-      <a href={joinPath('/')} aria-current={isCurrent('/') ? 'page' : undefined} class={`text-[13px] transition-all duration-300 pb-1.5 border-b-[2px] ${isCurrent('/') ? 'font-bold text-on-background border-signal' : 'font-medium text-on-surface-variant border-transparent hover:text-on-background'}`}>
-        Home
-      </a>
-      <a href={joinPath('/about')} aria-current={isCurrent('/about') ? 'page' : undefined} class={`text-[13px] transition-all duration-300 pb-1.5 border-b-[2px] ${isCurrent('/about') ? 'font-bold text-on-background border-signal' : 'font-medium text-on-surface-variant border-transparent hover:text-on-background'}`}>
-        About
-      </a>
-      <a href={joinPath('/projects')} aria-current={isCurrent('/projects') ? 'page' : undefined} class={`text-[13px] transition-all duration-300 pb-1.5 border-b-[2px] ${isCurrent('/projects') ? 'font-bold text-on-background border-signal' : 'font-medium text-on-surface-variant border-transparent hover:text-on-background'}`}>
-        Projects
-      </a>
-    </nav>
+      <div class="hidden md:contents">
+        <nav class="flex items-center gap-6 lg:gap-10" aria-label="Main navigation">
+          {items.map((item) => (
+            <a
+              href={item.href}
+              aria-current={item.current ? 'page' : undefined}
+              class="inline-flex min-h-11 items-center text-[12px] uppercase tracking-[0.18em] text-white/80 decoration-1 underline-offset-8 transition-colors hover:text-white aria-[current=page]:text-white aria-[current=page]:underline"
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+        <a href={resumeHref} target="_blank" rel="noopener noreferrer" class="btn btn-solid !min-h-10 justify-self-end !px-5">Resume<Icon name="arrow-right" class="h-4 w-4 -rotate-45" /></a>
+      </div>
 
-    <div class="flex items-center gap-3 shrink-0">
-      <a href={resumeHref} target="_blank" rel="noopener noreferrer" class="hidden md:inline-flex items-center justify-center border border-outline-strong text-on-surface-variant font-mono text-[12px] uppercase tracking-wider font-bold px-4 py-2 rounded-md hover:bg-surface-hover hover:text-on-background hover:border-on-background transition-all duration-300">
-        Resume
-      </a>
-      <a href="mailto:ridwanafzn@gmail.com" class="hidden sm:inline-flex items-center justify-center bg-signal-strong text-white font-mono text-[12px] uppercase tracking-wider font-bold px-5 py-2.5 rounded-md border border-signal-strong hover:bg-signal-hover hover:border-signal-hover active:scale-95 transition-all duration-300">
-        Hire Me
-      </a>
-      
-      <button type="button" id="mobile-menu-btn" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobile-menu" class="md:hidden flex items-center justify-center p-2 rounded-md bg-surface hover:bg-surface-hover transition-colors text-on-background">
+      <button type="button" id="mobile-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-menu" class="-mr-2.5 grid h-11 w-11 place-items-center text-on-background md:hidden">
         <Icon id="menu-icon-open" name="menu" class="h-6 w-6" />
         <Icon id="menu-icon-close" name="close" class="hidden h-6 w-6" />
       </button>
     </div>
-
-    <div class="nav-progress" aria-hidden="true"><span></span></div>
   </div>
 
-  <div
-    id="mobile-menu"
-    data-open="false"
-    class="mobile-menu"
-    role="dialog"
-    aria-modal="true"
-    aria-label="Menu navigasi"
-    tabindex="-1"
-  >
-
-    <nav class="flex flex-col gap-8 w-full px-8 pt-32 pb-12">
-      
-      <a href={joinPath('/')} aria-current={isCurrent('/') ? 'page' : undefined} class={`group flex items-center gap-3 transition-colors ${isCurrent('/') ? 'text-signal-strong' : 'text-on-surface-variant hover:text-on-background'}`}>
-        <span class="w-4 h-px bg-current" aria-hidden="true"></span>
-        <span class="text-4xl font-bold tracking-tight">Home</span>
-      </a>
-
-      <a href={joinPath('/about')} aria-current={isCurrent('/about') ? 'page' : undefined} class={`group flex items-center gap-3 transition-colors ${isCurrent('/about') ? 'text-signal-strong' : 'text-on-surface-variant hover:text-on-background'}`}>
-        <span class="w-4 h-px bg-current" aria-hidden="true"></span>
-        <span class="text-4xl font-bold tracking-tight">About</span>
-      </a>
-
-      <a href={joinPath('/projects')} aria-current={isCurrent('/projects') ? 'page' : undefined} class={`group flex items-center gap-3 transition-colors ${isCurrent('/projects') ? 'text-signal-strong' : 'text-on-surface-variant hover:text-on-background'}`}>
-        <span class="w-4 h-px bg-current" aria-hidden="true"></span>
-        <span class="text-4xl font-bold tracking-tight">Projects</span>
-      </a>
-      
-      <div class="w-full h-px bg-outline/40 my-4"></div>
-      
-      <a href={resumeHref} target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-between w-full p-5 rounded-md border border-outline-strong bg-surface hover:bg-surface-hover hover:border-accent transition-colors group">
-        <div class="flex items-center gap-3">
-          <Icon name="file-text" class="h-[18px] w-[18px] text-accent" />
-          <span class="font-mono text-[12px] font-bold uppercase tracking-widest text-on-background">View Resume</span>
-        </div>
-        <Icon name="arrow-right" class="h-[18px] w-[18px] text-on-surface-variant transition-colors group-hover:text-accent" />
-      </a>
-
-      <a href="mailto:ridwanafzn@gmail.com" class="inline-flex items-center justify-between w-full p-5 rounded-md bg-signal-strong text-white border border-signal-strong hover:bg-signal-hover hover:border-signal-hover transition-colors group">
-        <div class="flex items-center gap-3">
-          <Icon name="mail" class="h-[18px] w-[18px]" />
-          <span class="font-mono text-[12px] font-bold uppercase tracking-widest">Hire Me</span>
-        </div>
-        <Icon name="arrow-right" class="h-[18px] w-[18px] transition-transform group-hover:translate-x-1" />
-      </a>
-
+  <div id="mobile-menu" data-open="false" class="mobile-menu" role="dialog" aria-modal="true" aria-label="Navigation menu" tabindex="-1">
+    <nav class="flex w-full flex-col px-6 pb-12 pt-24" aria-label="Main navigation">
+      {items.map((item) => (
+        <a
+          href={item.href}
+          aria-current={item.current ? 'page' : undefined}
+          class="border-b border-outline py-5 font-heading text-lg uppercase tracking-widest text-white aria-[current=page]:font-bold"
+        >
+          {item.label}
+        </a>
+      ))}
+      <div class="mt-8 grid gap-3">
+        <a href={resumeHref} target="_blank" rel="noopener noreferrer" class="btn btn-primary">Resume</a>
+        <a href="mailto:ridwanafzn@gmail.com" class="btn btn-secondary">Email me</a>
+      </div>
     </nav>
   </div>
 </header>
@@ -133,28 +93,7 @@ const isCurrent = (targetPath: string) => {
     function syncNav() {
       if (!shell || !shell.isConnected) shell = document.querySelector('[data-nav-shell]');
       if (!shell) return;
-      shell.setAttribute('data-scrolled', String(window.scrollY > 16));
-
-      var header = shell.closest('header');
-      if (header && header.getAttribute('data-nav-gate') === 'true') {
-        var hero = document.querySelector('#hero');
-        var threshold = hero ? hero.getBoundingClientRect().height * 0.7 : 0;
-        /* Script Navbar jalan sebelum <main>/hero di DOM. Jangan anggap
-           "hero belum ada" sebagai "boleh tampil"—itu membuat navbar
-           terlihat di atas hero. */
-        var visible = hero ? window.scrollY > threshold : false;
-
-        header.classList.toggle('is-nav-visible', visible);
-
-        if (visible) {
-          header.removeAttribute('inert');
-          header.removeAttribute('aria-hidden');
-        } else {
-          header.setAttribute('inert', '');
-          header.setAttribute('aria-hidden', 'true');
-          closeAll();
-        }
-      }
+      shell.setAttribute('data-scrolled', String(window.scrollY > 8));
     }
 
     function menuOf(element) {
@@ -198,7 +137,7 @@ const isCurrent = (targetPath: string) => {
 
       if (btn) {
         btn.setAttribute('aria-expanded', String(open));
-        btn.setAttribute('aria-label', open ? 'Tutup menu navigasi' : 'Buka menu navigasi');
+        btn.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
       }
 
       var iconOpen = header ? header.querySelector('#menu-icon-open') : null;
@@ -227,7 +166,7 @@ const isCurrent = (targetPath: string) => {
       });
       document.querySelectorAll('#mobile-menu-btn').forEach(function (btn) {
         btn.setAttribute('aria-expanded', 'false');
-        btn.setAttribute('aria-label', 'Buka menu navigasi');
+        btn.setAttribute('aria-label', 'Open navigation menu');
       });
       document.querySelectorAll('#menu-icon-open').forEach(function (icon) {
         icon.classList.remove('hidden');

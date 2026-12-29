@@ -166,9 +166,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
     const canCache = request.method === 'GET' && isCacheablePublicPath(path);
     if (!canCache || !cache) return done(await next());
 
-    // ?v=timestamp = bypass instan, HANYA saat dev. Di produksi, siapa pun
-    // tidak boleh memaksa origin render (vektor cache-busting/DoS).
-    const bypass = isDev && url.searchParams.has('v');
+    // Dev tidak pernah memakai cache: HTML lama merujuk gaya yang sudah berubah
+    // ("No Astro CSS at index 0"). Di produksi tidak ada bypass lewat URL
+    // (vektor cache-busting/DoS).
+    const bypass = isDev;
     // Kunci cache tanpa query string supaya ?utm_*/?fbclid tidak memecah cache.
     const key = new Request(`${url.origin}${path}`, { method: 'GET' });
 

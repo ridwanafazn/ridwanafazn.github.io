@@ -1,25 +1,65 @@
 # DESIGN — UI/UX Public + Admin
 
-> **Terakhir diverifikasi: 2026-11-26 (M1 foundation).** Sumber kebenaran visual = `src/styles/global.css` + kelas Tailwind di komponen. Dokumen ini menjelaskan **apa yang benar-benar ada**, bukan rencana lama.
+> **Terakhir diperbarui: 2026-12-29 (§0.0).** Sumber kebenaran visual = `src/styles/site.css` (publik), `src/styles/global.css` (dasar + admin) + kelas Tailwind di komponen. Dokumen ini menjelaskan **apa yang benar-benar ada**, bukan rencana lama.
 >
 > Riwayat: dokumen versi Shadcn/glassmorphism (2024) sudah **tidak berlaku**. Revamp editorial (2026-11-11, lihat `.kilo/plans/`) menghasilkan tampilan yang sekarang.
 
 ---
 
-## 0. Reality check — klaim lama vs kondisi aktual
+## 0.0 Desain "Hitam" (halaman publik) — 2026-12-29, LIVE
 
-| Klaim di dokumen lama | Aktual (2026-12-16) |
+> **Berlaku untuk semua halaman publik.** §0.1b–§0.8, §1 (token publik), §2, dan §5 di bawah adalah **arsip** tampilan sebelumnya yang tidak dirender lagi. Admin dan login tidak berubah dan tetap memakai token `global.css`. Versi terang "Tenang" (hari yang sama) digantikan sebelum pernah di-commit.
+
+**Arah (keputusan pemilik 2026-12-29).** Sedekat mungkin dengan moslemjawich.vercel.app: huruf, tata letak, dan sosok di tengah hero; **jangan text-heavy** (gambar, logo, dan ikon dulu, teks panjang dilipat); **bagian yang punya path sendiri tidak ditampilkan di beranda**; latar hitam dengan teks kontras; **berwarna tetapi doff**: warna rata saja (keputusan pemilik 2026-12-29: gradient, cahaya, dan kilap dilarang; versi hitam-putih dan versi matahari oranye sama-sama ditolak); label berbahasa Inggris, penjelasan tetap Indonesia. Yang tidak ditiru: robot dan kalimat milik situs itu, telemetri palsu (koordinat, ID), teks 10px redup, dan grid miring yang bergerak.
+
+**Token** (`src/styles/site.css`, hanya di bawah `html.site` yang dipasang `Layout.astro`):
+
+| Peran | Nilai |
 |---|---|
-| "Public site **zero-JS**" | **Salah.** Public memuat IntersectionObserver reveal, slider galeri, lightbox, dan menu mobile. Three.js/globe tidak lagi dipakai di homepage (HeroSorot). |
-| Palette blue-800 + orange accent + dark mode otomatis | **Salah.** Sekarang kertas hangat + satu aksen slate; **tidak ada dark mode** (tidak ada `prefers-color-scheme` maupun toggle). |
-| Admin pakai **Shadcn/UI + Radix + TanStack Table** | **Salah.** Admin = Astro components + Tailwind + island Preact (`src/components/admin/*.tsx`). |
-| **Cloudinary Media Library Widget** untuk upload/pick | **Salah.** Upload custom: `multiple` + drag&drop, paralel maks 3, signature sekali per batch, progress + error per file. |
-| Icon public Material Symbols, **admin Lucide React** | **Salah.** Sejak Fase A: public memakai **inline SVG** (`Icon.astro`), admin memakai SVG path inline di nav. Tidak ada icon font. |
-| 10 project, 1 asset | **Salah.** 18 project, 111 asset, semua project punya cover (per 2026-12-06). |
+| Latar / footer | `#101010` / `#0a0a0a` |
+| Kartu / permukaan dalam kartu | `#191919` / `#222222` |
+| Teks / teks kedua (kontras ±9:1) | `#ffffff` / `#c2c2bf` |
+| Garis / garis kuat | `#303030` / `#5a5a58` |
+| Aksen / saat disorot | tanah liat `#d9652b` / `#e8834f`; teks di atas aksen hitam. Teks isi dan judul tetap putih |
+
+**Huruf** (self-host di `public/fonts`): Syncopate 400/700 untuk judul (sangat lebar, jadi ukurannya kecil: `.t-page`, `.t-section`, `.t-item`), Space Grotesk untuk teks, JetBrains Mono untuk `.label` (minimal 12px).
+
+**Komponen.** `SectionHead.astro` (nomor, garis, label, judul), `ProjectCard.astro` (cover, kategori, panah bulat, dua baris teks, ikon brand stack), `PortraitCard.astro`, `Fold.astro` (kartu lipat berikon, `<details>`, tanpa JS), `Section.astro` (proyek berikutnya). Nama teknologi → ikon: `brandKey()` di `src/components/brand.ts`. Kelas `.card` (radius 1rem), `.btn` pil, `.round`, `.tab`.
+
+**Halaman.**
+- **Beranda:** hero setinggi layar (foto tengah, nama melintang di dada, tombol Projects dan About me), lalu 01 Technologies (baris ringkas: kategori kiri, ikon 16px + nama kanan), 02 GitHub, 03 Contact (footer). About, Projects, dan Experience hanya ada di path masing-masing; navigasi hanya About, Projects, Contact, dan tombol Resume.
+- **`/projects`:** grid dua kolom, tab pil, 10 per halaman. **`/projects/[id]`:** banner → judul + kartu fakta (chip stack berikon) → galeri → The story (narasi dan Highlights terlipat, tetap ada di HTML) → Next project. **`/about`:** bio, angka berikon, foto batik, kartu pengalaman berlogo, cincin nilai pendidikan, sertifikat, volunteering.
+
+**Foto hero.** Foto pemilik berkemeja hitam (`public/images/hero-sorot/ridwan*.webp`), berwarna, di latar gelap dengan cahaya tipis abu hangat di belakang badan (satu-satunya gradient di situs, permintaan pemilik 2026-12-29; latar teal ditolak); `FIGURE` di `src/pages/index.astro`. Berkas `ridwan*.webp` **masih dipakai**: jangan ikut dihapus saat kode hero lama dibersihkan.
+
+**Warna lain.** Ikon teknologi memakai warna mereknya (`brandColor()` di `brand.ts`; merek hitam tampil putih). Kartu Experience: angka dan latar rata mengikuti warna organisasi (`--org`, dari `org-logos.ts`). Heatmap GitHub hijau, latar foto `/about` abu hangat rata `#3a3835`, footer berlatar tulisan samar `ridwanafazn` (`.wordmark`).
+
+**Logo.** Teks `ridwanafazn.` (Space Grotesk 700, huruf kecil, bertitik; Syncopate tidak punya huruf kecil) di kiri atas; huruf R polos hanya untuk `public/favicon.svg`. Tombol Resume di navbar memakai `.btn-solid` (isi putih, teks hitam).
+
+**Logo organisasi** (`public/images/orgs`, dipetakan dari nama di `src/lib/org-logos.ts`). Dari kanal resmi, kecuali Len (Wikipedia Indonesia): smkit.assyifa.sch.id, rsvp.withgoogle.com (gambar The Arcade), aplikasi SMILE FEST (Ringkai Binar), lapi-itb.com, Facebook maqdis.co.id, Instagram @satuinteraksi (Satu Interaksi Charity). Latar transparan (putih dihapus), hanya warna yang terlalu gelap dicerahkan, dengan rona tetap; dari gambar Arcade hanya tulisannya. Di kartu Experience logo berada tepat di bawah angka besar 01–06 (keputusan pemilik 2026-12-29; versi logo di kotak putih ditolak). Merek milik masing-masing organisasi. Tanpa logo → ikon biasa. Organisasi baru: tambah berkas dan satu baris pola.
+
+**Bahasa.** Navigasi, judul, tombol, label, dan bulan: Inggris. Subjudul narasi dari database dipetakan saat tampil (`HEADINGS` di `ProjectDetail.astro`), begitu juga bulan dan jenis kerja (`src/lib/experience.ts`); database tidak diubah. Label tautan proyek tampil sesuai isi admin.
+
+**Gerak.** Foto hero masuk sekali (mati pada `prefers-reduced-motion`), selebihnya hover/fokus. Tanpa GSAP, reveal, atau scroll yang diantar.
+
+**Kode lama yang belum dihapus** (tidak dirender, untuk rollback sampai pemilik setuju): `HeroSorot`, `HeroAbstract`, `HeroGlobe`, `ProjectLedger`, `ProjectTrail`, `PageHeader`, `SectionHeader`, `Tag`, `FloatingNav`, `scripts/motion.ts`, `scripts/landing-motion.ts`, `hero-sorot.css`, dan aturan `land-*` di `global.css`.
 
 ---
 
-## 0.1b Hero Sorot (homepage) — 2026-12-10
+## 0. Reality check — klaim lama vs kondisi aktual
+
+| Klaim di dokumen lama | Aktual (2026-12-29) |
+|---|---|
+| "Public site **zero-JS**" | **Salah.** Public memuat tab kategori, galeri, lightbox, dan menu mobile (§0.0). |
+| Palette blue-800 + orange accent + dark mode otomatis | **Salah.** Publik: latar gelap tetap + aksen tanah liat (§0.0). Admin: kertas hangat. **Tidak ada dark mode otomatis** (tidak ada `prefers-color-scheme` maupun toggle). |
+| Admin pakai **Shadcn/UI + Radix + TanStack Table** | **Salah.** Admin = Astro components + Tailwind + island Preact (`src/components/admin/*.tsx`). |
+| **Cloudinary Media Library Widget** untuk upload/pick | **Salah.** Upload custom: `multiple` + drag&drop, paralel maks 3, signature sekali per batch, progress + error per file. |
+| Icon public Material Symbols, **admin Lucide React** | **Salah.** Sejak Fase A: public memakai **inline SVG** (`Icon.astro`), admin memakai SVG path inline di nav. Tidak ada icon font. |
+| 10 project, 1 asset | **Salah.** 20 project, 19 punya cover (per 2026-12-29). |
+
+---
+
+## 0.1b Hero Sorot (homepage) — 2026-12-10 (ARSIP)
 
 Hero homepage sejak 2026-12-10 (menggantikan HeroAbstract, live deploy `8ea6f1bb`). Komponen `src/components/HeroSorot.astro` + `src/styles/hero-sorot.css`.
 - **Panggung:** **matahari oranye** (2026-12-10, menggantikan abu-lavender `#acadb7` yang dinilai pemilik membosankan): latar krem `#efece5`, lingkaran oranye `#d9480f` di belakang sosok, **sengaja tidak bulat sempurna** (tepi goyah dan agak kasar lewat `mask` SVG diam di `.stage::before`; `min(96svh,62vw)`; layar tegak: terbit dari bawah, `min(140vw,76svh)`), judul tinta `#0e0e10`. Matahari **terbenam** selagi Chrollo terbakar (`--set` = progres bakar). **Latar teknis** di belakang matahari (referensi pemilik): penggaris di tepi atas, kisi tipis 4×3 (garis tegak berhenti di 2/3 tinggi agar tidak memotong teks bawah; layar tegak 2 kolom, garis datar di 40% dan 80%), tiga petak arsiran miring, butiran kertas. Semuanya lapisan `background` di `.stage` (tanpa elemen tambahan, tanpa teks atau angka hiasan). Tanpa navbar, tanpa tombol, tanpa suara di hero. **Kanan bawah** (rata kanan, penyeimbang katakana di kiri): peran "AI · Backend · Fullstack" Bricolage 24–34px + tagline 16–19px tinta penuh, "make it scale." oranye terang `#ff7a2e` di atas penanda tinta (pill gelap kecil) agar terbaca. Tanpa tautan atau penanda scroll di hero (Resume ada di navbar). HP dan layar tegak (`min-width:761px` + `max-aspect-ratio:5/4`) memberi blok ini alas gradien supaya tidak menimpa kemeja gelap.
@@ -172,7 +212,7 @@ Deskripsi di bawah judul `/projects` diapit garis tinta 1px atas dan bawah (`Pag
 
 | Route | Komponen | JS yang dimuat | Catatan |
 |---|---|---|---|
-| `/` | **HeroSorot** (§0.1b; kolom berikut masih mencatat HeroAbstract lama), spec strip (Based in/Fokus/Kontak), ProjectLedger, Tech Stack, **GitHubActivity** | hero entrance/marquee/app float + nav gate 70% + **ClickSpark** SFX (Preact, desktop); spec strip/GitHub tetap | hero full-bleed; cutout portrait + app GIS Sentry; globe tidak dimuat. Spec strip memakai **Fokus: FE · BE · AI · Mobile**; value Based in/Fokus disamakan dengan email (**13px mobile / 15px desktop**). Tech Stack: ikon brand 18px + label 13px (5 kategori; **Language** baris penuh `md:col-span-2` dengan 6 item di `md:grid-cols-3 lg:grid-cols-6`, 4 kategori lain 2×2); tanpa label jumlah kategori; hover ikon ke signal. Heatmap 12 bulan: 5 langkah abu + orange hanya level tertinggi; month labels; **tanpa summary total dan tanpa legend Sedikit/Banyak**; mobile scroll horizontal mulai minggu terbaru + mask fade, hint “Geser” tetap |
+| `/` | **Arsip, lihat §0.0.** HeroSorot (§0.1b; kolom berikut masih mencatat HeroAbstract lama), spec strip (Based in/Fokus/Kontak), ProjectLedger, Tech Stack, **GitHubActivity** | hero entrance/marquee/app float + nav gate 70% + **ClickSpark** SFX (Preact, desktop); spec strip/GitHub tetap | hero full-bleed; cutout portrait + app GIS Sentry; globe tidak dimuat. Spec strip memakai **Fokus: FE · BE · AI · Mobile**; value Based in/Fokus disamakan dengan email (**13px mobile / 15px desktop**). Tech Stack: ikon brand 18px + label 13px (5 kategori; **Language** baris penuh `md:col-span-2` dengan 6 item di `md:grid-cols-3 lg:grid-cols-6`, 4 kategori lain 2×2); tanpa label jumlah kategori; hover ikon ke signal. Heatmap 12 bulan: 5 langkah abu + orange hanya level tertinggi; month labels; **tanpa summary total dan tanpa legend Sedikit/Banyak**; mobile scroll horizontal mulai minggu terbaru + mask fade, hint “Geser” tetap |
 | `/about` | **Record ledger**: pengalaman berindeks; pendidikan/sertifikasi/volunteering grid hairline 2 kolom; header meta plate dari stats profil | reveal (satu per section) | tanpa kartu, gradient, icon chip; section full-width bertumpuk, bukan grid 8/4 |
 | `/projects` | **ProjectLedger `archive`** (indeks + banner 16:9 + judul + kalimat pertama deskripsi + peran ≥1024px + stack 2 item `+N` ≥1280px; placeholder `—` di ≥768px untuk tanpa cover) | animasi masuk per baris (CSS) | ImageTrail hanya di homepage; detail stack lengkap di halaman project |
 | `/projects/[id]` | Case study, **karya sebelum teks**: tautan Arsip proyek → banner 16:9 (cover → gambar galeri landscape pertama; tanpa reveal; selebar layar di ponsel) → **pengantar** (H1 `clamp(1.5rem,2.5vw,2rem)`, tanpa banner `clamp(2.5rem,6.5vw,4.25rem)`; kalimat pertama `description` jadi pembuka Bricolage `clamp(1.25rem,2vw,1.625rem)`; tombol utama = tautan pertama di admin, tombol garis = tautan aplikasi kedua yang bukan API; sisa deskripsi di kolom kanan) → **galeri** di pita `surface-hover` selebar layar (`.full-band`), kartu 34rem (ponsel 24rem, lebar maks 82vw), menerus sampai tepi kanan → **narasi** 17px/65ch di kiri + **fakta** (Peran, Stack, tautan per kelompok) lengket di kanan → Sorotan dua kolom → proyek berikutnya. Tanpa narasi: Sorotan mengisi kolom kiri. Tanpa narasi dan sorotan: fakta berjajar. Ponsel: fakta sebelum narasi. Pemisah = jarak dan ukuran judul; garis tinta hanya sebelum Sorotan dan proyek berikutnya | slider + lightbox | tanpa galeri = tanpa pita dan tanpa lightbox; OG jatuh ke `/og.png` |
@@ -197,10 +237,10 @@ Sudah diperbaiki:
 - ✅ Kontras teks (Lighthouse a11y 100 di 4 halaman publik).
 - ✅ Hover preview di ledger (desktop, `hover: hover`, `previewImage` w_480).
 - ✅ Navigasi tanpa JS (`<noscript>`), focus trap menu & lightbox, `inert` background, bfcache reset.
-- ✅ URL trailing slash → 301; `?v=` bypass hanya di dev.
+- ✅ URL trailing slash → 301; cache halaman mati di dev.
 
 Belum:
-- ~~Cover image project (0/13)~~ — per 2026-12-06 cover sudah terpasang di 18 dari 18 project (query baca-saja); OG per-project tetap jatuh ke gambar galeri pertama bila suatu project belum punya cover.
+- ~~Cover image project (0/13)~~ — per 2026-12-29 cover terpasang di 19 dari 20 project (kurang `gaspol-steam`) (query baca-saja); OG per-project tetap jatuh ke gambar galeri pertama bila suatu project belum punya cover.
 - ~~`/preview/portfolio/[slug]` layout lama~~ — selesai 2026-12-06 (deploy `0d72a706`): preview memakai `ProjectDetail.astro` + `ProjectLightbox.astro` yang sama dengan halaman publik.
 
 ### 2.2 Menulis case study (tanpa block editor)
