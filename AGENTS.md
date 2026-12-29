@@ -36,7 +36,7 @@
 - **SEO per proyek**: jalan di produksi sejak deploy `f44db898` (2026-12-27), tetapi kodenya **belum di-commit** (keputusan pemilik): `src/lib/content.ts`, `src/types/index.ts`, `src/pages/sitemap.xml.ts`, dan sebagian `src/pages/projects/[id].astro`. Deploy dari checkout bersih akan menghilangkannya.
 - **Kategori project + tab `/projects`** (2026-12-12, **live**, deploy `2142aae3`): tab dan pagination 10 per halaman. Detail: `docs/HANDOFF.md`.
 - **Data** (query baca-saja 2026-12-29): **20 project** (semua `published`; Professional 4 · Client 4 · Exploration 8 · College 4), 19 punya cover (tanpa cover: `gaspol-steam`), 185 asset.
-- **Branch**: `redesign/tenang` (sumber versi produksi, dari `feat/landing-motion`). `origin/main` tertinggal dan belum memuat perubahan sejak 2026-12-25.
+- **Branch**: `origin/main` = versi produksi (`redesign/tenang` digabung 2026-12-29), kecuali kode SEO lokal di atas. Branch `main` **lokal** di komputer pemilik adalah riwayat lama tanpa leluhur bersama: jangan di-push.
 
 ## Dokumen
 

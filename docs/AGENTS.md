@@ -12,7 +12,7 @@
 | **Name** | `portofx-v2` — Personal Portfolio |
 | **Owner** | Ridwan Afazn (`ridwanafazn`) |
 | **Repo** | `github.com/ridwanafazn/portofx-v2` |
-| **Branch aktif** | `redesign/tenang` (sumber versi produksi); `origin/main` tertinggal |
+| **Branch aktif** | `main` di GitHub (`redesign/tenang` digabung 2026-12-29); `main` lokal riwayat lama, jangan di-push |
 | **Stack** | **Astro 7.4.5** (SSR + edge cache) · **Neon Postgres** · **Drizzle ORM 0.45.4** · **Better Auth 1.7.20** · **Cloudinary** · **Cloudflare Workers 14.4.7** · **Preact 10.28** (island React Bits, desktop-only) |
 | **Status** | Migrasi Sanity selesai, admin panel + galeri jalan, deploy Workers jalan, **custom domain `ridwanafazn.my.id` live**. Desain publik **"Hitam"** (live sejak 2026-12-29, `docs/DESIGN.md` §0.0). Data per 2026-12-29: **20 project** (semua `published`; Professional 4 · Client 4 · Exploration 8 · College 4), 19 punya cover (tanpa cover: `gaspol-steam`), 185 asset. Admin UX Fase 1–3 live (deploy `0d72a706`). Versi produksi terbaru: lihat HANDOFF §2 |
 
