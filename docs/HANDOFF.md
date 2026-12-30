@@ -1,5 +1,5 @@
 # HANDOFF — Current State Snapshot
-> **Terakhir diperbarui:** 2026-12-29
+> **Terakhir diperbarui:** 2026-12-30
 > **Tujuan:** agar sesi/agent baru bisa lanjut tanpa menggali ulang.
 > **Jangan taruh secret di file ini.** Semua kredensial ada di `.env.local` (gitignored) / Cloudflare secrets.
 
@@ -542,6 +542,13 @@ neon projects list
 ```
 
 ---
+
+### Halaman proyek lebih seimbang — KODE SELESAI, BELUM COMMIT/DEPLOY (2026-12-30)
+
+- `/projects/[id]`: kartu fakta pindah dari kolom kanan ke bawah judul, selebar halaman; tombol utama di kanan judul. Next project jadi satu baris (nama + ikon stack). `Section.astro` dihapus karena tidak dipakai lagi.
+- Ajakan kontak "Let's work together" tidak tampil di `/projects`, `/projects/[id]`, 404 proyek, dan preview admin lewat prop `contact={false}` di `Layout`. Baris hak cipta (pintu admin) tetap ada; menu Contact di halaman itu menuju `/#contact`.
+- `iconStack()` di `brand.ts` dipakai bersama oleh `ProjectCard` dan Next project.
+- Teruji di dev pada 15 proyek yang tampil, lebar 390/768/1440, tanpa isi yang meluber.
 
 ### Desain ulang halaman publik "Hitam" — SELESAI + DEPLOY `c8a04007` (2026-12-29)
 

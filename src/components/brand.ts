@@ -52,6 +52,16 @@ export function brandKey(name: string): string | undefined {
   return undefined;
 }
 
+/** Satu teknologi per ikon (React dan React 19 tidak dobel); yang tanpa ikon dilewati. */
+export function iconStack(techStack: string[], limit = 6): string[] {
+  const byKey = new Map<string, string>();
+  for (const tech of techStack) {
+    const key = brandKey(tech);
+    if (key) byKey.set(key, tech);
+  }
+  return [...byKey.values()].slice(0, limit);
+}
+
 /** Warna resmi merek. Yang aslinya hitam atau terlalu gelap memakai versi terangnya. */
 const colors: Record<string, string> = {
   actix: '#4fb3ff', alpinedotjs: '#8bc0d0', amazonwebservices: '#ff9900', apachekafka: '#ffffff',

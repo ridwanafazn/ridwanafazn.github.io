@@ -1,6 +1,6 @@
 # DESIGN — UI/UX Public + Admin
 
-> **Terakhir diperbarui: 2026-12-29 (§0.0).** Sumber kebenaran visual = `src/styles/site.css` (publik), `src/styles/global.css` (dasar + admin) + kelas Tailwind di komponen. Dokumen ini menjelaskan **apa yang benar-benar ada**, bukan rencana lama.
+> **Terakhir diperbarui: 2026-12-30 (§0.0).** Sumber kebenaran visual = `src/styles/site.css` (publik), `src/styles/global.css` (dasar + admin) + kelas Tailwind di komponen. Dokumen ini menjelaskan **apa yang benar-benar ada**, bukan rencana lama.
 >
 > Riwayat: dokumen versi Shadcn/glassmorphism (2024) sudah **tidak berlaku**. Revamp editorial (2026-11-11, lihat `.kilo/plans/`) menghasilkan tampilan yang sekarang.
 
@@ -24,11 +24,11 @@
 
 **Huruf** (self-host di `public/fonts`): Syncopate 400/700 untuk judul (sangat lebar, jadi ukurannya kecil: `.t-page`, `.t-section`, `.t-item`), Space Grotesk untuk teks, JetBrains Mono untuk `.label` (minimal 12px).
 
-**Komponen.** `SectionHead.astro` (nomor, garis, label, judul), `ProjectCard.astro` (cover, kategori, panah bulat, dua baris teks, ikon brand stack), `PortraitCard.astro`, `Fold.astro` (kartu lipat berikon, `<details>`, tanpa JS), `Section.astro` (proyek berikutnya). Nama teknologi → ikon: `brandKey()` di `src/components/brand.ts`. Kelas `.card` (radius 1rem), `.btn` pil, `.round`, `.tab`.
+**Komponen.** `SectionHead.astro` (nomor, garis, label, judul), `ProjectCard.astro` (cover, kategori, panah bulat, dua baris teks, ikon brand stack), `PortraitCard.astro`, `Fold.astro` (kartu lipat berikon, `<details>`, tanpa JS). Nama teknologi → ikon: `brandKey()` di `src/components/brand.ts`. Kelas `.card` (radius 1rem), `.btn` pil, `.round`, `.tab`.
 
 **Halaman.**
 - **Beranda:** hero setinggi layar (foto tengah, nama melintang di dada, tombol Projects dan About me), lalu 01 Technologies (baris ringkas: kategori kiri, ikon 16px + nama kanan), 02 GitHub, 03 Contact (footer). About, Projects, dan Experience hanya ada di path masing-masing; navigasi hanya About, Projects, Contact, dan tombol Resume.
-- **`/projects`:** grid dua kolom, tab pil, 10 per halaman. **`/projects/[id]`:** banner → judul + kartu fakta (chip stack berikon) → galeri → The story (narasi dan Highlights terlipat, tetap ada di HTML) → Next project. **`/about`:** bio, angka berikon, foto batik, kartu pengalaman berlogo, cincin nilai pendidikan, sertifikat, volunteering.
+- **`/projects`:** grid dua kolom, tab pil, 10 per halaman. **`/projects/[id]`:** banner → judul kiri + tombol kanan → kartu fakta selebar halaman (Role dan tautan sejajar, chip stack di bawahnya; sejak 2026-12-30, supaya tidak ada kolom kosong) → galeri → The story (narasi dan Highlights terlipat, tetap ada di HTML; kartu terakhir melebar bila jumlahnya ganjil) → Next project (satu baris: nama + ikon stack, tanpa gambar dan penjelasan). Halaman proyek **tanpa ajakan kontak** (`contact={false}` di `Layout`): footer hanya baris hak cipta (pintu admin tetap ada) dan menu Contact menuju `/#contact`. **`/about`:** bio, angka berikon, foto batik, kartu pengalaman berlogo, cincin nilai pendidikan, sertifikat, volunteering.
 
 **Foto hero.** Foto pemilik berkemeja hitam (`public/images/hero-sorot/ridwan*.webp`), berwarna, di latar gelap dengan cahaya tipis abu hangat di belakang badan (satu-satunya gradient di situs, permintaan pemilik 2026-12-29; latar teal ditolak); `FIGURE` di `src/pages/index.astro`. Berkas `ridwan*.webp` **masih dipakai**: jangan ikut dihapus saat kode hero lama dibersihkan.
 

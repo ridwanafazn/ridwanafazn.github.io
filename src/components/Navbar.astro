@@ -2,6 +2,12 @@
 import { getProfile } from '../lib/content';
 import Icon from './Icon.astro';
 
+interface Props {
+  /** Halaman ini punya bagian kontak di footer. */
+  contact?: boolean;
+}
+
+const { contact = true } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const currentPath = Astro.url.pathname;
 
@@ -29,11 +35,11 @@ const isCurrent = (targetPath: string) => {
   return normalizedCurrent.startsWith(normalizedTarget);
 };
 
-// Contact ada di footer setiap halaman.
+// Contact ada di footer; halaman tanpa bagian itu (proyek) menuju footer beranda.
 const items = [
   { label: 'About', href: joinPath('/about'), current: isCurrent('/about') },
   { label: 'Projects', href: joinPath('/projects'), current: isCurrent('/projects') },
-  { label: 'Contact', href: '#contact', current: false },
+  { label: 'Contact', href: contact ? '#contact' : joinPath('/#contact'), current: false },
 ];
 ---
 

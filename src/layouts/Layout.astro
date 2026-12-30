@@ -10,6 +10,8 @@ interface Props {
   /** OG image (absolut/path). Default `/og.png` 1200×630. */
   image?: string;
   noindex?: boolean;
+  /** Ajakan kontak di footer. Mati di halaman proyek; menu Contact lalu menuju beranda. */
+  contact?: boolean;
 }
 
 const {
@@ -17,6 +19,7 @@ const {
   description = 'Portofolio Ridwan Afazn — software engineer yang membangun sistem produksi: LMS dengan pembayaran & sertifikat terverifikasi, ledger double-entry, dan platform event real-time.',
   image,
   noindex = false,
+  contact = true,
 } = Astro.props;
 
 const base = import.meta.env.BASE_URL;
@@ -74,7 +77,7 @@ const ogImage = new URL(image ?? '/og.png', Astro.site ?? Astro.url.origin).href
 
         <a href="#main" class="skip-link" lang="en">Skip to content</a>
 
-        <Navbar />
+        <Navbar contact={contact} />
         
         <main id="main" class="mx-auto w-full max-w-7xl flex-grow px-6 pb-24 md:px-12 md:pb-40">
             <noscript>
@@ -88,7 +91,7 @@ const ogImage = new URL(image ?? '/og.png', Astro.site ?? Astro.url.origin).href
             <slot />
         </main>
         
-        <Footer />
+        <Footer contact={contact} />
 
         <slot name="overlay" />
     </body>

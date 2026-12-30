@@ -3,14 +3,14 @@
 // Dipakai halaman publik /projects/[id] dan preview admin supaya tampilannya identik.
 // Lightbox (overlay) ada di ProjectLightbox.astro dan harus ditaruh di slot "overlay" Layout
 // oleh halaman pemanggil, di luar <main>, karena skripnya menjadikan <main> inert saat terbuka.
+import BrandIcon from './BrandIcon.astro';
 import Fold from './Fold.astro';
 import Icon from './Icon.astro';
-import ProjectCard from './ProjectCard.astro';
 import ProjectFacts from './ProjectFacts.astro';
 import ProjectGallery from './ProjectGallery.astro';
-import Section from './Section.astro';
 import type { Project } from '../types';
 import { CategoryLabel } from '@db/schema/enums';
+import { iconStack } from './brand';
 import { parseNarrative } from '../lib/narrative';
 import { groupLinks } from '../lib/project-links';
 
@@ -85,6 +85,9 @@ const secondLink = groupLinks(otherLinks)
   ?.links.find((link) => !/\b(api|server|service|gateway)\b/i.test(link.label));
 const linkGroups = groupLinks(otherLinks.filter((link) => link !== secondLink));
 const facts = { role: project.role, techStack: project.techStack, linkGroups };
+
+const nextHref = nextProject ? `${projectsLink}/${nextProject.id}` : '';
+const nextStack = nextProject ? iconStack(nextProject.techStack) : [];
 ---
 
 <article class="pt-4 md:pt-6">
@@ -107,13 +110,14 @@ const facts = { role: project.role, techStack: project.techStack, linkGroups };
     </figure>
   )}
 
-  <header class="mt-8 grid gap-x-8 gap-y-10 md:mt-12 lg:grid-cols-12">
-    <div class="lg:col-span-8">
-      <p class="label flex items-center gap-3" lang="en"><span class="h-px w-8 bg-outline-strong" aria-hidden="true"></span>{CategoryLabel[project.category]}</p>
-      <h1 class="t-page mt-4">{project.title}</h1>
-      <p class="mt-4 max-w-[40ch] text-pretty text-[clamp(1.1875rem,1.8vw,1.4375rem)] leading-[1.45]">{lede}</p>
+  {/* Judul kiri, tombol kanan, fakta selebar halaman: tidak ada kolom yang lebih pendek dari sebelahnya. */}
+  <header class="mt-8 md:mt-12">
+    <p class="label flex items-center gap-3" lang="en"><span class="h-px w-8 bg-outline-strong" aria-hidden="true"></span>{CategoryLabel[project.category]}</p>
+    <h1 class="t-page mt-4">{project.title}</h1>
+    <div class="mt-4 flex flex-col gap-x-12 gap-y-8 lg:flex-row lg:items-end lg:justify-between">
+      <p class="max-w-[48ch] text-pretty text-[clamp(1.1875rem,1.8vw,1.4375rem)] leading-[1.45]">{lede}</p>
       {primaryLink && (
-        <div class="mt-8 flex flex-wrap gap-3">
+        <div class="flex flex-wrap gap-3 lg:shrink-0">
           <a href={primaryLink.url} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
             {primaryLink.label}
             <Icon name="external-link" class="h-4 w-4 shrink-0" />
@@ -124,7 +128,7 @@ const facts = { role: project.role, techStack: project.techStack, linkGroups };
         </div>
       )}
     </div>
-    <aside class="lg:col-span-4 lg:pt-3" aria-label="Project facts">
+    <aside class="mt-8 md:mt-10" aria-label="Project facts">
       <ProjectFacts {...facts} />
     </aside>
   </header>
@@ -139,7 +143,8 @@ const facts = { role: project.role, techStack: project.techStack, linkGroups };
     {story.length > 0 && (
       <section aria-labelledby="story-heading">
         <h2 id="story-heading" class="t-section" lang="en">The story</h2>
-        <div class="mt-6 grid items-start gap-3 lg:grid-cols-2">
+        {/* Jumlah ganjil: kartu terakhir melebar supaya tidak ada petak kosong. */}
+        <div class="mt-6 grid items-start gap-3 lg:grid-cols-2 lg:[&>:last-child:nth-child(odd)]:col-span-2">
           {story.map((part) => (
             <Fold title={part.title} icon={iconOf(part.title)}>
               {part.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
@@ -152,9 +157,20 @@ const facts = { role: project.role, techStack: project.techStack, linkGroups };
       </section>
     )}
     {nextProject && (
-      <Section id="berikutnya" title="Next project">
-        <ProjectCard project={nextProject} sizes="(min-width: 1280px) 780px, (min-width: 768px) 62vw, 100vw" />
-      </Section>
+      <a href={nextHref} class="card group flex flex-col gap-x-8 gap-y-5 p-5 transition-colors hover:border-outline-strong md:flex-row md:items-center md:justify-between md:px-6">
+        <span class="min-w-0">
+          <span class="label block" lang="en">Next project</span>
+          <span class="t-item mt-1.5 block break-words font-heading uppercase tracking-[0.08em]">{nextProject.title}</span>
+        </span>
+        <span class="flex items-center justify-between gap-5 md:shrink-0">
+          <span class="flex flex-wrap items-center gap-3.5" lang="en">
+            {nextStack.map((tech) => (
+              <span title={tech}><BrandIcon name={tech} class="h-5 w-5" /><span class="sr-only">{tech}</span></span>
+            ))}
+          </span>
+          <span class="round"><Icon name="arrow-right" class="h-4 w-4 -rotate-45" /></span>
+        </span>
+      </a>
     )}
   </div>
 </article>

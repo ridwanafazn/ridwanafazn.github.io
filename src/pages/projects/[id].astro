@@ -25,7 +25,7 @@ const nextProject =
 
 {
   notFound || !project ? (
-    <Layout title="404 · Ridwan Pages" noindex>
+    <Layout title="404 · Ridwan Pages" noindex contact={false}>
       <div class="py-20 md:py-32">
         <h1 class="t-page" lang="en">Project not found</h1>
         <a href={projectsLink} class="btn btn-primary mt-8" lang="en">View all projects</a>
@@ -36,6 +36,7 @@ const nextProject =
       title={`${project.title} · Ridwan Pages`}
       description={project.description}
       image={project.ogImage ?? project.coverImage}
+      contact={false}
     >
       <ProjectDetail project={project} nextProject={nextProject} projectsLink={projectsLink} />
 
