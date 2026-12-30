@@ -543,6 +543,10 @@ neon projects list
 
 ---
 
+### Hero ponsel: "Ridwan" saja — KODE SELESAI, BELUM COMMIT/DEPLOY (2026-12-30)
+
+- Di layar ≤767px "Ahmad Fauzan" disembunyikan lewat CSS (tetap ada di HTML) dan huruf "Ridwan" diperbesar. Tablet dan desktop tetap nama lengkap.
+
 ### Hero ponsel: nama dan peran saja — SELESAI + DEPLOY `6365f1ed` (2026-12-30)
 
 - Di layar ≤767px `.hero-foot` (Based in, Now, Open to, tombol Projects dan About me) disembunyikan dan nama turun ke 62% tinggi hero. Tablet dan desktop tidak berubah. File: `src/pages/index.astro`.
