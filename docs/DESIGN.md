@@ -55,7 +55,7 @@
 | Admin pakai **Shadcn/UI + Radix + TanStack Table** | **Salah.** Admin = Astro components + Tailwind + island Preact (`src/components/admin/*.tsx`). |
 | **Cloudinary Media Library Widget** untuk upload/pick | **Salah.** Upload custom: `multiple` + drag&drop, paralel maks 3, signature sekali per batch, progress + error per file. |
 | Icon public Material Symbols, **admin Lucide React** | **Salah.** Sejak Fase A: public memakai **inline SVG** (`Icon.astro`), admin memakai SVG path inline di nav. Tidak ada icon font. |
-| 10 project, 1 asset | **Salah.** 20 project, 19 punya cover (per 2026-12-29). |
+| 10 project, 1 asset | **Salah.** 20 project: 15 published, 5 archived (per 2026-12-30). |
 
 ---
 
@@ -240,7 +240,7 @@ Sudah diperbaiki:
 - ✅ URL trailing slash → 301; cache halaman mati di dev.
 
 Belum:
-- ~~Cover image project (0/13)~~ — per 2026-12-29 cover terpasang di 19 dari 20 project (kurang `gaspol-steam`) (query baca-saja); OG per-project tetap jatuh ke gambar galeri pertama bila suatu project belum punya cover.
+- ~~Cover image project (0/13)~~ — per 2026-12-30 cover terpasang di semua 15 project published (dari 20, kurang `gaspol-steam` yang diarsipkan) (query baca-saja); OG per-project tetap jatuh ke gambar galeri pertama bila suatu project belum punya cover.
 - ~~`/preview/portfolio/[slug]` layout lama~~ — selesai 2026-12-06 (deploy `0d72a706`): preview memakai `ProjectDetail.astro` + `ProjectLightbox.astro` yang sama dengan halaman publik.
 
 ### 2.2 Menulis case study (tanpa block editor)

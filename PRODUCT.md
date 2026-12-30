@@ -48,7 +48,7 @@ Situs ini sendiri adalah bukti backend: Astro SSR di Cloudflare Workers dengan e
 
 ## Evidence on Hand
 
-- 20 project published di Neon, 19 punya cover (per 2026-12-29).
+- 20 project di Neon: 15 published (semua punya cover), 5 archived (per 2026-12-30).
 - Angka nyata di case study (contoh: GIS Sentry, metrik model di halaman project). Hanya angka yang ada di konten boleh dipakai; jangan mengarang metrik, klien, atau testimoni.
 - Riwayat pengalaman, pendidikan, sertifikasi, volunteering di profil (`/about`).
 - Heatmap kontribusi GitHub 12 bulan (endpoint publik, cache 6 jam).

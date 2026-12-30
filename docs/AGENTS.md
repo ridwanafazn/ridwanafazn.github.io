@@ -14,7 +14,7 @@
 | **Repo** | `github.com/ridwanafazn/portofx-v2` |
 | **Branch aktif** | `main` di GitHub (`redesign/tenang` digabung 2026-12-29); `main` lokal riwayat lama, jangan di-push |
 | **Stack** | **Astro 7.4.5** (SSR + edge cache) · **Neon Postgres** · **Drizzle ORM 0.45.4** · **Better Auth 1.7.20** · **Cloudinary** · **Cloudflare Workers 14.4.7** · **Preact 10.28** (island React Bits, desktop-only) |
-| **Status** | Migrasi Sanity selesai, admin panel + galeri jalan, deploy Workers jalan, **custom domain `ridwanafazn.my.id` live**. Desain publik **"Hitam"** (live sejak 2026-12-29, `docs/DESIGN.md` §0.0). Data per 2026-12-29: **20 project** (semua `published`; Professional 4 · Client 4 · Exploration 8 · College 4), 19 punya cover (tanpa cover: `gaspol-steam`), 185 asset. Admin UX Fase 1–3 live (deploy `0d72a706`). Versi produksi terbaru: lihat HANDOFF §2 |
+| **Status** | Migrasi Sanity selesai, admin panel + galeri jalan, deploy Workers jalan, **custom domain `ridwanafazn.my.id` live**. Desain publik **"Hitam"** (live sejak 2026-12-29, `docs/DESIGN.md` §0.0). Data per 2026-12-30: **20 project**: 15 `published` (Professional 4 · Client 3 · Exploration 6 · College 2; semua punya cover) dan 5 `archived` (`gaspol-steam` tanpa cover, `nourishify`, `bakerman`, `orchestrix`, `zenithxzn`), 185 asset aktif. Admin UX Fase 1–3 live (deploy `0d72a706`). Versi produksi terbaru: lihat HANDOFF §2 |
 
 ---
 
@@ -187,7 +187,7 @@ neon status | branches list | connection-string --pooled
 - Stack: Neon + Drizzle + Better Auth + Cloudinary + Cloudflare Workers ✅
 - Public SSR + edge cache, admin/preview SSR ✅
 - Sanity **sudah dihapus** ✅
-- Data project sudah di Neon ✅ (20 project, 19 punya cover; per 2026-12-29)
+- Data project sudah di Neon ✅ (20 project: 15 published, 5 archived; per 2026-12-30)
 - Deploy: Workers (`wrangler deploy`) ✅
 - Auth: session cookie + scrypt ✅
 
