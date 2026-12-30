@@ -543,6 +543,10 @@ neon projects list
 
 ---
 
+### Hero ponsel: nama dan peran saja — KODE SELESAI, BELUM COMMIT/DEPLOY (2026-12-30)
+
+- Di layar ≤767px `.hero-foot` (Based in, Now, Open to, tombol Projects dan About me) disembunyikan dan nama turun ke 62% tinggi hero. Tablet dan desktop tidak berubah. File: `src/pages/index.astro`.
+
 ### Halaman proyek lebih seimbang — SELESAI + DEPLOY `4ea1212f` (2026-12-30)
 
 - `/projects/[id]`: kartu fakta pindah dari kolom kanan ke bawah judul, selebar halaman; tombol utama di kanan judul. Next project jadi satu baris (nama + ikon stack). `Section.astro` dihapus karena tidak dipakai lagi.

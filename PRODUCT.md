@@ -41,7 +41,7 @@ Situs ini sendiri adalah bukti backend: Astro SSR di Cloudflare Workers dengan e
 ## Brand Commitments
 
 - Nama tampil: Ridwan (`ridwanafazn`), domain https://ridwanafazn.my.id.
-- Tagline “Keep it simple, make it scale.” dan baris peran “AI · Backend · Fullstack” dipakai di hero (setelah nama, "Software Engineer // AI · Backend · Fullstack"); tagline di kanan bawah hero dan di footer.
+- Tagline “Keep it simple, make it scale.” dan baris peran “AI · Backend · Fullstack” dipakai di hero (setelah nama, "Software Engineer // AI · Backend · Fullstack"); tagline di kanan bawah hero (hanya layar ≥1024px) dan di footer.
 - Foto identitas utama: kemeja hitam `public/images/hero-sorot/ridwan*.webp` (hero) dan batik `public/images/ridwan-batik*.webp` (`/about`).
 - Kontak: email `mailto:` di homepage, LinkedIn `https://www.linkedin.com/in/ridwanafazn/`, GitHub, Instagram (footer).
 - Dukungan: “Buy me a coffee” → `https://saweria.co/seihitsuyu`, hanya di footer, terpisah dari tautan sosial (tanpa tombol melayang).
