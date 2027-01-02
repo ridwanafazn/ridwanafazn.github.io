@@ -38,11 +38,11 @@ const RING = 2 * Math.PI * 42;
   description="Latar belakang, pengalaman, pendidikan, sertifikasi, dan kegiatan Ridwan Afazn."
   image="/og.png"
 >
-  <header class="pt-14 md:pt-24">
-    <SectionHead as="h1" id="about-heading" label="Profile" title="About me" />
-    <div class="mt-10 grid items-center gap-x-16 gap-y-12 md:mt-14 md:grid-cols-2">
+  <header class="pt-10 md:pt-12">
+    <div class="grid items-start gap-x-16 gap-y-12 md:grid-cols-2">
       <div>
-        <p class="text-pretty text-[18px] leading-[1.65] md:text-[19px]">{profileData.bio}</p>
+        <SectionHead as="h1" id="about-heading" label="Profile" title="About me" />
+        <p class="mt-8 text-pretty text-[18px] leading-[1.65] md:text-[19px]">{profileData.bio}</p>
         <ul class="mt-6 flex flex-wrap gap-2.5 text-[14px]" lang="en">
           <li class="inline-flex min-h-10 items-center gap-2 rounded-full border border-outline-strong px-4"><Icon name="map-pin" class="h-4 w-4 text-accent" />Subang, Indonesia</li>
           <li class="inline-flex min-h-10 items-center gap-2 rounded-full border border-outline-strong px-4"><Icon name="plane" class="h-4 w-4 text-accent" />Open to relocation</li>
@@ -65,7 +65,7 @@ const RING = 2 * Math.PI * 42;
         alt="Ridwan mengenakan kemeja batik hitam bermotif merah"
         role={profileData.role}
         note="Subang, ID"
-        position="50% 12%"
+        position="50% 33%"
         priority
       />
     </div>

@@ -1,5 +1,5 @@
 ---
-// Kartu foto: latar satu warna, nama dan peran di bawah foto.
+// Kartu foto: latar bidang diagonal rata (tanpa gradient), nama dan peran di bawah foto.
 interface Props {
   src: string;
   srcset: string;
@@ -14,19 +14,33 @@ const { src, srcset, alt, role, note, position = '50% 20%', priority = false } =
 ---
 
 <figure class="card overflow-hidden">
-  <img
-    src={src}
-    srcset={srcset}
-    sizes="(min-width: 1280px) 560px, (min-width: 768px) 45vw, 92vw"
-    width="1086"
-    height="1448"
-    alt={alt}
-    loading={priority ? 'eager' : 'lazy'}
-    fetchpriority={priority ? 'high' : undefined}
-    decoding="async"
-    class="aspect-square w-full object-cover"
-    style={`background:#3a3835;object-position:${position}`}
-  />
+  <div class="relative aspect-square overflow-hidden bg-[#47443f]">
+    {/* Semua bidang sejajar satu kemiringan; area di belakang rambut sengaja polos. */}
+    <svg viewBox="0 0 600 600" class="absolute inset-0 h-full w-full" aria-hidden="true">
+      <path fill="#2b2926" d="M0 0h222L0 386z" />
+      <path fill="#38352f" d="M0 386 222 0h62L0 494z" />
+      <path fill="#5b5750" d="M600 124v476H326z" />
+      <path fill="#2b2926" d="M600 330v270H445z" />
+      <path fill="var(--color-accent)" d="M600 36v88L326 600h-50z" />
+      <g fill="none" stroke="#8a857b" stroke-width="1.5">
+        <path d="M0 403 232 0M0 428 246 0M0 452 260 0" />
+        <path d="M600 364 464 600M600 388 478 600M600 412 492 600" />
+      </g>
+    </svg>
+    <img
+      src={src}
+      srcset={srcset}
+      sizes="(min-width: 1280px) 560px, (min-width: 768px) 45vw, 92vw"
+      width="1086"
+      height="1448"
+      alt={alt}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : undefined}
+      decoding="async"
+      class="absolute inset-0 h-full w-full object-cover"
+      style={`object-position:${position}`}
+    />
+  </div>
   <figcaption class="p-5 md:p-6" lang="en">
     <p class="font-heading text-[15px] uppercase tracking-[0.12em] text-white">Ridwan Ahmad Fauzan</p>
     <div class="mt-2 flex flex-wrap justify-between gap-x-6 gap-y-1">

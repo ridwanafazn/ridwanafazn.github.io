@@ -1,5 +1,5 @@
 # HANDOFF — Current State Snapshot
-> **Terakhir diperbarui:** 2026-12-30
+> **Terakhir diperbarui:** 2027-01-02
 > **Tujuan:** agar sesi/agent baru bisa lanjut tanpa menggali ulang.
 > **Jangan taruh secret di file ini.** Semua kredensial ada di `.env.local` (gitignored) / Cloudflare secrets.
 
@@ -10,6 +10,8 @@
 Portfolio pribadi (`portofx-v2`) sudah **migrasi total dari Sanity ke Neon Postgres + Cloudinary**, punya **admin panel custom** (CRUD project + upload asset), **public pages SSR dengan edge cache 60 detik**, dan **live di Cloudflare Workers pada `https://ridwanafazn.my.id`** (`www` → 301 apex; GitHub Pages sudah dilepas). Per 2026-12-30 (query baca-saja): **20 project**: 15 `published` (Professional 4 · Client 3 · Exploration 6 · College 2; semua punya cover) dan 5 `archived` (`gaspol-steam` tanpa cover, `nourishify`, `bakerman`, `orchestrix`, `zenithxzn`), 185 asset aktif.
 
 **Tampilan publik sekarang = desain "Hitam" (LIVE 2026-12-29)**, lihat bagian "Desain ulang halaman publik" di bawah dan `docs/DESIGN.md` §0.0. Paragraf UI Refresh dan Revisi konten berikut ini adalah riwayat.
+
+**About dinaikkan (2027-01-02):** `/about` dinaikkan (judul masuk kolom kiri, foto sejajar judul) dan kartu foto berlatar abstrak diagonal; berkas `src/pages/about.astro`, `src/components/PortraitCard.astro`.
 
 **UI Refresh M1–M5 (2026-11-26/27) — LIVE:** foundation, `/about` “The Record”, ledger + ImageTrail, ClickSpark + GitHub heatmap. QA 390/768/1440 lolos (0 overflow/error/broken image), print & reduced-motion lolos, 404/admin/sitemap benar. Lighthouse a11y/BP/SEO **100** di `/`, `/about`, `/projects`, `/projects/[id]`; performance **0.99**, **LCP 2.2 s**, CLS 0, TBT 0, total **228 KiB**. Hero portrait responsif 720/900, app shot `srcset` + low priority, Rengoku lazy + mask desktop-only. **Deploy production 2026-11-27, version `d3f644ef-bda9-4195-8ba3-574ede1a7fd2`.**
 
